@@ -56,7 +56,11 @@ export async function handleGeneratedOperationRequest(tool: GeneratedTool, args:
         for (const paramName of metadata.queryParams) {
             // An explicit argument wins; otherwise an override default replaces the API's own.
             const value = parsed[paramName] ?? metadata.queryDefaults?.[paramName];
-            if (value !== undefined) {
+            if (Array.isArray(value)) {
+                for (const item of value) {
+                    queryParams.append(paramName, String(item));
+                }
+            } else if (value !== undefined) {
                 queryParams.set(paramName, String(value));
             }
         }
