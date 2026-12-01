@@ -491,7 +491,7 @@ const ReportConfigPatchSchema = z
             .boolean()
             .optional()
             .describe(
-                "Exclude partial intervals (console 'Exclude partial intervals'). When true and the time range reaches into the current, in-progress interval, the range ends at the last complete timeInterval instead: hour and day end yesterday from 18:00 UTC, or the day before yesterday before 18:00 UTC; week ends the previous Sunday; month, quarter and year end with the previous period (month follows the day rule when secondaryTimeRange is set); dayCumSum, isoweek and week_day are unchanged. Also applies to secondaryTimeRange. Calendar-based: it does not check that billing data is complete. A range with no complete interval fails with 'no complete interval found'. Defaults to false; omitted on update keeps the stored value."
+                "Exclude partial intervals (console 'Exclude partial intervals'). When true and the time range reaches into the current, in-progress interval, the range ends at the last complete timeInterval instead: hour and day end yesterday from 18:00 UTC, or the day before yesterday before 18:00 UTC; week ends the previous Sunday; month, quarter and year end with the previous period (month follows the day rule when secondaryTimeRange is set). Also applies to secondaryTimeRange. Calendar-based: it does not check that billing data is complete. A range with no complete interval fails with 'no complete interval found'. Defaults to false; omitted on update keeps the stored value."
             ),
         filters: z.array(ExternalConfigFilterSchema).optional().describe("Filters to apply to the report."),
         group: z.array(GroupSchema).optional().describe("Dimensions that define rows in the report (group-by)."),
