@@ -11,6 +11,7 @@ import {
     RunQueryArgumentsSchema,
     runQueryTool,
     UpdateReportArgumentsSchema,
+    updateReportTool,
 } from "../reports.js";
 
 vi.mock("../../utils/util.js", async (importOriginal) => ({
@@ -91,6 +92,31 @@ describe.each(tools)("$name report contract", ({ schema, handler, args, method }
     );
     it.each(["csv_export", "sheets_export"])("rejects unsupported export layout %s", (layout) => {
         expect(schema.safeParse({ ...args, config: { layout } }).success).toBe(false);
+    });
+
+    it.each([true, false])("forwards config.excludePartialIntervals %s", async (excludePartialIntervals) => {
+        const config = { excludePartialIntervals };
+        const result = await handler({ ...args, config }, "test-token");
+        expect(result.isError).not.toBe(true);
+        expect(makeDoitRequest).toHaveBeenCalledExactlyOnceWith(
+            expect.any(String),
+            "test-token",
+            expect.objectContaining({ method, body: { ...("name" in args ? { name: args.name } : {}), config } })
+        );
+    });
+
+    it("rejects a non-boolean config.excludePartialIntervals before making a request", async () => {
+        const config = { excludePartialIntervals: "yes" };
+        expect(schema.safeParse({ ...args, config }).success).toBe(false);
+        expect((await handler({ ...args, config }, "test-token")).isError).toBe(true);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+});
+
+describe.each([runQueryTool, createReportTool, updateReportTool])("$name input schema", (tool) => {
+    it("advertises config.excludePartialIntervals as a boolean", () => {
+        const { properties } = tool.inputSchema as { properties: { config: { properties: Record<string, unknown> } } };
+        expect(properties.config.properties.excludePartialIntervals).toMatchObject({ type: "boolean" });
     });
 });
 

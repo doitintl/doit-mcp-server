@@ -487,6 +487,12 @@ const ReportConfigPatchSchema = z
             .boolean()
             .optional()
             .describe("Include subgroup totals. No effect when reading via API. Defaults to false."),
+        excludePartialIntervals: z
+            .boolean()
+            .optional()
+            .describe(
+                "Exclude partial intervals (console 'Exclude partial intervals'). When true and the time range reaches into the current, in-progress interval, the range ends at the last complete timeInterval instead: hour and day end yesterday from 18:00 UTC, or the day before yesterday before 18:00 UTC; week ends the previous Sunday; month, quarter and year end with the previous period (month follows the day rule when secondaryTimeRange is set); dayCumSum, isoweek and week_day are unchanged. Also applies to secondaryTimeRange. Calendar-based: it does not check that billing data is complete. A range with no complete interval fails with 'no complete interval found'. Defaults to false; omitted on update keeps the stored value."
+            ),
         filters: z.array(ExternalConfigFilterSchema).optional().describe("Filters to apply to the report."),
         group: z.array(GroupSchema).optional().describe("Dimensions that define rows in the report (group-by)."),
         layout: z
@@ -574,6 +580,7 @@ export const runQueryTool = {
     Each \`config.group[].limit.value\` selects top/bottom N dimension values per parent group, ranked across the range; it does not cap result rows and has no tool-enforced maximum of 25. Time columns can produce multiple rows per group.
     \`timeRange\` covers relative periods; explicit dates require \`timeRange: {mode: "custom"}\` and sibling \`config.customTimeRange: {from, to}\`, with no unit.
     For mode "last", "includeCurrent": true includes the current partial period within amount; false selects fully completed periods. One month with true is current month-to-date.
+    "excludePartialIntervals": true ends a range that reaches into the current interval at the last complete timeInterval (calendar-based; the field lists the rule per interval).
     "metrics" (array) supersedes the deprecated "metric" (object).
 
     A "group" with id "service_description" and type "fixed" returns a per-service cost breakdown, the most common shape for cost questions.
