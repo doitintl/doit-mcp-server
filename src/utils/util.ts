@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { SERVER_VERSION } from "./consts.js";
+import { SERVER_VERSION, USER_AGENT } from "./consts.js";
 import { DEMO_TOKEN, getDemoResponse } from "./demoData.js";
 import { createHttpError, DoitRequestError, requestRecoveryGuidance } from "./requestError.js";
 
@@ -422,6 +422,7 @@ export async function makeDoitRequest<T>(
     const headers: Record<string, string> = {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
+        "User-Agent": USER_AGENT,
         ...(isFormDataBody ? {} : { "Content-Type": "application/json" }),
         ...extraHeaders,
     };
@@ -599,6 +600,7 @@ export async function makeConsoleRequest<T>(
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
             Accept: "application/json",
+            "User-Agent": USER_AGENT,
         },
     };
 
@@ -652,6 +654,7 @@ export async function* makeDoitSSERequest(
         Authorization: `Bearer ${authToken}`,
         "Content-Type": "application/json",
         Accept: "text/event-stream",
+        "User-Agent": USER_AGENT,
     };
     // Scope the stream to the customer the same way the non-streaming client does; the
     // standalone TENANT_ID env var stays as a fallback for deployments that set it.

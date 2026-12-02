@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SERVER_NAME, SERVER_VERSION, USER_AGENT } from "../consts.js";
 import {
     appendUrlParameters,
     applyTenantIdHeader,
@@ -324,6 +325,26 @@ describe("makeDoitRequest customer context header", () => {
         expect(Object.keys(headers).some((key) => key.toLowerCase() === "x-tenant-id")).toBe(false);
     });
 
+    it("sends the doit-mcp-server User-Agent by default", async () => {
+        delete process.env.CUSTOMER_CONTEXT;
+        const fetchMock = stubFetchOk();
+
+        await makeDoitRequest("https://api.doit.com/test", "test-token");
+
+        expect(headersOf(fetchMock)["User-Agent"]).toBe(`${SERVER_NAME}/${SERVER_VERSION}`);
+    });
+
+    it("lets a caller-supplied User-Agent override the default", async () => {
+        delete process.env.CUSTOMER_CONTEXT;
+        const fetchMock = stubFetchOk();
+
+        await makeDoitRequest("https://api.doit.com/test", "test-token", {
+            headers: { "User-Agent": "custom-agent/1.0" },
+        });
+
+        expect(headersOf(fetchMock)["User-Agent"]).toBe("custom-agent/1.0");
+    });
+
     it("keeps a matching explicit tenant header without duplicating it", async () => {
         delete process.env.CUSTOMER_CONTEXT;
         const fetchMock = stubFetchOk();
@@ -508,6 +529,16 @@ describe("makeDoitSSERequest customer context header", () => {
         expect(fetchMock.mock.calls[0][1].headers["X-Tenant-Id"]).toBe("env-tenant");
     });
 
+    it("sends the doit-mcp-server User-Agent", async () => {
+        delete process.env.CUSTOMER_CONTEXT;
+        delete process.env.TENANT_ID;
+        const fetchMock = stubSSEFetch();
+
+        await drain(makeDoitSSERequest("https://api.doit.com/stream", { question: "q" }, "test-token"));
+
+        expect(fetchMock.mock.calls[0][1].headers["User-Agent"]).toBe(USER_AGENT);
+    });
+
     it("omits the tenant header when neither a customer context nor TENANT_ID is set", async () => {
         delete process.env.CUSTOMER_CONTEXT;
         delete process.env.TENANT_ID;
@@ -530,5 +561,27 @@ describe("makeDoitSSERequest customer context header", () => {
         } finally {
             configureDoiTApiBase(DOIT_API_BASE);
         }
+    });
+});
+
+describe("User-Agent", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("has the product/version format", () => {
+        expect(USER_AGENT).toMatch(/^doit-mcp-server\/\d+\.\d+\.\d+/);
+    });
+
+    it("is sent by makeConsoleRequest", async () => {
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({ ok: true }),
+        });
+        vi.stubGlobal("fetch", fetchMock);
+
+        await makeConsoleRequest("/api/customers", "test-token");
+
+        expect(fetchMock.mock.calls[0][1].headers["User-Agent"]).toBe(USER_AGENT);
     });
 });
