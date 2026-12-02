@@ -345,6 +345,36 @@ describe("makeDoitRequest customer context header", () => {
         expect(headersOf(fetchMock)["User-Agent"]).toBe("custom-agent/1.0");
     });
 
+    it("replaces the default User-Agent for a differently cased caller key instead of combining both", async () => {
+        delete process.env.CUSTOMER_CONTEXT;
+        const fetchMock = stubFetchOk();
+
+        await makeDoitRequest("https://api.doit.com/test", "test-token", {
+            headers: { "user-agent": "custom-agent/1.0" },
+        });
+
+        const headers = headersOf(fetchMock);
+        const userAgentKeys = Object.keys(headers).filter((key) => key.toLowerCase() === "user-agent");
+        expect(userAgentKeys).toEqual(["user-agent"]);
+        expect(headers["user-agent"]).toBe("custom-agent/1.0");
+        // What fetch actually sends: a single value, not "doit-mcp-server/x.y.z, custom-agent/1.0".
+        expect(new Headers(headers).get("user-agent")).toBe("custom-agent/1.0");
+    });
+
+    it("replaces other default headers for a differently cased caller key", async () => {
+        delete process.env.CUSTOMER_CONTEXT;
+        const fetchMock = stubFetchOk();
+
+        await makeDoitRequest("https://api.doit.com/test", "test-token", {
+            headers: { "content-type": "application/merge-patch+json", accept: "text/plain" },
+        });
+
+        const headers = headersOf(fetchMock);
+        expect(new Headers(headers).get("content-type")).toBe("application/merge-patch+json");
+        expect(new Headers(headers).get("accept")).toBe("text/plain");
+        expect(new Headers(headers).get("user-agent")).toBe(USER_AGENT);
+    });
+
     it("keeps a matching explicit tenant header without duplicating it", async () => {
         delete process.env.CUSTOMER_CONTEXT;
         const fetchMock = stubFetchOk();
