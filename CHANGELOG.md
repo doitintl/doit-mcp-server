@@ -1,5 +1,23 @@
 # Changelog
 
+## v6.1.0 (2026-12-02)
+
+**Full diff:** [`v6.0.0...v6.1.0`](../../compare/v6.0.0...v6.1.0)
+
+### Features
+
+- feat: send a doit-mcp-server User-Agent header (`bc90afe`)
+- feat(reports): add excludePartialIntervals to report config tools (`ce42f67`)
+
+### Bug Fixes
+
+- fix: merge caller headers case-insensitively over request defaults (`a2abeb1`)
+- fix(reports): match the snapshot's excludePartialIntervals description to the API spec (`faf8038`)
+
+### Other Changes
+
+- docs(reports): describe each no-complete-interval outcome for excludePartialIntervals (`26fb9d0`)
+- docs(reports): drop the legacy time intervals from excludePartialIntervals (`418134c`)
 ## v6.0.0 (2026-11-24)
 
 **Full diff:** [`v5.1.0...v6.0.0`](../../compare/v5.1.0...v6.0.0)
