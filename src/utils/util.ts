@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { SERVER_VERSION } from "./consts.js";
+import { SERVER_VERSION, USER_AGENT } from "./consts.js";
 import { DEMO_TOKEN, getDemoResponse } from "./demoData.js";
 import { createHttpError, DoitRequestError, requestRecoveryGuidance } from "./requestError.js";
 
@@ -295,6 +295,27 @@ export function resolveCustomerContext(customerContextId?: string): string | und
 }
 
 /**
+ * Applies caller-supplied headers over the request defaults. Header names are
+ * case-insensitive, so a default is dropped when any caller key matches it in any casing;
+ * a plain object spread would keep both keys and `fetch` would join their values with ", ",
+ * which is invalid for singleton fields such as User-Agent and Content-Type. Caller keys are
+ * kept as given (including differently cased duplicates) so later checks, such as the
+ * tenant-scope conflict check, still see them.
+ */
+function overrideDefaultHeaders(
+    defaults: Record<string, string>,
+    overrides?: Record<string, string>
+): Record<string, string> {
+    if (!overrides) return defaults;
+    const overridden = new Set(Object.keys(overrides).map((key) => key.toLowerCase()));
+    const merged: Record<string, string> = {};
+    for (const [key, value] of Object.entries(defaults)) {
+        if (!overridden.has(key.toLowerCase())) merged[key] = value;
+    }
+    return Object.assign(merged, overrides);
+}
+
+/**
  * Sets the X-Tenant-Id header from the resolved customer context, mutating and returning
  * `headers`. If a tenant header is already set (any casing), every matching key must match
  * the resolved customer context; conflicting values fail closed instead of sending two
@@ -419,12 +440,15 @@ export async function makeDoitRequest<T>(
     // JSON.stringify'd — fetch sets the correct multipart boundary itself when the header
     // is left unset and the body is a FormData instance.
     const isFormDataBody = typeof FormData !== "undefined" && body instanceof FormData;
-    const headers: Record<string, string> = {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-        ...(isFormDataBody ? {} : { "Content-Type": "application/json" }),
-        ...extraHeaders,
-    };
+    const headers = overrideDefaultHeaders(
+        {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+            "User-Agent": USER_AGENT,
+            ...(isFormDataBody ? {} : { "Content-Type": "application/json" }),
+        },
+        extraHeaders
+    );
 
     // The customer scope goes out as both the customerContext query param (below) and the
     // X-Tenant-Id header, since the API reads the scope from the header on newer endpoints.
@@ -599,6 +623,7 @@ export async function makeConsoleRequest<T>(
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
             Accept: "application/json",
+            "User-Agent": USER_AGENT,
         },
     };
 
@@ -652,6 +677,7 @@ export async function* makeDoitSSERequest(
         Authorization: `Bearer ${authToken}`,
         "Content-Type": "application/json",
         Accept: "text/event-stream",
+        "User-Agent": USER_AGENT,
     };
     // Scope the stream to the customer the same way the non-streaming client does; the
     // standalone TENANT_ID env var stays as a fallback for deployments that set it.
