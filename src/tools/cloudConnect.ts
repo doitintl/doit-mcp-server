@@ -63,7 +63,7 @@ const awsAccountId = z
     .regex(/^\d{12}$/, "Use the 12-digit AWS account ID (digits only; a letter o is not a zero).");
 const awsRoleArn = z.string().regex(/^arn:aws(?:-us-gov|-cn)?:iam::\d{12}:role\/.+$/);
 const gcpIdPattern = "[a-z][a-z0-9-]{4,28}[a-z0-9]";
-const projectId = z.string().regex(new RegExp(`^([a-z][a-z0-9.-]{0,61}:)?${gcpIdPattern}$`));
+const projectId = z.string().regex(new RegExp(`^${gcpIdPattern}$`));
 const organizationId = z.string().regex(/^[1-9][0-9]{0,24}$/);
 const datasetId = z
     .string()
@@ -73,9 +73,7 @@ const datasetId = z
 const serviceAccountId = z.string().regex(new RegExp(`^${gcpIdPattern}$`));
 const gcpServiceAccount = z
     .object({
-        email: z
-            .string()
-            .regex(new RegExp(`^${gcpIdPattern}@${gcpIdPattern}(\\.[a-z0-9-]+)*\\.iam\\.gserviceaccount\\.com$`)),
+        email: z.string().regex(new RegExp(`^${gcpIdPattern}@${gcpIdPattern}\\.iam\\.gserviceaccount\\.com$`)),
         uniqueId: z.string().regex(/^[0-9]{1,32}$/),
         projectId,
     })

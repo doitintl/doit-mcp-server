@@ -851,45 +851,63 @@ describe("Google Cloud scopes", () => {
         expect(requests).toHaveLength(2);
     });
 
-    it("accepts domain-scoped GCP projectId and serviceAccount.email while keeping serviceAccountId short", async () => {
+    it("rejects domain-scoped GCP identifiers before making an API request", async () => {
         const domainProject = "example.com:my-project";
-        const domainEmail = "doit-cmp@my-project.example.com.iam.gserviceaccount.com";
-
-        const reqResult = await handleCloudConnectRequest(
-            "get_cloud_connect_requirements",
-            {
-                scope: { provider: "gcp", kind: "gcp_project", projectId: domainProject },
-                featureIds: ["core"],
+        const scope = { provider: "gcp", kind: "gcp_project", projectId: "my-project" };
+        const registration = {
+            provider: "gcp",
+            scopeKind: "gcp_project",
+            projectId: "my-project",
+            serviceAccount: {
+                email: "doit-cmp@my-project.iam.gserviceaccount.com",
+                uniqueId: "100000000000000000001",
+                projectId: "my-project",
             },
-            "fixture-token"
-        );
-        expect(reqResult.isError).not.toBe(true);
+            featureIds: ["core"],
+        };
 
-        const regResult = await handleCloudConnectRequest(
-            "register_cloud_connection",
+        for (const args of [
+            { scope: { ...scope, projectId: domainProject } },
+            { scope: { ...scope, kind: "gcp_dataset", projectId: domainProject, datasetId: "my_dataset" } },
+            { scope, identityInputs: { projectId: domainProject } },
+            { scope, identityInputs: { serviceAccountId: "example.com:doit-cmp" } },
+        ]) {
+            const result = await executeToolHandler("get_cloud_connect_requirements", args, "fixture-token");
+            expect(result.isError).toBe(true);
+        }
+
+        for (const args of [
+            { ...registration, projectId: domainProject },
             {
-                provider: "gcp",
-                scopeKind: "gcp_project",
-                projectId: domainProject,
+                ...registration,
+                serviceAccount: { ...registration.serviceAccount, projectId: domainProject },
+            },
+            {
+                ...registration,
                 serviceAccount: {
-                    email: domainEmail,
-                    uniqueId: "100000000000000000001",
-                    projectId: domainProject,
+                    ...registration.serviceAccount,
+                    email: "doit-cmp@my-project.example.com.iam.gserviceaccount.com",
                 },
-                featureIds: ["core"],
             },
-            "fixture-token"
-        );
-        expect(regResult.isError).not.toBe(true);
+        ]) {
+            for (const [toolName, input] of [
+                ["register_cloud_connection", args],
+                ["dry_run_cloud_connection_change", { operation: "register", ...args }],
+            ] as const) {
+                const result = await executeToolHandler(toolName, input, "fixture-token");
+                expect(result.isError).toBe(true);
+            }
+        }
+        expect(requests).toHaveLength(0);
 
-        const rejected = await executeToolHandler(
-            "get_cloud_connect_requirements",
-            {
-                scope: { provider: "gcp", kind: "gcp_dataset", projectId: domainProject, datasetId: "my_dataset" },
-                identityInputs: { serviceAccountId: "example.com:doit-cmp" },
-            },
-            "fixture-token"
-        );
-        expect(rejected.isError).toBe(true);
+        for (const [toolName, args] of [
+            ["get_cloud_connect_requirements", { scope }],
+            ["register_cloud_connection", registration],
+            ["dry_run_cloud_connection_change", { operation: "register", ...registration }],
+        ] as const) {
+            const result = await executeToolHandler(toolName, args, "fixture-token");
+            expect(result.isError).not.toBe(true);
+        }
+        expect(requests).toHaveLength(3);
     });
 });
