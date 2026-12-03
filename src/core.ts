@@ -261,7 +261,7 @@ export {
     validateUserTool,
 } from "./tools/validateUser.js";
 export * from "./utils/approval.js";
-export { SERVER_NAME, SERVER_NAME_WEB, SERVER_VERSION } from "./utils/consts.js";
+export { SERVER_NAME, SERVER_NAME_WEB, SERVER_VERSION, USER_AGENT } from "./utils/consts.js";
 export {
     CONTINUATION_TOKEN_PREFIX,
     type ContinuationDraft,

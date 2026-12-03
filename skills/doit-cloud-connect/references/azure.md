@@ -11,7 +11,8 @@ Take `tenantId` and `managementGroupId` from the prompt or the user's target sel
 The connection is registered by tenant; this path selects one management-group binding. Inspect the tenant's existing registration even when the requested group differs, and reconcile a scope change through its owner.
 
 Tenant BillingBenefits, Capacity and billing-profile grants are separate. Legacy
-tenant records remain readable; this path does not deploy or verify those grants.
+tenant billing records are excluded from management-group routes; this path does
+not deploy, list or verify those grants.
 
 1. Inspect the signed-in Azure tenant, subscriptions, hierarchy, existing DoiT
    registration and the current IaC owner. Call `list_cloud_connections` with
@@ -34,11 +35,13 @@ tenant records remain readable; this path does not deploy or verify those grants
    group. The script does not elevate the operator. If authorized administration
    requires a Global Administrator's temporary root elevation (`elevateAccess`),
    include it and its removal in the confirmed plan. Elevation gives the operator
-   User Access Administrator at root scope `/`; record that assignment, and remove
-   it as soon as role assignment finishes or fails, including when you stop early:
-   `az role assignment delete --assignee <operator object ID> --role "User Access Administrator" --scope "/"`.
-   Remove only the grant the elevation added; leave pre-existing root grants alone.
-   Do not assume an additional Owner grant is needed. See [Microsoft's elevation and removal procedure](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin).
+   User Access Administrator at root scope `/`; record the newly added role
+   assignment's `id` (leaving any pre-existing root grants untouched), and remove
+   only that assignment as soon as role assignment finishes or fails, including
+   when you stop early:
+   `az role assignment delete --ids <assignment ID>`.
+   Do not delete by `--assignee`, `--role` and `--scope` alone if pre-existing
+   root grants could match. Do not assume an additional Owner grant is needed. See [Microsoft's elevation and removal procedure](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin).
    Preserve other users' grants and tenant policies. Stop at a human
    verification or MFA challenge that needs the user.
 4. Apply only the selected roles at the intended group. Shared Reader grants can
@@ -49,13 +52,15 @@ tenant records remain readable; this path does not deploy or verify those grants
    If a just-restored role appears in CLI readback but fresh API observations
    still fail or alternate, wait and repeat read-only verification. Do not add
    broader roles or claim success from one cached or transient pass.
-5. Preview API registration with `identity.kind: azure_service_principal` and
-   `identity.tenantId` matching the binding. Register once when no connection exists.
+5. Preview API registration with `provider: "azure"`, `tenantId`,
+   `managementGroupId` and `featureIds`. Register once when no connection exists.
    The Azure script grants access and does not register. Do not combine a legacy
    Console session verification, which can register, with another POST.
-   Take the saved connection `id`, `bindingId`, `tenantId` and `managementGroupId`
+   The server normalizes `tenantId` and `managementGroupId` to lowercase on storage,
+   reads, and dry-run previews (so mixed-case inputs such as `Contoso-Prod` read back lowercase).
+   Take the saved connection `id`, `tenantId` and `managementGroupId`
    from the registration response. Confirm that its scope matches the selected
-   existing target, then use those returned IDs for subsequent operations.
+   existing target, then use those returned IDs with `provider: "azure"` for subsequent operations.
 6. Use `verify_cloud_connect` for a fresh check, then inspect the saved connection.
    Completed legacy Console deployment sessions cache success and are unsuitable
    for permission-loss checks. Fresh verification checks management-group access
@@ -63,9 +68,15 @@ tenant records remain readable; this path does not deploy or verify those grants
    It does not evaluate every effective permission, deny assignment, feature
    prerequisite or data arrival. Failed, partial and not_checked are not passes.
    It does not check the operator's own access. If the operator elevated during
-   setup, run `az role assignment list --assignee <operator object ID> --role "User Access Administrator" --scope "/"`
-   before reporting and confirm the elevation's grant is gone. If you cannot
-   remove it, tell the user it remains and give them the removal command.
+   setup, confirm cleanup before reporting: check that
+   `az role assignment delete --ids <assignment ID>` succeeded, then run
+   `az role assignment list --assignee <operator object ID> --role "User Access Administrator" --scope "/"`
+   to check that the recorded assignment ID is gone. If that root listing fails
+   with an authorization error after a successful delete (expected when the
+   operator has no other root read access), report that deletion succeeded and
+   root listing is no longer authorized; do not re-elevate just to verify. If
+   deletion failed or the recorded assignment remains, tell the user it remains
+   and give them the `az role assignment delete --ids <assignment ID>` command.
 7. Update selected features with the current strong ETag and the full desired
    feature list. Apply added IAM requirements before the update. A stale ETag or
    uncertain write requires a fresh read and reconciliation. Legacy multi-scope
