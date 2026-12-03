@@ -49,6 +49,36 @@ describe("Cloud Connect skill delivery through the shared core", () => {
         const gcp = readSkillResource("skill://doit-cloud-connect/references/gcp.md").contents[0];
         expect(gcp).toMatchObject({ text: expect.stringContaining("gcp_organization") });
     });
+    it("explains rendered access, policyVersion pinning and its difference from catalogVersion", () => {
+        expect(CLOUD_CONNECT_PROMPT.text).toContain("skill://doit-cloud-connect/references/requirements-response.md");
+        expect(CLOUD_CONNECT_PROMPT.text).toContain("Omit `policyVersion` unless");
+        const reference = readSkillResource("skill://doit-cloud-connect/references/requirements-response.md")
+            .contents[0];
+        if (!("text" in reference)) throw new Error("Expected text reference");
+        for (const field of [
+            "trustPolicyDocument",
+            "managedPolicyArns",
+            "policies",
+            "auxiliaryRoles",
+            "permissions",
+            "roles",
+            "policyVersion",
+            "catalogVersion",
+            "featureInputs",
+            "dry_run_cloud_connection_change",
+            "unknown_policy_version",
+            "supportedVersions",
+        ])
+            expect(reference.text).toContain(`\`${field}\``);
+        expect(reference.text).toContain("Omit `policyVersion` by default");
+        expect(reference.text).toContain("They are not interchangeable");
+        for (const provider of ["aws", "gcp", "azure"]) {
+            const walkthrough = readSkillResource(`skill://doit-cloud-connect/references/${provider}.md`).contents[0];
+            expect(walkthrough).toMatchObject({ text: expect.stringContaining("(requirements-response.md)") });
+        }
+        const failures = readSkillResource("skill://doit-cloud-connect/references/failure-cases.md").contents[0];
+        expect(failures).toMatchObject({ text: expect.stringContaining("unknown_policy_version") });
+    });
     it("cannot read another path or silently accept an invalid cursor", () => {
         expect(() => readSkillResource("skill://doit-cloud-connect/../../private.env")).toThrow();
         expect(() => getSkill("skill://another/SKILL.md")).toThrow();

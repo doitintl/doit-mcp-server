@@ -452,6 +452,257 @@ describe("Cloud Connect transport contract", () => {
         });
     });
 
+    it("forwards an optional policyVersion pin to each provider and omits it by default", async () => {
+        const tenantId = "11111111-1111-4111-8111-111111111111";
+        const scopes = [
+            [awsScope, "aws", { scopeKind: "aws_account", accountId: "111111111111" }],
+            [
+                {
+                    provider: "aws",
+                    kind: "aws_organization",
+                    managementAccountId: "111111111111",
+                    targetId: "r-abcd",
+                },
+                "aws",
+                { scopeKind: "aws_organization", managementAccountId: "111111111111", targetId: "r-abcd" },
+            ],
+            [
+                { provider: "gcp", kind: "gcp_project", projectId: "example-project" },
+                "gcp",
+                { scopeKind: "gcp_project", projectId: "example-project" },
+            ],
+            [
+                { provider: "azure", kind: "azure_management_group", tenantId, managementGroupId: "example-child" },
+                "azure",
+                { tenantId, managementGroupId: "example-child" },
+            ],
+        ] as const;
+        for (const [scope, provider, body] of scopes) {
+            requests = [];
+            await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope, featureIds: ["core"], policyVersion: "2026-12-01" },
+                "fixture-token"
+            );
+            await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope, featureIds: ["core"] },
+                "fixture-token"
+            );
+            expect(requests[0].url.pathname).toBe(`/onboarding/v2/cloud-connect/${provider}/requirements`);
+            expect(requests[0].body).toEqual({ ...body, featureIds: ["core"], policyVersion: "2026-12-01" });
+            expect(requests[1].body).toEqual({ ...body, featureIds: ["core"] });
+        }
+    });
+
+    it("rejects a malformed policyVersion before HTTP and does not accept it on writes", async () => {
+        for (const policyVersion of ["latest", "2026-12-1", "20261201", "sha256:current", "", 20261201]) {
+            const result = await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope: awsScope, featureIds: ["core"], policyVersion },
+                "fixture-token"
+            );
+            expect(result.isError).toBe(true);
+            expect(text(result)).toContain("policyVersion");
+        }
+        const pinnedWrite = await handleCloudConnectRequest(
+            "register_cloud_connection",
+            { ...awsRegistration, policyVersion: "2026-12-01" },
+            "fixture-token"
+        );
+        expect(pinnedWrite.isError).toBe(true);
+        expect(requests).toHaveLength(0);
+    });
+
+    it("returns an unknown policyVersion problem with the supported versions", async () => {
+        const details = [
+            {
+                issue: "unknown_policy_version",
+                field: "policyVersion",
+                supportedVersions: ["2026-12-01"],
+            },
+        ];
+        response = () =>
+            problem(422, "validation_failed", {
+                detail: 'Unknown policyVersion "2025-01-01" for aws. Supported versions: 2026-12-01',
+                details,
+            });
+        const result = await handleCloudConnectRequest(
+            "get_cloud_connect_requirements",
+            { scope: awsScope, featureIds: ["core"], policyVersion: "2025-01-01" },
+            "fixture-token"
+        );
+        expect(result.isError).toBe(true);
+        const body = data(result);
+        expect(body).toMatchObject({
+            status: 422,
+            code: "validation_failed",
+            requestId: "req_01FIXTURE",
+            detail: 'Unknown policyVersion "2025-01-01" for aws. Supported versions: 2026-12-01',
+            details,
+        });
+        expect(body).not.toHaveProperty("idempotencyKey");
+        expect(requests).toHaveLength(1);
+    });
+
+    it("returns top-level rendered access and both versions unchanged for every provider", async () => {
+        const trust = JSON.stringify({
+            Version: "2012-10-17",
+            Statement: [
+                {
+                    Effect: "Allow",
+                    Principal: { AWS: "arn:aws:iam::222222222222:root" },
+                    Action: "sts:AssumeRole",
+                    Condition: { StringEquals: { "sts:ExternalId": "example-external-id" } },
+                },
+            ],
+        });
+        const document =
+            '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["iam:Get*"],"Resource":"*"}]}';
+        const common = {
+            catalogVersion: "sha256-current",
+            policyVersion: "2026-12-01",
+            preconditions: { status: "satisfied", findings: [] },
+            features: [{ id: "core", status: "available", requirementsSatisfied: true }],
+            artifacts: [],
+            followUps: [],
+        };
+        const tenantId = "11111111-1111-4111-8111-111111111111";
+        const cases = [
+            [
+                awsScope,
+                {
+                    ...common,
+                    scopeKind: "aws_account",
+                    accountId: "111111111111",
+                    trustPolicyDocument: trust,
+                    inlinePolicies: [{ name: "PartnerAccess", document }],
+                    managedPolicyArns: ["arn:aws:iam::aws:policy/SecurityAudit"],
+                    policies: [{ name: "core", description: "Core permissions.", document }],
+                    auxiliaryRoles: [
+                        {
+                            key: "spot-scaling-asg-opt",
+                            roleName: "doitintl-asg-opt",
+                            maxSessionDuration: "PT6H",
+                            trustPolicyDocument: trust,
+                            managedPolicyArns: [],
+                            inlinePolicies: [{ name: "events", document }],
+                            tags: { owner: "doit" },
+                        },
+                    ],
+                    oidcProviders: [
+                        {
+                            key: "example",
+                            url: "https://oidc.example.com",
+                            clientIdList: ["sts.amazonaws.com"],
+                            thumbprintList: [],
+                        },
+                    ],
+                },
+            ],
+            [
+                { provider: "gcp", kind: "gcp_project", projectId: "example-project" },
+                {
+                    ...common,
+                    scopeKind: "gcp_project",
+                    projectId: "example-project",
+                    permissions: ["compute.instances.list", "serviceusage.services.enable"],
+                    additionalScopes: [
+                        {
+                            scopeKind: "gcp_organization",
+                            permissions: ["resourcemanager.organizations.get"],
+                            recipient: "service_account",
+                            phase: "setup",
+                        },
+                    ],
+                },
+            ],
+            [
+                { provider: "azure", kind: "azure_management_group", tenantId, managementGroupId: "example-child" },
+                {
+                    ...common,
+                    tenantId,
+                    managementGroupId: "example-child",
+                    roles: [{ name: "Reader", roleDefinitionId: "acdd72a7-3385-48ef-bd42-f606fba81ae7" }],
+                },
+            ],
+        ] as const;
+        for (const [scope, payload] of cases) {
+            response = () => new Response(JSON.stringify(payload), { headers: { "request-id": "req_01FIXTURE" } });
+            const direct = await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope, featureIds: ["core"] },
+                "fixture-token"
+            );
+            expect(direct.isError).toBeFalsy();
+            expect(data(direct)).toEqual({ ...payload, requestId: "req_01FIXTURE" });
+
+            const convert = vi.fn(() => ({ content: [] }));
+            const hosted = await executeToolHandler(
+                "get_cloud_connect_requirements",
+                { scope, featureIds: ["core"] },
+                "fixture-token",
+                { convertResponse: convert, onResponseMetrics: () => {} }
+            );
+            expect(data(hosted)).toEqual({ ...payload, requestId: "req_01FIXTURE" });
+            expect(convert).not.toHaveBeenCalled();
+        }
+        const awsResult = data(
+            await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope: awsScope, featureIds: ["core"] },
+                "fixture-token"
+            )
+        );
+        expect(awsResult).not.toHaveProperty("permissions");
+    });
+
+    it("keeps empty rendered access on discovery responses instead of dropping the fields", async () => {
+        const payload = {
+            catalogVersion: "sha256-current",
+            policyVersion: "2026-12-01",
+            scopeKind: "aws_account",
+            accountId: "111111111111",
+            trustPolicyDocument: null,
+            inlinePolicies: [],
+            managedPolicyArns: [],
+            policies: [],
+            auxiliaryRoles: [],
+            oidcProviders: [],
+        };
+        response = () => new Response(JSON.stringify(payload));
+        const result = await handleCloudConnectRequest(
+            "get_cloud_connect_requirements",
+            { scope: awsScope },
+            "fixture-token"
+        );
+        expect(data(result)).toEqual(payload);
+    });
+
+    it("documents policyVersion and the rendered access fields in the requirements tool metadata", () => {
+        const tool = CLOUD_CONNECT_TOOLS.find((entry) => entry.name === "get_cloud_connect_requirements");
+        const schema = tool?.inputSchema as any;
+        expect(schema.properties.policyVersion).toMatchObject({ type: "string" });
+        expect(schema.properties.policyVersion.description).toContain("Distinct from catalogVersion");
+        expect(schema.required ?? []).not.toContain("policyVersion");
+        for (const field of [
+            "trustPolicyDocument",
+            "policies",
+            "managedPolicyArns",
+            "auxiliaryRoles",
+            "permissions",
+            "roles",
+            "policyVersion",
+            "catalogVersion",
+        ])
+            expect(tool?.description).toContain(`\`${field}\``);
+        for (const name of ["register_cloud_connection", "update_cloud_connection"]) {
+            const write = CLOUD_CONNECT_TOOLS.find((entry) => entry.name === name);
+            expect(JSON.stringify(write?.inputSchema)).not.toContain('"policyVersion"');
+            expect(JSON.stringify(write?.inputSchema)).toContain("It is not the policyVersion date");
+        }
+    });
+
     it("verifies through the provider connection action with optional featureIds as body", async () => {
         await handleCloudConnectRequest(
             "verify_cloud_connect",

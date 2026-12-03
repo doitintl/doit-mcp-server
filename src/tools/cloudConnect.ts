@@ -109,7 +109,14 @@ const expectedEtag = z
 const catalogVersion = id
     .optional()
     .describe(
-        "catalogVersion from a fresh get_cloud_connect_requirements response. A stale value returns 409 onboarding.catalog_version_stale; resolve again before retrying."
+        "Optimistic-concurrency token: the catalogVersion from a fresh get_cloud_connect_requirements response resolved without a policyVersion pin. A stale value returns 409 onboarding.catalog_version_stale; resolve again before retrying. It is not the policyVersion date and does not pin permissions."
+    );
+const policyVersion = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a published policy snapshot date in YYYY-MM-DD format.")
+    .optional()
+    .describe(
+        "Optional immutable permission/policy snapshot pin (YYYY-MM-DD), as returned in an earlier response's policyVersion. Omitting it resolves the latest published snapshot, the default for new setups. A pin reproduces the IAM policies, permissions and roles of that snapshot, for example to keep a reviewed Terraform plan free of unrelated IAM diffs or to compare a snapshot with the latest before upgrading. An unpublished date returns 422 validation_failed with a policyVersion detail listing supportedVersions. Distinct from catalogVersion; a catalogVersion resolved under an older pin can be stale for register or update."
     );
 const idempotencyKey = z
     .string()
@@ -185,6 +192,7 @@ export const GetCloudConnectRequirementsArgumentsSchema = z
             .describe(
                 "GCP service-account placement: organization scope needs a host projectId; dataset scope needs serviceAccountId. Other scopes default to doit-cmp."
             ),
+        policyVersion,
         discoveryInputs: z
             .object({
                 managementAccountId: awsAccountId
@@ -455,7 +463,7 @@ export const getCloudConnectRequirementsTool = tool(
     "get_cloud_connect_requirements",
     GetCloudConnectRequirementsArgumentsSchema,
     [`post:${base}/aws/requirements`, `post:${base}/gcp/requirements`, `post:${base}/azure/requirements`],
-    "Resolve fresh customer-specific AWS, GCP or Azure Cloud Connect prerequisites, identity trust, per-feature permissions, inputs and deployment artifacts. Read-only. Azure management-group requirements return an inline Azure CLI plan/apply script with exact selected roles and `identity.customerBinding`; it grants access without registering and does not elevate the operator. GCP organization, project and dataset scopes use the returned inline shell artifact. AWS account scopes return the account CloudFormation template and per-account Terraform module. AWS organization scopes return one management StackSet artifact with entrypoint, a flat files list (path, URL and SHA-256 for both templates) and parameters for one root/OU; no fleet connection or rollout operation is created. AWS membership, Organizations/StackSets prerequisites, deployment success and access remain separate checks. AWS organization real-time bucket/enrollment configuration is unsupported by the pinned artifact. Artifacts are reference implementations for adaptation to customer tooling; their requirements and registration behavior remain relevant when adapted. The selected artifact's requirementsSatisfied and findings determine artifact readiness; feature-level flags or preconditions alone do not. Discovery and blocked artifacts have requirementsSatisfied=false and empty parameters. Returned parameters preserve the artifact's exact spelling and structure. Does not enable billing exports.",
+    "Resolve fresh customer-specific AWS, GCP or Azure Cloud Connect prerequisites, identity trust, per-feature permissions, inputs and deployment artifacts. Read-only. The response also carries the rendered access for the selected features at the top level, readable without downloading an artifact: AWS `trustPolicyDocument`, `inlinePolicies`, `managedPolicyArns`, `policies` (customer-managed documents named as `<roleName>-<name>` suffixes), `auxiliaryRoles` and `oidcProviders`; GCP `permissions` (the deduplicated union including setup permissions) and `additionalScopes`; Azure `roles`. Policy documents are compact JSON strings. These are empty (AWS `trustPolicyDocument` null) on discovery calls without `featureIds`. `policyVersion` in the response is the immutable snapshot date the access was rendered from and can be passed back as a pin; `catalogVersion` is the separate concurrency token that register and update carry. Azure management-group requirements return an inline Azure CLI plan/apply script with exact selected roles and `identity.customerBinding`; it grants access without registering and does not elevate the operator. GCP organization, project and dataset scopes use the returned inline shell artifact. AWS account scopes return the account CloudFormation template and per-account Terraform module. AWS organization scopes return one management StackSet artifact with entrypoint, a flat files list (path, URL and SHA-256 for both templates) and parameters for one root/OU; no fleet connection or rollout operation is created. AWS membership, Organizations/StackSets prerequisites, deployment success and access remain separate checks. AWS organization real-time bucket/enrollment configuration is unsupported by the pinned artifact. Artifacts are reference implementations for adaptation to customer tooling; their requirements and registration behavior remain relevant when adapted. The selected artifact's requirementsSatisfied and findings determine artifact readiness; feature-level flags or preconditions alone do not. Discovery and blocked artifacts have requirementsSatisfied=false and empty parameters. Returned parameters preserve the artifact's exact spelling and structure. Does not enable billing exports.",
     true
 );
 
@@ -577,7 +585,14 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
           body: Record<string, unknown>;
       }
     | { error: string } {
-    const { scope, featureIds: selectedFeatures, featureInputs, identityInputs, discoveryInputs } = fields;
+    const {
+        scope,
+        featureIds: selectedFeatures,
+        featureInputs,
+        identityInputs,
+        discoveryInputs,
+        policyVersion: pinnedPolicyVersion,
+    } = fields;
     if (scope.provider === "aws") {
         if (identityInputs !== undefined) {
             return { error: "identityInputs is only supported for GCP requirements." };
@@ -595,6 +610,7 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
         if (selectedFeatures !== undefined) body.featureIds = selectedFeatures;
         if (featureInputs !== undefined) body.featureInputs = featureInputs;
         if (discoveryInputs !== undefined) body.discoveryInputs = discoveryInputs;
+        if (pinnedPolicyVersion !== undefined) body.policyVersion = pinnedPolicyVersion;
         return { path: PROVIDER_REQUIREMENTS.aws, body };
     }
     if (scope.provider === "gcp") {
@@ -614,6 +630,7 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
         if (selectedFeatures !== undefined) body.featureIds = selectedFeatures;
         if (featureInputs !== undefined) body.featureInputs = featureInputs;
         if (identityInputs !== undefined) body.identityInputs = identityInputs;
+        if (pinnedPolicyVersion !== undefined) body.policyVersion = pinnedPolicyVersion;
         return { path: PROVIDER_REQUIREMENTS.gcp, body };
     }
     if (identityInputs !== undefined) {
@@ -630,6 +647,7 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
         managementGroupId: scope.managementGroupId,
     };
     if (selectedFeatures !== undefined) body.featureIds = selectedFeatures;
+    if (pinnedPolicyVersion !== undefined) body.policyVersion = pinnedPolicyVersion;
     return { path: PROVIDER_REQUIREMENTS.azure, body };
 }
 
