@@ -432,13 +432,13 @@ describe("Cloud Connect transport contract", () => {
         expect(requests).toHaveLength(0);
     });
 
-    it("sends requirements with feature inputs and no catalogVersion, without a write key", async () => {
+    it("sends requirements with typed feature inputs and no catalogVersion, without a write key", async () => {
         await handleCloudConnectRequest(
             "get_cloud_connect_requirements",
             {
                 scope: awsScope,
                 featureIds: ["real-time-data"],
-                featureInputs: { "real-time-data": { bucketName: "b" } },
+                featureInputs: { realTimeData: { bucketName: "b", bucketRegion: "us-east-1" } },
             },
             "fixture-token"
         );
@@ -448,7 +448,7 @@ describe("Cloud Connect transport contract", () => {
             scopeKind: "aws_account",
             accountId: "111111111111",
             featureIds: ["real-time-data"],
-            featureInputs: { "real-time-data": { bucketName: "b" } },
+            featureInputs: { realTimeData: { bucketName: "b", bucketRegion: "us-east-1" } },
         });
     });
 
@@ -789,5 +789,125 @@ describe("Google Cloud scopes", () => {
         );
         expect(missingProviderRemove.isError).toBe(true);
         expect(text(missingProviderRemove)).toContain("provider");
+    });
+
+    it("accepts typed AWS and GCP featureInputs including single-property null clearing and rejects cross-provider or legacy keys", async () => {
+        const awsPatch = await handleCloudConnectRequest(
+            "update_cloud_connection",
+            {
+                provider: "aws",
+                connectionId: "amazon-web-services-111111111111",
+                expectedEtag: '"1.abc"',
+                featureInputs: { realTimeData: null },
+            },
+            "fixture-token"
+        );
+        expect(awsPatch.isError).not.toBe(true);
+        expect(requests[0].body).toEqual({ featureInputs: { realTimeData: null } });
+
+        const gcpPatch = await handleCloudConnectRequest(
+            "update_cloud_connection",
+            {
+                provider: "gcp",
+                connectionId: "google-cloud-1",
+                expectedEtag: '"1.gcp"',
+                featureInputs: { bigqueryFinops: { location: null } },
+            },
+            "fixture-token"
+        );
+        expect(gcpPatch.isError).not.toBe(true);
+        expect(requests[1].body).toEqual({ featureInputs: { bigqueryFinops: { location: null } } });
+
+        for (const [toolName, args] of [
+            [
+                "get_cloud_connect_requirements",
+                {
+                    scope: awsScope,
+                    featureIds: ["real-time-data"],
+                    featureInputs: { "real-time-data": { bucketName: "b", bucketRegion: "us-east-1" } },
+                },
+            ],
+            [
+                "get_cloud_connect_requirements",
+                {
+                    scope: awsScope,
+                    featureIds: ["core"],
+                    featureInputs: { bigqueryFinops: { location: "US" } },
+                },
+            ],
+            [
+                "update_cloud_connection",
+                {
+                    provider: "gcp",
+                    connectionId: "google-cloud-1",
+                    expectedEtag: '"1.gcp"',
+                    featureInputs: { realTimeData: { bucketName: "b", bucketRegion: "us-east-1" } },
+                },
+            ],
+        ] as const) {
+            const rejected = await executeToolHandler(toolName, args, "fixture-token");
+            expect(rejected.isError).toBe(true);
+        }
+        expect(requests).toHaveLength(2);
+    });
+
+    it("rejects domain-scoped GCP identifiers before making an API request", async () => {
+        const domainProject = "example.com:my-project";
+        const scope = { provider: "gcp", kind: "gcp_project", projectId: "my-project" };
+        const registration = {
+            provider: "gcp",
+            scopeKind: "gcp_project",
+            projectId: "my-project",
+            serviceAccount: {
+                email: "doit-cmp@my-project.iam.gserviceaccount.com",
+                uniqueId: "100000000000000000001",
+                projectId: "my-project",
+            },
+            featureIds: ["core"],
+        };
+
+        for (const args of [
+            { scope: { ...scope, projectId: domainProject } },
+            { scope: { ...scope, kind: "gcp_dataset", projectId: domainProject, datasetId: "my_dataset" } },
+            { scope, identityInputs: { projectId: domainProject } },
+            { scope, identityInputs: { serviceAccountId: "example.com:doit-cmp" } },
+        ]) {
+            const result = await executeToolHandler("get_cloud_connect_requirements", args, "fixture-token");
+            expect(result.isError).toBe(true);
+        }
+
+        for (const args of [
+            { ...registration, projectId: domainProject },
+            {
+                ...registration,
+                serviceAccount: { ...registration.serviceAccount, projectId: domainProject },
+            },
+            {
+                ...registration,
+                serviceAccount: {
+                    ...registration.serviceAccount,
+                    email: "doit-cmp@my-project.example.com.iam.gserviceaccount.com",
+                },
+            },
+        ]) {
+            for (const [toolName, input] of [
+                ["register_cloud_connection", args],
+                ["dry_run_cloud_connection_change", { operation: "register", ...args }],
+            ] as const) {
+                const result = await executeToolHandler(toolName, input, "fixture-token");
+                expect(result.isError).toBe(true);
+            }
+        }
+        expect(requests).toHaveLength(0);
+
+        for (const [toolName, args] of [
+            ["get_cloud_connect_requirements", { scope }],
+            ["register_cloud_connection", registration],
+            ["dry_run_cloud_connection_change", { operation: "register", ...registration }],
+        ] as const) {
+            const result = await executeToolHandler(toolName, args, "fixture-token");
+            expect(result.isError).not.toBe(true);
+        }
+        expect(requests).toHaveLength(3);
     });
 });
