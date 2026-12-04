@@ -1,5 +1,26 @@
 # Changelog
 
+## v6.2.0 (2026-12-04)
+
+**Full diff:** [`v6.1.0...v6.2.0`](../../compare/v6.1.0...v6.2.0)
+
+### Features
+
+- feat(cloud-connect): use typed featureInputs and create dry-run resource previews (`8f941ba`)
+
+### Bug Fixes
+
+- fix(cloud-connect): reject unsupported domain-scoped GCP identifiers (`8987c85`)
+- fix(cloud-connect): support domain-scoped GCP IDs and clarify docs (`c65e0a1`)
+- fix(skills): remove temporary azure root elevation after cloud connect setup (`f7551ac`)
+
+### Chores
+
+- chore(deps): bump cross-spawn from 6.0.6 to 6.0.10 (`a8915f6`)
+
+### Other Changes
+
+- docs(cloud-connect): align AWS dry-run docs with baselineChecks status (`7bca571`)
 ## v6.1.0 (2026-12-02)
 
 **Full diff:** [`v6.0.0...v6.1.0`](../../compare/v6.0.0...v6.1.0)
