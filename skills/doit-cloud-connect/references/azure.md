@@ -33,9 +33,15 @@ not deploy, list or verify those grants.
    Creating the enterprise application requires directory permission; assigning
    roles requires `Microsoft.Authorization/roleAssignments/write` at the selected
    group. The script does not elevate the operator. If authorized administration
-   requires a Global Administrator's temporary root elevation, record the exact
-   added grant and restore it afterward; do not assume an additional Owner grant
-   is needed. See [Microsoft's elevation and removal procedure](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin).
+   requires a Global Administrator's temporary root elevation (`elevateAccess`),
+   include it and its removal in the confirmed plan. Elevation gives the operator
+   User Access Administrator at root scope `/`; record the newly added role
+   assignment's `id` (leaving any pre-existing root grants untouched), and remove
+   only that assignment as soon as role assignment finishes or fails, including
+   when you stop early:
+   `az role assignment delete --ids <assignment ID>`.
+   Do not delete by `--assignee`, `--role` and `--scope` alone if pre-existing
+   root grants could match. Do not assume an additional Owner grant is needed. See [Microsoft's elevation and removal procedure](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin).
    Preserve other users' grants and tenant policies. Stop at a human
    verification or MFA challenge that needs the user.
 4. Apply only the selected roles at the intended group. Shared Reader grants can
@@ -61,6 +67,16 @@ not deploy, list or verify those grants.
    and unconditional role assignments for the DoiT principal at that exact scope.
    It does not evaluate every effective permission, deny assignment, feature
    prerequisite or data arrival. Failed, partial and not_checked are not passes.
+   It does not check the operator's own access. If the operator elevated during
+   setup, confirm cleanup before reporting: check that
+   `az role assignment delete --ids <assignment ID>` succeeded, then run
+   `az role assignment list --assignee <operator object ID> --role "User Access Administrator" --scope "/"`
+   to check that the recorded assignment ID is gone. If that root listing fails
+   with an authorization error after a successful delete (expected when the
+   operator has no other root read access), report that deletion succeeded and
+   root listing is no longer authorized; do not re-elevate just to verify. If
+   deletion failed or the recorded assignment remains, tell the user it remains
+   and give them the `az role assignment delete --ids <assignment ID>` command.
 7. Update selected features with the current strong ETag and the full desired
    feature list. Apply added IAM requirements before the update. A stale ETag or
    uncertain write requires a fresh read and reconciliation. Legacy multi-scope
