@@ -22,10 +22,7 @@ not deploy, list or verify those grants.
    when appropriate. Keep customer credentials in their environment. Subscription
    Owner alone does not grant management-group access or role-assignment writes.
 2. Request fresh requirements for the management group and desired features.
-   Use the exact catalog IDs; the API maps them to legacy names internally. The
-   top-level `roles` list the role definitions for the selection; see
-   [Read the requirements response](requirements-response.md), including
-   `policyVersion` pinning. Review
+   Use the exact catalog IDs; the API maps them to legacy names internally. Review
    the returned DoiT application ID, script digest, role definitions, customer
    binding and concrete changes. The script defaults to a read-only plan; the plan
    does not prove write permission. Save the returned parameters as JSON and run

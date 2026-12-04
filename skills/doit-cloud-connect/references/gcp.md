@@ -33,9 +33,7 @@ external domain automatically. See [Google's domain-restricted sharing guidance]
 
 1. List with `provider: gcp` and the complete scope. Request fresh requirements for the desired
    features. Supply the host `identityInputs.projectId` for an organization scope and a dataset
-   `serviceAccountId` when requested; respect entitlement and input findings. The top-level
-   `permissions` and `additionalScopes` list the access for the selection; see
-   [Read the requirements response](requirements-response.md), including `policyVersion` pinning.
+   `serviceAccountId` when requested; respect entitlement and input findings.
 2. Read the shell artifact's content, digest, parameters and changes. Run its read-only plan.
    Apply authorized changes through the existing IaC owner, or the returned script when appropriate.
    Preserve unrelated grants and conditions. The current setup binds the live service-account
