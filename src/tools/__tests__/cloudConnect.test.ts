@@ -268,6 +268,7 @@ describe("Cloud Connect transport contract", () => {
         const headers = requests[0].options.headers as Record<string, string>;
         expect(headers).toMatchObject({ "X-Tenant-Id": "fixture-customer" });
         expect(headers["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
+        expect(headers["If-Catalog-Version"]).toBe("sha256:current");
         expect(data(result)).toMatchObject({
             etag: '"2.abc"',
             requestId: "req_01FIXTURE",
@@ -278,7 +279,6 @@ describe("Cloud Connect transport contract", () => {
             accountId: "111111111111",
             roleArn: "arn:aws:iam::111111111111:role/doitintl-cmp",
             featureIds: ["core", "quotas"],
-            catalogVersion: "sha256:current",
         });
     });
 
@@ -336,10 +336,13 @@ describe("Cloud Connect transport contract", () => {
         expect(requests[0].url.pathname).toBe(
             "/onboarding/v2/cloud-connect/aws/accounts/amazon-web-services-111111111111"
         );
-        expect(headers).toMatchObject({ "Content-Type": "application/merge-patch+json", "If-Match": '"1.abc"' });
+        expect(headers).toMatchObject({
+            "Content-Type": "application/merge-patch+json",
+            "If-Match": '"1.abc"',
+            "If-Catalog-Version": "sha256:current",
+        });
         expect(headers["Idempotency-Key"]).toBeTruthy();
         expect(requests[0].body).toEqual({
-            catalogVersion: "sha256:current",
             featureIds: ["core", "quotas", "eks"],
         });
     });

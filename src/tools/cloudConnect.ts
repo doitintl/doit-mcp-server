@@ -686,7 +686,7 @@ export async function handleCloudConnectRequest(name: string, args: any, token: 
             delete parsed.operation;
             params.set("dryRun", "true");
         }
-        const { idempotencyKey: suppliedKey, ...fields } = parsed;
+        const { idempotencyKey: suppliedKey, catalogVersion: suppliedCatalogVersion, ...fields } = parsed;
         const writes =
             action === "register_cloud_connection" ||
             action === "update_cloud_connection" ||
@@ -695,6 +695,12 @@ export async function handleCloudConnectRequest(name: string, args: any, token: 
             const key: string = suppliedKey ?? randomUUID();
             usedKey = key;
             headers["Idempotency-Key"] = key;
+        }
+        if (
+            suppliedCatalogVersion &&
+            (action === "register_cloud_connection" || action === "update_cloud_connection")
+        ) {
+            headers["If-Catalog-Version"] = suppliedCatalogVersion;
         }
         if (action === "get_cloud_connect_requirements") {
             const req = buildRequirementsRequest(fields as z.infer<typeof GetCloudConnectRequirementsArgumentsSchema>);
