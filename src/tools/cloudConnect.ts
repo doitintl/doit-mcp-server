@@ -107,6 +107,7 @@ const expectedEtag = z
         "Exact quoted `etag` returned by the latest read or write, not a synthesized value. A stale value returns 412; retrying requires the current etag and a re-evaluated change."
     );
 const catalogVersion = id
+    .regex(/^[\x21-\x7e]+$/, "catalogVersion must contain only visible ASCII characters with no whitespace.")
     .optional()
     .describe(
         "catalogVersion from a fresh get_cloud_connect_requirements response. A stale value returns 409 onboarding.catalog_version_stale; resolve again before retrying."

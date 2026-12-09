@@ -347,6 +347,19 @@ describe("Cloud Connect transport contract", () => {
         });
     });
 
+    it.each(["   ", "sha256:✓", "sha256:bad value"])(
+        "rejects invalid catalogVersion %j before sending a request",
+        async (badVersion) => {
+            const result = await handleCloudConnectRequest(
+                "register_cloud_connection",
+                { ...awsRegistration, catalogVersion: badVersion },
+                "fixture-token"
+            );
+            expect(requests).toHaveLength(0);
+            expect((result.content[0] as { text: string }).text).toContain("catalogVersion");
+        }
+    );
+
     it("uses read-only dry runs for register, update and remove without leaking control fields", async () => {
         const id = "amazon-web-services-111111111111";
         await handleCloudConnectRequest(
