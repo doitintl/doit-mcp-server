@@ -135,7 +135,9 @@ describe.skipIf(!existsSync(SERVER_ENTRY) && !process.env.CI)("built Cloud Conne
                 return record ? reply(200, record, record.etag) : problem(404, "not_found");
             }
             if (!req.headers["idempotency-key"]) return problem(400, "idempotency_key_required");
-            if (body.catalogVersion && body.catalogVersion !== "fixture-current")
+            const catalogVersionHeader = req.headers["if-catalog-version"];
+            if (body.catalogVersion !== undefined) return problem(400, "malformed_request");
+            if (catalogVersionHeader && catalogVersionHeader !== "fixture-current")
                 return problem(409, "onboarding.catalog_version_stale");
             if (req.method !== "POST") {
                 if (!records.has(id)) return problem(404, "not_found");
@@ -156,7 +158,8 @@ describe.skipIf(!existsSync(SERVER_ENTRY) && !process.env.CI)("built Cloud Conne
                             roleArn: body.roleArn,
                             featureIds: body.featureIds,
                             ...(body.featureInputs ? { featureInputs: body.featureInputs } : {}),
-                            catalogVersion: body.catalogVersion ?? "fixture-current",
+                            catalogVersion:
+                                typeof catalogVersionHeader === "string" ? catalogVersionHeader : "fixture-current",
                             baselineChecks: { status: "not_checked" },
                             followUps: [],
                         },

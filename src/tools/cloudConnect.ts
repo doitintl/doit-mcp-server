@@ -107,6 +107,7 @@ const expectedEtag = z
         "Exact quoted `etag` returned by the latest read or write, not a synthesized value. A stale value returns 412; retrying requires the current etag and a re-evaluated change."
     );
 const catalogVersion = id
+    .regex(/^[\x21-\x7e]+$/, "catalogVersion must contain only visible ASCII characters with no whitespace.")
     .optional()
     .describe(
         "catalogVersion from a fresh get_cloud_connect_requirements response. A stale value returns 409 onboarding.catalog_version_stale; resolve again before retrying."
@@ -686,7 +687,7 @@ export async function handleCloudConnectRequest(name: string, args: any, token: 
             delete parsed.operation;
             params.set("dryRun", "true");
         }
-        const { idempotencyKey: suppliedKey, ...fields } = parsed;
+        const { idempotencyKey: suppliedKey, catalogVersion: suppliedCatalogVersion, ...fields } = parsed;
         const writes =
             action === "register_cloud_connection" ||
             action === "update_cloud_connection" ||
@@ -695,6 +696,12 @@ export async function handleCloudConnectRequest(name: string, args: any, token: 
             const key: string = suppliedKey ?? randomUUID();
             usedKey = key;
             headers["Idempotency-Key"] = key;
+        }
+        if (
+            suppliedCatalogVersion &&
+            (action === "register_cloud_connection" || action === "update_cloud_connection")
+        ) {
+            headers["If-Catalog-Version"] = suppliedCatalogVersion;
         }
         if (action === "get_cloud_connect_requirements") {
             const req = buildRequirementsRequest(fields as z.infer<typeof GetCloudConnectRequirementsArgumentsSchema>);
