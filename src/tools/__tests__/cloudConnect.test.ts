@@ -468,6 +468,68 @@ describe("Cloud Connect transport contract", () => {
         });
     });
 
+    it("forwards an optional policyVersion pin to each provider and omits it by default", async () => {
+        const tenantId = "11111111-1111-4111-8111-111111111111";
+        const scopes = [
+            [awsScope, "aws", { scopeKind: "aws_account", accountId: "111111111111" }],
+            [
+                {
+                    provider: "aws",
+                    kind: "aws_organization",
+                    managementAccountId: "111111111111",
+                    targetId: "r-abcd",
+                },
+                "aws",
+                { scopeKind: "aws_organization", managementAccountId: "111111111111", targetId: "r-abcd" },
+            ],
+            [
+                { provider: "gcp", kind: "gcp_project", projectId: "example-project" },
+                "gcp",
+                { scopeKind: "gcp_project", projectId: "example-project" },
+            ],
+            [
+                { provider: "azure", kind: "azure_management_group", tenantId, managementGroupId: "example-child" },
+                "azure",
+                { tenantId, managementGroupId: "example-child" },
+            ],
+        ] as const;
+        for (const [scope, provider, body] of scopes) {
+            requests = [];
+            await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope, featureIds: ["core"], policyVersion: "2026-12-01" },
+                "fixture-token"
+            );
+            await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope, featureIds: ["core"] },
+                "fixture-token"
+            );
+            expect(requests[0].url.pathname).toBe(`/onboarding/v2/cloud-connect/${provider}/requirements`);
+            expect(requests[0].body).toEqual({ ...body, featureIds: ["core"], policyVersion: "2026-12-01" });
+            expect(requests[1].body).toEqual({ ...body, featureIds: ["core"] });
+        }
+    });
+
+    it("rejects a malformed policyVersion before HTTP and does not accept it on writes", async () => {
+        for (const policyVersion of ["latest", "2026-12-1", "20261201", "sha256:current", "", 20261201]) {
+            const result = await handleCloudConnectRequest(
+                "get_cloud_connect_requirements",
+                { scope: awsScope, featureIds: ["core"], policyVersion },
+                "fixture-token"
+            );
+            expect(result.isError).toBe(true);
+            expect(text(result)).toContain("policyVersion");
+        }
+        const pinnedWrite = await handleCloudConnectRequest(
+            "register_cloud_connection",
+            { ...awsRegistration, policyVersion: "2026-12-01" },
+            "fixture-token"
+        );
+        expect(pinnedWrite.isError).toBe(true);
+        expect(requests).toHaveLength(0);
+    });
+
     it("verifies through the provider connection action with optional featureIds as body", async () => {
         await handleCloudConnectRequest(
             "verify_cloud_connect",

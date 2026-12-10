@@ -110,7 +110,14 @@ const catalogVersion = id
     .regex(/^[\x21-\x7e]+$/, "catalogVersion must contain only visible ASCII characters with no whitespace.")
     .optional()
     .describe(
-        "catalogVersion from a fresh get_cloud_connect_requirements response. A stale value returns 409 onboarding.catalog_version_stale; resolve again before retrying."
+        "catalogVersion from a fresh unpinned get_cloud_connect_requirements response (distinct from policyVersion). A stale value returns 409 onboarding.catalog_version_stale; resolve again before retrying."
+    );
+const policyVersion = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a published policy snapshot date in YYYY-MM-DD format.")
+    .optional()
+    .describe(
+        "Optional immutable policy snapshot date (YYYY-MM-DD). Omit for the latest snapshot; distinct from catalogVersion."
     );
 const idempotencyKey = z
     .string()
@@ -186,6 +193,7 @@ export const GetCloudConnectRequirementsArgumentsSchema = z
             .describe(
                 "GCP service-account placement: organization scope needs a host projectId; dataset scope needs serviceAccountId. Other scopes default to doit-cmp."
             ),
+        policyVersion,
         discoveryInputs: z
             .object({
                 managementAccountId: awsAccountId
@@ -578,7 +586,14 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
           body: Record<string, unknown>;
       }
     | { error: string } {
-    const { scope, featureIds: selectedFeatures, featureInputs, identityInputs, discoveryInputs } = fields;
+    const {
+        scope,
+        featureIds: selectedFeatures,
+        featureInputs,
+        identityInputs,
+        discoveryInputs,
+        policyVersion: pinnedPolicyVersion,
+    } = fields;
     if (scope.provider === "aws") {
         if (identityInputs !== undefined) {
             return { error: "identityInputs is only supported for GCP requirements." };
@@ -596,6 +611,7 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
         if (selectedFeatures !== undefined) body.featureIds = selectedFeatures;
         if (featureInputs !== undefined) body.featureInputs = featureInputs;
         if (discoveryInputs !== undefined) body.discoveryInputs = discoveryInputs;
+        if (pinnedPolicyVersion !== undefined) body.policyVersion = pinnedPolicyVersion;
         return { path: PROVIDER_REQUIREMENTS.aws, body };
     }
     if (scope.provider === "gcp") {
@@ -615,6 +631,7 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
         if (selectedFeatures !== undefined) body.featureIds = selectedFeatures;
         if (featureInputs !== undefined) body.featureInputs = featureInputs;
         if (identityInputs !== undefined) body.identityInputs = identityInputs;
+        if (pinnedPolicyVersion !== undefined) body.policyVersion = pinnedPolicyVersion;
         return { path: PROVIDER_REQUIREMENTS.gcp, body };
     }
     if (identityInputs !== undefined) {
@@ -631,6 +648,7 @@ function buildRequirementsRequest(fields: z.infer<typeof GetCloudConnectRequirem
         managementGroupId: scope.managementGroupId,
     };
     if (selectedFeatures !== undefined) body.featureIds = selectedFeatures;
+    if (pinnedPolicyVersion !== undefined) body.policyVersion = pinnedPolicyVersion;
     return { path: PROVIDER_REQUIREMENTS.azure, body };
 }
 
