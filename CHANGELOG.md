@@ -1,5 +1,21 @@
 # Changelog
 
+## v6.3.0 (2026-12-10)
+
+**Full diff:** [`v6.2.0...v6.3.0`](../../compare/v6.2.0...v6.3.0)
+
+### Features
+
+- feat(cloud-connect): send catalogVersion via If-Catalog-Version header (`5370b7c`)
+- feat(cloud-connect): support policyVersion pinning and rendered access summaries (`fddf10b`)
+
+### Chores
+
+- chore(deps): bump cross-spawn from 7.0.6 to 7.1.2 in /test/integration (`771a630`)
+
+### Other Changes
+
+- refactor(cloud-connect): slim policyVersion PR to input forwarding (`8361a66`)
 ## v6.2.0 (2026-12-04)
 
 **Full diff:** [`v6.1.0...v6.2.0`](../../compare/v6.1.0...v6.2.0)
