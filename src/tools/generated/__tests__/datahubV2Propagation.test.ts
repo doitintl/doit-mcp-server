@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { COVERED_ENDPOINTS } from "../../handWrittenTools.js";
 import { handleGeneratedOperationRequest } from "../callOperation.js";
 import { generateTools } from "../generateTools.js";
+import { schemaToZod } from "../schemaToZod.js";
 
 function buildDatahubV2Document(): OpenAPIV3.Document {
     const idempotencyKeyParam = {
@@ -296,5 +297,34 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         expect(init.headers["Idempotency-Key"]).toBe("33333333-3333-4333-8333-333333333333");
         expect(init.headers["If-Match"]).toBe('"abc123def456"');
         expect(JSON.parse(init.body)).toEqual({ bigquery: { location: null } });
+    });
+
+    it("handles OpenAPI 3.1 nullable enums and type-array edge cases in schemaToZod", () => {
+        const nullableEnum = schemaToZod({ type: ["string", "null"], enum: ["active", "paused", null] });
+        expect(nullableEnum.safeParse("active").success).toBe(true);
+        expect(nullableEnum.safeParse(null).success).toBe(true);
+        expect(nullableEnum.safeParse("invalid").success).toBe(false);
+
+        const typelessNullableEnum = schemaToZod({ enum: ["a", "b", null] });
+        expect(typelessNullableEnum.safeParse("a").success).toBe(true);
+        expect(typelessNullableEnum.safeParse(null).success).toBe(true);
+        expect(typelessNullableEnum.safeParse("c").success).toBe(false);
+
+        const nullOnly = schemaToZod({ type: ["null"] });
+        expect(nullOnly.safeParse(null).success).toBe(true);
+        expect(nullOnly.safeParse("x").success).toBe(false);
+
+        const emptyTypeArray = schemaToZod({ type: [] });
+        expect(emptyTypeArray.safeParse("anything").success).toBe(true);
+
+        const dupTypeArray = schemaToZod({ type: ["string", "string"] });
+        expect(dupTypeArray.safeParse("ok").success).toBe(true);
+        expect(dupTypeArray.safeParse(42).success).toBe(false);
+
+        const multiType = schemaToZod({ type: ["string", "number"], description: "Union field" });
+        expect(multiType.description).toBe("Union field");
+        expect(multiType.safeParse("ok").success).toBe(true);
+        expect(multiType.safeParse(42).success).toBe(true);
+        expect(multiType.safeParse(true).success).toBe(false);
     });
 });

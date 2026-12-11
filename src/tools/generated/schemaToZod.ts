@@ -37,9 +37,9 @@ function normalizeSchemaType(type: JsonSchema["type"]): { primaryType?: string; 
         return { primaryType: type, nullable: false };
     }
     const nullable = type.includes("null");
-    const nonNullTypes = type.filter((entry) => entry !== "null");
+    const nonNullTypes = [...new Set(type.filter((entry) => entry !== "null"))];
     if (nonNullTypes.length === 0) {
-        return { primaryType: "null", nullable: false };
+        return nullable ? { primaryType: "null", nullable: false } : { primaryType: undefined, nullable: false };
     }
     if (nonNullTypes.length === 1) {
         return { primaryType: nonNullTypes[0], nullable };
@@ -55,6 +55,8 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
     let zodType: ZodTypeAny;
 
     const { primaryType, types: unionTypes, nullable: typeIncludesNull } = normalizeSchemaType(schema.type);
+    const enumIncludesNull = Boolean(schema.enum?.includes(null));
+    const nonNullEnum = schema.enum?.filter((value) => value !== null);
     const isBinaryFile = primaryType === "string" && schema.format === "binary";
 
     if (schema.oneOf && schema.oneOf.length > 0) {
@@ -63,10 +65,18 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
         zodType = unionOf(schema.anyOf);
     } else if (schema.allOf && schema.allOf.length > 0) {
         zodType = schema.allOf.map(schemaToZod).reduce((merged, next) => z.intersection(merged, next));
+    } else if (
+        nonNullEnum &&
+        isStringEnum(nonNullEnum) &&
+        nonNullEnum.length > 0 &&
+        (!unionTypes || unionTypes.length <= 1)
+    ) {
+        zodType = z.enum(nonNullEnum as [string, ...string[]]);
+    } else if (enumIncludesNull && nonNullEnum?.length === 0) {
+        zodType = z.null();
     } else if (unionTypes && unionTypes.length > 1) {
-        zodType = unionOf(unionTypes.map((entry) => ({ ...schema, type: entry, nullable: false })));
-    } else if (schema.enum && isStringEnum(schema.enum) && schema.enum.length > 0) {
-        zodType = z.enum(schema.enum as [string, ...string[]]);
+        const { description: _description, nullable: _nullable, enum: _enum, ...branchSchema } = schema;
+        zodType = unionOf(unionTypes.map((entry) => ({ ...branchSchema, type: entry })));
     } else if (primaryType === "null") {
         zodType = z.null();
     } else if (primaryType === "string") {
@@ -126,7 +136,7 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
         zodType = zodType.describe(schema.description);
     }
 
-    if (schema.nullable || typeIncludesNull) {
+    if (schema.nullable || typeIncludesNull || enumIncludesNull) {
         zodType = zodType.nullable();
     }
 

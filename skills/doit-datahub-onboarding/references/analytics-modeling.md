@@ -7,7 +7,7 @@ Proceed only after Step 3 confirms that the dataset's dimensions and metrics hav
 1. **Dataset schema**: Call `get_datahub_dataset` with the dataset `name`.
    - `dimensions[]`: each entry has `type` (for example, `fixed`, `label`, `project_label`, `system_label`) and `key`.
    - `metrics[]`: each entry has `key` and ingested event `count`.
-2. **Extended metrics**: Call `list_extended_metrics` with `filter: "dataSource:billing-datahub"` to confirm the exact extended metric keys recognized by Cloud Analytics reports and custom metrics.
+2. **Extended metrics**: For custom/extended metric keys (anything other than standard basic metrics `cost`, `usage`, and `savings`, which use `type: "basic"` and appear only on `get_datahub_dataset`), call `list_extended_metrics` with `filter: "dataSource:billing-datahub"` to confirm the exact extended metric keys recognized by Cloud Analytics reports and custom metrics.
 3. **Dimensions**: Call `list_dimensions` (and `get_dimension` for allowed values) when combining DataHub metrics with cloud billing dimensions such as `cloud_provider`, `service_description`, or `project_id`.
 
 ## 2. Create Allocations
@@ -23,10 +23,11 @@ To combine cloud cost with ingested DataHub business metrics (for example, cost 
 
 1. Check existing custom metrics via `list_custom_metrics`.
 2. Preview the new custom metric via `create_custom_metric` with `dryRun: true` and a fresh `Idempotency-Key`.
+   - Each item in `variables[]` requires both `metric` and a single-allocation `allocationId` (do not send a `letter` property — array order assigns `A`..`E`).
    - Reference cloud cost with `metric: { type: "basic", value: "cost" }`.
-   - Reference each DataHub metric with `metric: { type: "extended", value: "<verified_metric_key>" }`.
+   - Reference each DataHub extended metric with `metric: { type: "extended", value: "<verified_metric_key>" }` (or `type: "basic"` for standard `cost`, `usage`, or `savings`).
    - Combine variables in `formula` (for example, `A / B` for cost per unit).
-3. Create the custom metric (`dryRun: false`) and record its `id`.
+3. Create the custom metric (`dryRun: false`) with a fresh `Idempotency-Key` and record its `id`.
 
 ## 4. Validate Numbers and Save the Report
 

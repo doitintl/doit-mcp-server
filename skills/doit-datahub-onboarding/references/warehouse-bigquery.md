@@ -42,15 +42,15 @@ Place custom business dimensions (such as `product`, `environment`, or `tenant_t
 ## Mutation Rules (Terraform-Ready Contract)
 
 - **`Idempotency-Key` (required on all writes)**: Send a fresh UUIDv4 on every distinct `POST`, `PATCH`, `DELETE`, or `actions/*` call. Reuse the exact same key only when retrying the identical request after an uncertain network result. Reusing a key with a different payload returns `422 idempotency_key_reused`.
-- **`dryRun: true` preview**: Supported on create, update, delete, pause, resume, run, and backfill. Returns `200 OK` (or `204` on delete) with `X-Dry-Run: true` without persisting changes or reserving the `Idempotency-Key`. Always preview create, update, backfill, and delete changes before executing.
-- **Strong `ETag` + `If-Match`**: `create`, `get`, `update`, `pause`, and `resume` return a strong `ETag` header and matching `etag` field. Pass that exact value in `If-Match` on `update`, `pause`, `resume`, and `delete` (`428 precondition_required` if omitted; `412 precondition_failed` if stale — re-read with `get_datahub_warehouse_integration` before retrying).
+- **`dryRun: true` preview**: Supported on create, update, pause, resume, run, and backfill without persisting changes or reserving the `Idempotency-Key` (MCP tools return the JSON preview body directly; HTTP headers like `X-Dry-Run` are not surfaced). Always preview create, update, and backfill changes before executing. Note that `delete_datahub_warehouse_integration` is approval-gated (`confirm_action`) on every invocation — including `dryRun: true` — and returns an empty body on `204` once confirmed.
+- **Strong `etag` + `If-Match`**: `create`, `get`, `update`, `pause`, and `resume` return a quoted `etag` field in the JSON response body (MCP tools do not expose HTTP response headers directly). Pass that exact `etag` value in `If-Match` on `update`, `pause`, `resume`, and `delete` (`428 precondition_required` if omitted; `412 precondition_failed` if stale — re-read with `get_datahub_warehouse_integration` before retrying).
 - **RFC 7396 Merge Patch (`update_datahub_warehouse_integration`)**: Only `lookbackDays`, `runCadenceHours`, and optional `bigquery` execution fields (`billingProjectId`, `connectionId`, `location`, `maxBytesBilled`) are mutable. Omit a field to keep its current value; set an optional field to `null` to clear it. Changing `dataset`, `warehouseType`, `bigquery.projectId`, `bigquery.dataset`, or `bigquery.view` requires creating a new integration.
 
 ## Async Runs and Backfills
 
-- `run_datahub_warehouse_integration` triggers an immediate lookback run and returns `202 Accepted` with a `DatahubOperation` (`id`, `status`, `metadata`) and `Location: /datahub/v2/operations/{id}`.
-- `backfill_datahub_warehouse_integration` accepts inclusive `startDate` and `endDate` (`YYYY-MM-DD`, UTC, bounded by the API's maximum window) and returns `202 Accepted` with `metadata.totalDays`, `metadata.completedDays`, and `metadata.failedDays`.
-- Check status with `get_datahub_operation` respecting `Retry-After`. Stop once `status` is `succeeded` or `failed`.
+- `run_datahub_warehouse_integration` triggers an immediate lookback run and returns a `DatahubOperation` JSON body (`id`, `operationUrl`, `status`, `metadata`).
+- `backfill_datahub_warehouse_integration` accepts inclusive `startDate` and `endDate` (`YYYY-MM-DD`, UTC, bounded by the API's maximum window) and returns a `DatahubOperation` JSON body with `metadata.totalDays`, `metadata.completedDays`, and `metadata.failedDays`.
+- Check status with `get_datahub_operation` using the returned `id` and short bounded pauses (MCP does not expose HTTP `Retry-After` or `Location` headers). Stop once `status` is `succeeded` or `failed`.
 - `datahub.integration_not_active` (`409`): the integration is `paused`; resume it first via `resume_datahub_warehouse_integration`.
 - `datahub.integration_disabled` (`409`): disabled by an operator; do not attempt to resume programmatically.
 

@@ -32,17 +32,17 @@ Execute in discrete, resumable steps. Never block in a long polling loop waiting
 
 1. Inspect existing integrations via `list_datahub_warehouse_integrations` to avoid duplicates.
 2. Call `create_datahub_warehouse_integration` with `dryRun: true` and a fresh UUIDv4 `Idempotency-Key` first. Verify the previewed `dataset`, `bigquery` coordinates, `lookbackDays`, and `runCadenceHours`.
-3. Create the integration (`dryRun: false`) with a fresh `Idempotency-Key`. Note the returned `id` and strong `ETag` (required in `If-Match` for all subsequent `update`, `pause`, `resume`, and `delete` mutations).
+3. Create the integration (`dryRun: false`) with a fresh `Idempotency-Key`. Note the returned `id` and quoted `etag` field from the JSON response body (MCP tools return response bodies rather than HTTP headers; pass that exact `etag` value in `If-Match` for all subsequent `update`, `pause`, `resume`, and `delete` mutations).
 4. If historical dates are needed beyond `lookbackDays`, call `backfill_datahub_warehouse_integration` (preview with `dryRun: true` first); otherwise wait for the initial run or call `run_datahub_warehouse_integration`.
-5. Check the returned operation ID via `get_datahub_operation` using the `Retry-After` guidance until `status` is `succeeded` or `failed`. If `failed`, inspect the RFC 9457 `error` (`code`, `detail`) and fix the view, credentials, or query limits before retrying.
+5. Check the returned operation `id` from the `DatahubOperation` JSON body via `get_datahub_operation` with short bounded pauses (MCP does not surface HTTP `Retry-After` or `Location` headers) until `status` is `succeeded` or `failed`. If `failed`, inspect the RFC 9457 `error` (`code`, `detail`) and fix the view, credentials, or query limits before retrying.
 
 ### Step 3: Check DataHub metadata readiness (step-based, non-blocking)
 
 Ingested rows appear in DataHub before Cloud Analytics metadata finishes materializing (typically 1–11 minutes after first ingest).
 
 1. Call `get_datahub_dataset` once for the target dataset and inspect `dimensions`, `metrics`, and `records`. Right after a first ingest, `get_datahub_dataset` may return `404` until the next 10-minute metadata sync runs; once `dimensions` and `metrics` populate, `records` may still be omitted for up to ~15 minutes while the dataset summary cache refreshes.
-2. Call `list_extended_metrics` filtered to `billing-datahub` (`filter: "dataSource:billing-datahub"`) and confirm every expected metric key is listed.
-3. **Readiness rule**: Metadata is ready once `dimensions`/`metrics` are present on `get_datahub_dataset` (even if `records` is still omitted) **and** every expected metric key appears in `list_extended_metrics`. If `get_datahub_dataset` returns `404` or expected keys are missing, do not busy-wait or repeatedly poll within the same turn — report the completed ingestion operation ID, ingested row count, and the exact next check to run in a follow-up turn once metadata has materialized.
+2. For custom/extended metric keys (anything other than the standard basic metrics `cost`, `usage`, and `savings`, which are queried with `type: "basic"`), call `list_extended_metrics` filtered to `billing-datahub` (`filter: "dataSource:billing-datahub"`) and confirm every expected extended metric key is listed.
+3. **Readiness rule**: Metadata is ready once `dimensions`/`metrics` are present on `get_datahub_dataset` (even if `records` is still omitted) **and** every expected custom/extended metric key appears in `list_extended_metrics` (basic metrics `cost`, `usage`, and `savings` appear on `get_datahub_dataset` only and are not returned by `list_extended_metrics`). If `get_datahub_dataset` returns `404` or expected keys are missing, do not busy-wait or repeatedly poll within the same turn — report the completed ingestion operation ID, ingested row count, and the exact next check to run in a follow-up turn once metadata has materialized.
 
 ### Step 4: Model and verify in Cloud Analytics
 
