@@ -24,7 +24,7 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
         schema: { type: "boolean" },
     };
     const integrationIdParam = {
-        name: "warehouseIntegrationId",
+        name: "id",
         in: "path",
         required: true,
         schema: { type: "string" },
@@ -88,7 +88,7 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
                     },
                 },
             },
-            "/datahub/v2/warehouse-integrations/{warehouseIntegrationId}": {
+            "/datahub/v2/warehouse-integrations/{id}": {
                 parameters: [integrationIdParam],
                 get: {
                     operationId: "getDatahubWarehouseIntegration",
@@ -134,7 +134,7 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
                     parameters: [idempotencyKeyParam, ifMatchParam, dryRunParam],
                 },
             },
-            "/datahub/v2/warehouse-integrations/{warehouseIntegrationId}/actions/pause": {
+            "/datahub/v2/warehouse-integrations/{id}/actions/pause": {
                 parameters: [integrationIdParam],
                 post: {
                     operationId: "pauseDatahubWarehouseIntegration",
@@ -143,7 +143,7 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
                     parameters: [idempotencyKeyParam, ifMatchParam, dryRunParam],
                 },
             },
-            "/datahub/v2/warehouse-integrations/{warehouseIntegrationId}/actions/resume": {
+            "/datahub/v2/warehouse-integrations/{id}/actions/resume": {
                 parameters: [integrationIdParam],
                 post: {
                     operationId: "resumeDatahubWarehouseIntegration",
@@ -152,7 +152,7 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
                     parameters: [idempotencyKeyParam, ifMatchParam, dryRunParam],
                 },
             },
-            "/datahub/v2/warehouse-integrations/{warehouseIntegrationId}/actions/run": {
+            "/datahub/v2/warehouse-integrations/{id}/actions/run": {
                 parameters: [integrationIdParam],
                 post: {
                     operationId: "runDatahubWarehouseIntegration",
@@ -161,7 +161,7 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
                     parameters: [idempotencyKeyParam, dryRunParam],
                 },
             },
-            "/datahub/v2/warehouse-integrations/{warehouseIntegrationId}/actions/backfill": {
+            "/datahub/v2/warehouse-integrations/{id}/actions/backfill": {
                 parameters: [integrationIdParam],
                 post: {
                     operationId: "backfillDatahubWarehouseIntegration",
@@ -186,12 +186,12 @@ function buildDatahubV2Document(): OpenAPIV3.Document {
                     },
                 },
             },
-            "/datahub/v2/operations/{operationId}": {
+            "/datahub/v2/operations/{id}": {
                 get: {
                     operationId: "getDatahubOperation",
                     summary: "Get a DataHub operation",
                     tags: ["DataHub"],
-                    parameters: [{ name: "operationId", in: "path", required: true, schema: { type: "string" } }],
+                    parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
                 },
             },
         },
@@ -229,7 +229,7 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         expect(patchTool?.metadata.headerParams).toEqual(["Idempotency-Key", "If-Match"]);
 
         const clearFields = patchTool?.zodSchema.safeParse({
-            warehouseIntegrationId: "int-123",
+            id: "int-123",
             "Idempotency-Key": "11111111-1111-4111-8111-111111111111",
             "If-Match": '"abc123def456"',
             dryRun: true,
@@ -243,7 +243,7 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         expect(clearFields?.success).toBe(true);
 
         const wrongNestedType = patchTool?.zodSchema.safeParse({
-            warehouseIntegrationId: "int-123",
+            id: "int-123",
             "Idempotency-Key": "11111111-1111-4111-8111-111111111111",
             "If-Match": '"abc123def456"',
             bigquery: { maxBytesBilled: "ten-gb" },
@@ -251,7 +251,7 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         expect(wrongNestedType?.success).toBe(false);
 
         const unknownNestedProp = patchTool?.zodSchema.safeParse({
-            warehouseIntegrationId: "int-123",
+            id: "int-123",
             "Idempotency-Key": "11111111-1111-4111-8111-111111111111",
             "If-Match": '"abc123def456"',
             bigquery: { projectId: "cannot-mutate-immutable" },
@@ -264,7 +264,7 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         expect(deleteTool?.summary).toBeDefined();
         expect(
             deleteTool?.summary?.({
-                warehouseIntegrationId: "int-123",
+                id: "int-123",
                 "Idempotency-Key": "22222222-2222-4222-8222-222222222222",
                 "If-Match": '"abc123def456"',
             })
@@ -279,7 +279,7 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         await handleGeneratedOperationRequest(
             patchTool,
             {
-                warehouseIntegrationId: "int-123",
+                id: "int-123",
                 "Idempotency-Key": "33333333-3333-4333-8333-333333333333",
                 "If-Match": '"abc123def456"',
                 dryRun: true,

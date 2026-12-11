@@ -48,7 +48,7 @@ Place custom business dimensions (such as `product`, `environment`, or `tenant_t
 
 ## Async Runs and Backfills
 
-- `run_datahub_warehouse_integration` triggers an immediate lookback run and returns `202 Accepted` with a `DatahubOperation` (`id`, `status`, `metadata`) and `Location: /datahub/v2/operations/{operationId}`.
+- `run_datahub_warehouse_integration` triggers an immediate lookback run and returns `202 Accepted` with a `DatahubOperation` (`id`, `status`, `metadata`) and `Location: /datahub/v2/operations/{id}`.
 - `backfill_datahub_warehouse_integration` accepts inclusive `startDate` and `endDate` (`YYYY-MM-DD`, UTC, bounded by the API's maximum window) and returns `202 Accepted` with `metadata.totalDays`, `metadata.completedDays`, and `metadata.failedDays`.
 - Check status with `get_datahub_operation` respecting `Retry-After`. Stop once `status` is `succeeded` or `failed`.
 - `datahub.integration_not_active` (`409`): the integration is `paused`; resume it first via `resume_datahub_warehouse_integration`.
