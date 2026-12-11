@@ -1,7 +1,7 @@
 import { type ZodTypeAny, z } from "zod";
 
 export type JsonSchema = {
-    type?: string;
+    type?: string | string[];
     format?: string;
     enum?: unknown[];
     items?: JsonSchema;
@@ -32,6 +32,21 @@ function unionOf(schemas: JsonSchema[]): ZodTypeAny {
     return z.union(zodTypes as [ZodTypeAny, ZodTypeAny, ...ZodTypeAny[]]);
 }
 
+function normalizeSchemaType(type: JsonSchema["type"]): { primaryType?: string; types?: string[]; nullable: boolean } {
+    if (!Array.isArray(type)) {
+        return { primaryType: type, nullable: false };
+    }
+    const nullable = type.includes("null");
+    const nonNullTypes = type.filter((entry) => entry !== "null");
+    if (nonNullTypes.length === 0) {
+        return { primaryType: "null", nullable: false };
+    }
+    if (nonNullTypes.length === 1) {
+        return { primaryType: nonNullTypes[0], nullable };
+    }
+    return { types: nonNullTypes, nullable };
+}
+
 export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
     if (!schema) {
         return z.unknown();
@@ -39,7 +54,8 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
 
     let zodType: ZodTypeAny;
 
-    const isBinaryFile = schema.type === "string" && schema.format === "binary";
+    const { primaryType, types: unionTypes, nullable: typeIncludesNull } = normalizeSchemaType(schema.type);
+    const isBinaryFile = primaryType === "string" && schema.format === "binary";
 
     if (schema.oneOf && schema.oneOf.length > 0) {
         zodType = unionOf(schema.oneOf);
@@ -47,9 +63,13 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
         zodType = unionOf(schema.anyOf);
     } else if (schema.allOf && schema.allOf.length > 0) {
         zodType = schema.allOf.map(schemaToZod).reduce((merged, next) => z.intersection(merged, next));
+    } else if (unionTypes && unionTypes.length > 1) {
+        zodType = unionOf(unionTypes.map((entry) => ({ ...schema, type: entry, nullable: false })));
     } else if (schema.enum && isStringEnum(schema.enum) && schema.enum.length > 0) {
         zodType = z.enum(schema.enum as [string, ...string[]]);
-    } else if (schema.type === "string") {
+    } else if (primaryType === "null") {
+        zodType = z.null();
+    } else if (primaryType === "string") {
         let stringType = z.string();
         if (schema.minLength !== undefined) {
             stringType = stringType.min(schema.minLength);
@@ -61,7 +81,7 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
             stringType = stringType.regex(new RegExp(schema.pattern));
         }
         zodType = stringType;
-    } else if (schema.type === "number" || schema.type === "integer") {
+    } else if (primaryType === "number" || primaryType === "integer") {
         let numberType = z.number();
         if (schema.minimum !== undefined) {
             numberType = numberType.min(schema.minimum);
@@ -70,11 +90,11 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
             numberType = numberType.max(schema.maximum);
         }
         zodType = numberType;
-    } else if (schema.type === "boolean") {
+    } else if (primaryType === "boolean") {
         zodType = z.boolean();
-    } else if (schema.type === "array") {
+    } else if (primaryType === "array") {
         zodType = z.array(schemaToZod(schema.items));
-    } else if (schema.type === "object" && schema.properties) {
+    } else if (primaryType === "object" && schema.properties) {
         const shape: Record<string, ZodTypeAny> = {};
         for (const [key, propSchema] of Object.entries(schema.properties)) {
             const propType = schemaToZod(propSchema);
@@ -87,7 +107,7 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
                 : typeof schema.additionalProperties === "object"
                   ? objectType.catchall(schemaToZod(schema.additionalProperties))
                   : objectType;
-    } else if (schema.type === "object") {
+    } else if (primaryType === "object") {
         zodType =
             typeof schema.additionalProperties === "object"
                 ? z.record(z.string(), schemaToZod(schema.additionalProperties))
@@ -106,7 +126,7 @@ export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
         zodType = zodType.describe(schema.description);
     }
 
-    if (schema.nullable) {
+    if (schema.nullable || typeIncludesNull) {
         zodType = zodType.nullable();
     }
 
