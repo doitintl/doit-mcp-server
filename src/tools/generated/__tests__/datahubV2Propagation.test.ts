@@ -1,8 +1,11 @@
 import type { OpenAPIV3 } from "openapi-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { generatedToolsOpenApiSpec } from "../../../core.js";
 import { COVERED_ENDPOINTS } from "../../handWrittenTools.js";
 import { handleGeneratedOperationRequest } from "../callOperation.js";
 import { generateTools } from "../generateTools.js";
+import { loadGeneratedToolsSpec } from "../loadSpec.js";
+import { mergeOpenApiSpecs } from "../mergeSpecs.js";
 import { schemaToZod } from "../schemaToZod.js";
 
 function buildDatahubV2Document(): OpenAPIV3.Document {
@@ -326,5 +329,63 @@ describe("DataHub v2 OpenAPI 3.1.0 tool propagation (D1)", () => {
         expect(multiType.safeParse("ok").success).toBe(true);
         expect(multiType.safeParse(42).success).toBe(true);
         expect(multiType.safeParse(true).success).toBe(false);
+    });
+});
+
+describe("Bundled catalog DataHub v2 warehouse operations", () => {
+    const requiredWarehouseTools = [
+        "list_datahub_warehouse_integrations",
+        "create_datahub_warehouse_integration",
+        "get_datahub_warehouse_integration",
+        "update_datahub_warehouse_integration",
+        "delete_datahub_warehouse_integration",
+        "pause_datahub_warehouse_integration",
+        "resume_datahub_warehouse_integration",
+        "run_datahub_warehouse_integration",
+        "backfill_datahub_warehouse_integration",
+        "get_datahub_operation",
+    ];
+
+    it.each([
+        ["stdio loadGeneratedToolsSpec()", loadGeneratedToolsSpec()],
+        ["/core generatedToolsOpenApiSpec", generatedToolsOpenApiSpec],
+    ])("exposes all 10 DataHub v2 tools referenced by doit-datahub-onboarding in %s", (_label, spec) => {
+        const tools = generateTools(spec, COVERED_ENDPOINTS);
+        const byName = new Map(tools.map((tool) => [tool.name, tool]));
+
+        for (const name of requiredWarehouseTools) {
+            expect(byName.has(name), `missing bundled tool ${name}`).toBe(true);
+        }
+
+        expect(byName.get("list_datahub_warehouse_integrations")?.annotations?.readOnlyHint).toBe(true);
+        expect(byName.get("get_datahub_warehouse_integration")?.annotations?.readOnlyHint).toBe(true);
+        expect(byName.get("get_datahub_operation")?.annotations?.readOnlyHint).toBe(true);
+        const deleteTool = byName.get("delete_datahub_warehouse_integration");
+        expect(deleteTool?.annotations?.destructiveHint).toBe(true);
+        expect(typeof deleteTool?.summary).toBe("function");
+        expect(byName.get("update_datahub_warehouse_integration")?.metadata.contentType).toBe(
+            "application/merge-patch+json"
+        );
+    });
+
+    it("mergeOpenApiSpecs merges disjoint paths/tags and rejects duplicate paths", () => {
+        const base: OpenAPIV3.Document = {
+            openapi: "3.0.1",
+            info: { title: "Base", version: "v1" },
+            tags: [{ name: "DataHub" }],
+            paths: { "/datahub/v1/datasets": { get: { responses: {} } } },
+        };
+        const overlay: OpenAPIV3.Document = {
+            openapi: "3.1.0",
+            info: { title: "Overlay", version: "v2" },
+            tags: [{ name: "datahub" }, { name: "Warehouse Integrations" }],
+            paths: { "/datahub/v2/warehouse-integrations": { get: { responses: {} } } },
+        };
+
+        const merged = mergeOpenApiSpecs(base, overlay);
+        expect(Object.keys(merged.paths)).toEqual(["/datahub/v1/datasets", "/datahub/v2/warehouse-integrations"]);
+        expect(merged.tags?.map((t) => t.name)).toEqual(["DataHub", "Warehouse Integrations"]);
+
+        expect(() => mergeOpenApiSpecs(base, base)).toThrow("Duplicate OpenAPI path template");
     });
 });

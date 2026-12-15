@@ -1,4 +1,12 @@
-import generatedToolsOpenApiSpec from "./tools/generated/openapi.json" with { type: "json" };
+import type { OpenAPIV3 } from "openapi-types";
+import { mergeOpenApiSpecs } from "./tools/generated/mergeSpecs.js";
+import generatedToolsOpenApiSpecV1 from "./tools/generated/openapi.json" with { type: "json" };
+import generatedToolsOpenApiSpecV2 from "./tools/generated/openapi-v2.json" with { type: "json" };
+
+const generatedToolsOpenApiSpec = mergeOpenApiSpecs(
+    generatedToolsOpenApiSpecV1 as unknown as OpenAPIV3.Document,
+    generatedToolsOpenApiSpecV2 as unknown as OpenAPIV3.Document
+);
 
 export * from "./docs/cloudConnectSkill.js";
 export {
@@ -7,6 +15,7 @@ export {
     CLOUDFLOW_CODENODE_HINT,
     CLOUDFLOW_INSTRUCTIONS,
 } from "./docs/cloudflowGuidance.js";
+export * from "./docs/datahubOnboardingSkill.js";
 export { SERVER_INSTRUCTIONS } from "./docs/serverInstructions.js";
 export { CLOUDFLOW_GUIDE_URI, SKILL_GUIDE_POINTERS, withSkillGuidePointers } from "./docs/skillGuidePointers.js";
 export * from "./prompts/index.js";

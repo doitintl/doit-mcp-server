@@ -27,6 +27,8 @@ export const SKILL_GUIDE_POINTERS: Record<string, string> = {
     list_datahub_datasets: DATAHUB_ONBOARDING_GUIDE_POINTER,
     get_datahub_dataset: DATAHUB_ONBOARDING_GUIDE_POINTER,
     create_datahub_dataset: DATAHUB_ONBOARDING_GUIDE_POINTER,
+    list_datahub_warehouse_integrations: DATAHUB_ONBOARDING_GUIDE_POINTER,
+    create_datahub_warehouse_integration: DATAHUB_ONBOARDING_GUIDE_POINTER,
 };
 
 /** Shared by stdio and /core consumers; pass the result of `supportsSkills` for the request. */

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(__dirname, "../../../../scripts/refresh-generated-spec.mjs");
 const SNAPSHOT = path.resolve(__dirname, "../openapi.json");
+const SNAPSHOT_V2 = path.resolve(__dirname, "../openapi-v2.json");
 
 function specWith(extra: string): string {
     return `openapi: 3.0.1
@@ -106,10 +107,16 @@ describe("refresh-generated-spec script", { timeout: 30_000 }, () => {
         });
     });
 
-    it("accepts the checked-in snapshot unchanged", () => {
-        const result = spawnSync(process.execPath, [SCRIPT, SNAPSHOT, output], { encoding: "utf8", timeout: 30_000 });
+    it.each([
+        ["v1 snapshot", SNAPSHOT],
+        ["v2 snapshot", SNAPSHOT_V2],
+    ])("accepts the checked-in %s unchanged", (_label, snapshotPath) => {
+        const result = spawnSync(process.execPath, [SCRIPT, snapshotPath, output], {
+            encoding: "utf8",
+            timeout: 30_000,
+        });
 
         expect(result.status, result.stderr).toBe(0);
-        expect(readFileSync(output, "utf8")).toBe(readFileSync(SNAPSHOT, "utf8"));
+        expect(readFileSync(output, "utf8")).toBe(readFileSync(snapshotPath, "utf8"));
     });
 });
