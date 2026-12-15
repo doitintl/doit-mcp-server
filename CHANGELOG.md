@@ -1,5 +1,17 @@
 # Changelog
 
+## v6.4.0 (2026-12-15)
+
+**Full diff:** [`v6.3.0...v6.4.0`](../../compare/v6.3.0...v6.4.0)
+
+### Features
+
+- feat: refresh generated OpenAPI spec snapshot (#447) (`68c21b7`)
+- feat(skills): add doit-datahub-onboarding skill and DataHub v2 warehouse tools (#445) (`b2f3104`)
+
+### Other Changes
+
+- test: unblock the daily OpenAPI snapshot refresh (`2bf1999`)
 ## v6.3.0 (2026-12-10)
 
 **Full diff:** [`v6.2.0...v6.3.0`](../../compare/v6.2.0...v6.3.0)
