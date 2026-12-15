@@ -670,9 +670,10 @@ describe("tools/list handler", () => {
     it("no tool description or server instruction prescribes model behavior", async () => {
         const handler = setRequestHandlerMock.mock.calls.find((call) => call[0] === "tools/list")?.[1];
         const { tools } = await handler({}, legacyCtx);
-        // Generated from the upstream OpenAPI spec, whose description says "Agents should present
-        // consentUrl … and poll". The fix belongs in the spec; remove this once it is refreshed.
-        const upstreamSpecExceptions = new Set(["create_signup_request"]);
+        // Generated from upstream OpenAPI descriptions that say "Agents should present consentUrl …
+        // and poll" and "call again after a few seconds". The fix belongs in the spec; remove each
+        // entry once the snapshot is refreshed from a spec without that wording.
+        const upstreamSpecExceptions = new Set(["create_signup_request", "get_datahub_invoice_import"]);
 
         for (const tool of [...tools, changeCustomerTool]) {
             if (upstreamSpecExceptions.has(tool.name)) continue;
@@ -690,8 +691,14 @@ describe("tools/list handler", () => {
         const { tools } = await handler({}, legacyCtx);
         const listed = [...tools, changeCustomerTool];
         const names = new Set(listed.map((tool: { name: string }) => tool.name));
-        // Tool-shaped words that are not tools: a column name in the DataHub export description.
-        const notToolNames = new Set(["export_time"]);
+        // Tool-shaped words that are not tools: a column name in the DataHub export description, and
+        // API error codes that the custom metric and DataHub invoice import descriptions document.
+        const notToolNames = new Set([
+            "export_time",
+            "delete_blocked_by_dependencies",
+            "import_in_progress",
+            "import_partially_written",
+        ]);
         const toolLike =
             /\b(?:list|get|create|update|delete|run|search|find|send|trigger|refine|build|export|import|test_run|set|assign|invite|validate|ask|confirm|change|post)_[a-z0-9_]+\b/g;
         for (const tool of listed) {
