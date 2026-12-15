@@ -10,14 +10,35 @@ import { buildRequestPath } from "./requestPath.js";
 import { type JsonSchema, schemaToZod } from "./schemaToZod.js";
 import { type GeneratedTool, HTTP_METHODS, type OperationMetadata } from "./types.js";
 
-function toolNameFor(method: string, pathTemplate: string, operationId?: string): string {
-    const id = operationId || `${method}_${pathTemplate.replace(/[{}/]/g, "_")}`;
-    return id
+/** Vendor extension on an operation that names its MCP tool, overriding the operationId. */
+export const MCP_NAME_EXTENSION = "x-mcp-name";
+
+const TOOL_NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
+
+function snakeCase(value: string): string {
+    return value
         .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
         .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
         .replace(/[^a-zA-Z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "")
         .toLowerCase();
+}
+
+/**
+ * The tool name for an operation: the spec's `x-mcp-name` when it is a snake_case name,
+ * else the snake-cased operationId, else one derived from the method and path.
+ * Returns `undefined` for an `x-mcp-name` that is present but not a valid tool name.
+ */
+export function toolNameFor(
+    method: string,
+    pathTemplate: string,
+    operation: OpenAPIV3.OperationObject
+): string | undefined {
+    const mcpName = (operation as Record<string, unknown>)[MCP_NAME_EXTENSION];
+    if (mcpName !== undefined) {
+        return typeof mcpName === "string" && TOOL_NAME_PATTERN.test(mcpName) ? mcpName : undefined;
+    }
+    return snakeCase(operation.operationId || `${method}_${pathTemplate.replace(/[{}/]/g, "_")}`);
 }
 
 /**
@@ -138,6 +159,7 @@ function buildApprovalSummary(operationSummary: string | undefined, metadata: Op
 export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Set<string>): GeneratedTool[] {
     const tagDescriptions = new Map((document.tags ?? []).map((tag) => [tag.name, tag.description] as const));
     const tools: GeneratedTool[] = [];
+    const seenNames = new Set<string>();
 
     for (const [pathTemplate, pathItem] of Object.entries(document.paths ?? {})) {
         if (!pathItem) continue;
@@ -230,7 +252,21 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                     "Scope the request to a specific customer by ID. Required for DoiT employees (whose token isn't tied to a single customer); omit for direct customer users."
                 );
 
-            const name = toolNameFor(method, pathTemplate, operation.operationId);
+            // Same skip-don't-throw policy as above: a bad or clashing name drops one operation.
+            const name = toolNameFor(method, pathTemplate, operation);
+            if (name === undefined) {
+                console.error(
+                    `Skipping generated tool for ${method.toUpperCase()} ${pathTemplate}: ${MCP_NAME_EXTENSION} must be a snake_case string matching ${TOOL_NAME_PATTERN}.`
+                );
+                continue;
+            }
+            if (seenNames.has(name)) {
+                console.error(
+                    `Skipping generated tool for ${method.toUpperCase()} ${pathTemplate}: another operation already generates the tool name "${name}".`
+                );
+                continue;
+            }
+            seenNames.add(name);
             const override = toolOverrides[name];
             if (override?.responsePageTokenHeader) {
                 metadata.responsePageTokenHeader = override.responsePageTokenHeader;

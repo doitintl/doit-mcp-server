@@ -22,8 +22,9 @@ export type ToolOverride = {
 };
 
 /**
- * MCP-specific overrides, keyed by the snake_cased tool name
- * that `toolNameFor` derives (so `exportCloudflowFlow` → `export_cloudflow_flow`).
+ * MCP-specific overrides, keyed by the tool name `toolNameFor` derives: the operation's
+ * `x-mcp-name` if it has one, else its snake-cased operationId
+ * (so `exportCloudflowFlow` → `export_cloudflow_flow`).
  *
  * The OpenAPI spec remains authoritative about what an endpoint does. Description suffixes
  * add runtime guidance, while explicit read-only semantics handle lookups sent as POST.

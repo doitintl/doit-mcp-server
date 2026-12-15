@@ -148,6 +148,54 @@ describe("generateTools", () => {
         expect(tool.zodSchema.shape.customerContext).toBeDefined();
     });
 
+    it("names the tool from x-mcp-name when the operation sets one", () => {
+        const document = buildDocument({
+            paths: {
+                "/billing/v1/assets": {
+                    get: { operationId: "idOfAssets", "x-mcp-name": "list_assets" },
+                },
+            } as unknown as OpenAPIV3.Document["paths"],
+        });
+
+        const [tool] = generateTools(document, new Set());
+        expect(tool.name).toBe("list_assets");
+    });
+
+    it("skips an operation whose x-mcp-name is not a snake_case name, leaving other tools intact", () => {
+        const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+        const document = buildDocument({
+            paths: {
+                "/widgets": {
+                    get: { operationId: "listWidgets", "x-mcp-name": "List-Widgets" },
+                    post: { operationId: "createWidget" },
+                },
+            } as unknown as OpenAPIV3.Document["paths"],
+        });
+
+        const tools = generateTools(document, new Set());
+
+        expect(tools.map((tool) => tool.name)).toEqual(["create_widget"]);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("x-mcp-name must be a snake_case string"));
+        warn.mockRestore();
+    });
+
+    it("skips a second operation that would generate an existing tool name", () => {
+        const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+        const document = buildDocument({
+            paths: {
+                "/widgets": { get: { operationId: "listWidgets" } },
+                "/v2/widgets": { get: { operationId: "listWidgetsV2", "x-mcp-name": "list_widgets" } },
+            } as unknown as OpenAPIV3.Document["paths"],
+        });
+
+        const tools = generateTools(document, new Set());
+
+        expect(tools).toHaveLength(1);
+        expect(tools[0].metadata.pathTemplate).toBe("/widgets");
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('already generates the tool name "list_widgets"'));
+        warn.mockRestore();
+    });
+
     it("derives a fallback name and marks non-GET methods as destructive", () => {
         const document = buildDocument({
             paths: {

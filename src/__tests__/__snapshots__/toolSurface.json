@@ -1,0 +1,2605 @@
+{
+  "accept_budget_suggestion": {
+    "source": "generated",
+    "arguments": {
+      "budgetId": "string (required)",
+      "customerContext": "string",
+      "editedBeforeAccept": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "add_ticket_tags": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "tags": "array<string> (required)",
+      "ticketId": "number (required)"
+    }
+  },
+  "ask_ava_sync": {
+    "source": "hand-written",
+    "arguments": {
+      "conversationId": "string",
+      "ephemeral": "boolean",
+      "question": "string (required)"
+    }
+  },
+  "assign_contract_template": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerIds": "array<string> (required)",
+      "templateID": "string (required)"
+    }
+  },
+  "assign_customer_group_user": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "assign_customer_group_user_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userGroupId": "string (required)"
+    }
+  },
+  "assign_objects_to_label": {
+    "source": "hand-written",
+    "arguments": {
+      "add": "array<object>",
+      "id": "string (required)",
+      "remove": "array<object>"
+    }
+  },
+  "async_run_inline": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "config": "object",
+      "customerContext": "string",
+      "dryRun": "boolean"
+    }
+  },
+  "async_run_report_by_id": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "endDate": "string",
+      "id": "string (required)",
+      "startDate": "string",
+      "timeRange": "string"
+    }
+  },
+  "ava_feedback": {
+    "source": "generated",
+    "arguments": {
+      "answerId": "string (required)",
+      "conversationId": "string (required)",
+      "customerContext": "string",
+      "feedback": "object (required)"
+    }
+  },
+  "backfill_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "endDate": "string (required)",
+      "id": "string (required)",
+      "startDate": "string (required)"
+    }
+  },
+  "build_cloud_flow": {
+    "source": "hand-written",
+    "arguments": {
+      "conversationId": "string",
+      "question": "string (required)"
+    }
+  },
+  "cancel_async_operation": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "operationId": "string (required)"
+    }
+  },
+  "cancel_invite": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "compare_spend": {
+    "source": "hand-written",
+    "arguments": {
+      "cloud": "string",
+      "groupBy": "enum",
+      "period1Months": "integer",
+      "period2": "object (required)"
+    }
+  },
+  "confirm_action": {
+    "source": "hand-written",
+    "arguments": {
+      "approvalToken": "string (required)"
+    }
+  },
+  "cost_breakdown": {
+    "source": "hand-written",
+    "arguments": {
+      "cloud": "string",
+      "groupBy": "enum (required)",
+      "months": "integer",
+      "topN": "integer"
+    }
+  },
+  "cost_trend": {
+    "source": "hand-written",
+    "arguments": {
+      "cloud": "string",
+      "groupBy": "enum",
+      "months": "integer",
+      "topN": "integer"
+    }
+  },
+  "count_attribute_attribution_sets": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "create_account_role": {
+    "source": "generated",
+    "arguments": {
+      "accountID": "string (required)",
+      "customerContext": "string",
+      "enabledFeatures": "array<string> (required)",
+      "roleArn": "string (required)",
+      "s3Bucket": "string",
+      "s3BucketRegion": "string"
+    }
+  },
+  "create_alert": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object (required)",
+      "name": "string (required)",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>"
+    }
+  },
+  "create_allocation": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "name": "string (required)",
+      "rule": "object",
+      "rules": "array<object>",
+      "unallocatedCosts": "null | string"
+    }
+  },
+  "create_annotation": {
+    "source": "hand-written",
+    "arguments": {
+      "content": "string (required)",
+      "labels": "array<string>",
+      "reports": "array<string>",
+      "timestamp": "string (required)"
+    }
+  },
+  "create_asset": {
+    "source": "generated",
+    "arguments": {
+      "accountName": "string",
+      "customerContext": "string",
+      "mode": "string",
+      "rootEmail": "string",
+      "type": "string"
+    }
+  },
+  "create_budget": {
+    "source": "hand-written",
+    "arguments": {
+      "alerts": "array<object>",
+      "amount": "number",
+      "collaborators": "array<object>",
+      "currency": "enum (required)",
+      "description": "string",
+      "endPeriod": "integer",
+      "growthPerPeriod": "number",
+      "metric": "enum",
+      "name": "string (required)",
+      "public": "enum",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>",
+      "scope": "array<string>",
+      "scopes": "array<object>",
+      "seasonalAmounts": "array<number>",
+      "startPeriod": "integer (required)",
+      "timeInterval": "enum",
+      "type": "enum (required)",
+      "usePrevSpend": "boolean"
+    }
+  },
+  "create_cloudflow_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "awsConfig": "object",
+      "collaborators": "array<object>",
+      "description": "string",
+      "enabled": "boolean",
+      "gcpConfig": "object",
+      "idempotencyKey": "string (required)",
+      "name": "string (required)"
+    }
+  },
+  "create_custom_theme": {
+    "source": "generated",
+    "arguments": {
+      "colors": "object (required)",
+      "customerContext": "string",
+      "name": "string (required)",
+      "primaryColor": "string (required)"
+    }
+  },
+  "create_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "memberCustomerIds": "array<string> (required)",
+      "name": "string (required)"
+    }
+  },
+  "create_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "destinations": "object (required)",
+      "dryRun": "boolean",
+      "name": "string (required)",
+      "settings": "object (required)"
+    }
+  },
+  "create_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "recipients": "object (required)",
+      "subscriptions": "array<object> (required)"
+    }
+  },
+  "create_datahub_dataset": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "name": "string (required)"
+    }
+  },
+  "create_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "bigquery": "null | object",
+      "customerContext": "string",
+      "dataset": "string (required)",
+      "dryRun": "boolean",
+      "lookbackDays": "number",
+      "runCadenceHours": "number",
+      "snowflake": "null | object",
+      "warehouseType": "enum (required)"
+    }
+  },
+  "create_folder": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "name": "string (required)",
+      "parentFolderId": "string"
+    }
+  },
+  "create_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "countryCodes": "array<string> (required)",
+      "customerContext": "string",
+      "name": "string (required)"
+    }
+  },
+  "create_label": {
+    "source": "hand-written",
+    "arguments": {
+      "color": "enum (required)",
+      "name": "string (required)"
+    }
+  },
+  "create_report": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object (required)",
+      "description": "string",
+      "folderId": "string",
+      "labels": "array<string>",
+      "name": "string (required)"
+    }
+  },
+  "create_role": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "description": "string",
+      "name": "string (required)",
+      "permissions": "array<string>"
+    }
+  },
+  "create_service_account": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "description": "string",
+      "dryRun": "boolean",
+      "name": "string (required)",
+      "permissions": "array<string>"
+    }
+  },
+  "create_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "expiresTime": "string",
+      "name": "string (required)",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "create_signup_request": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "companyName": "string (required)",
+      "customerContext": "string",
+      "email": "string (required)",
+      "source": "object",
+      "termsConsent": "object",
+      "turnstileToken": "string"
+    }
+  },
+  "create_signup_session": {
+    "source": "generated",
+    "arguments": {
+      "activationToken": "string (required)",
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  },
+  "create_ticket": {
+    "source": "hand-written",
+    "arguments": {
+      "ticket": "object (required)"
+    }
+  },
+  "create_ticket_comment": {
+    "source": "hand-written",
+    "arguments": {
+      "body": "string (required)",
+      "private": "boolean",
+      "ticketId": "string (required)"
+    }
+  },
+  "create_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "name": "string (required)",
+      "settings": "object (required)",
+      "userId": "string (required)"
+    }
+  },
+  "datahub_events_csv_file": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "file": "string",
+      "periodEnd": "string",
+      "periodStart": "string",
+      "provider": "string",
+      "replace": "boolean",
+      "schemaTemplate": "string"
+    }
+  },
+  "datahub_import_provider_records": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "periodEnd": "string (required)",
+      "periodStart": "string (required)",
+      "provider": "string (required)",
+      "records": "array<object> (required)",
+      "replace": "boolean",
+      "schemaTemplate": "string (required)"
+    }
+  },
+  "delete_account_role": {
+    "source": "generated",
+    "arguments": {
+      "accountID": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "delete_alert": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_allocation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_annotation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_ava_conversation": {
+    "source": "generated",
+    "arguments": {
+      "conversationId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "delete_budget": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_cloudflow_connection": {
+    "source": "generated",
+    "arguments": {
+      "If-Match": "string (required)",
+      "connectionId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "delete_custom_theme": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_customer_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)"
+    }
+  },
+  "delete_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)"
+    }
+  },
+  "delete_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "delete_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "delete_datahub_dataset": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "name": "string (required)"
+    }
+  },
+  "delete_datahub_datasets": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "datasets": "array<string> (required)"
+    }
+  },
+  "delete_datahub_events_by_filter": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dataset": "string (required)",
+      "endTime": "string",
+      "eventIds": "array<string>",
+      "startTime": "string"
+    }
+  },
+  "delete_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "delete_folder": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "customRegionId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "delete_insight_result": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "insightKey": "string (required)",
+      "sourceID": "enum (required)"
+    }
+  },
+  "delete_insight_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "insightKey": "string (required)"
+    }
+  },
+  "delete_label": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_report": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_service_account": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "delete_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "delete_user": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_user_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "delete_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "dismiss_budget_suggestion": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "reason": "enum"
+    }
+  },
+  "dry_run_cloud_connection_change": {
+    "source": "hand-written",
+    "arguments": {
+      "accountId": "string",
+      "catalogVersion": "string",
+      "cleanupScope": "enum",
+      "connectionId": "string",
+      "datasetId": "string",
+      "expectedEtag": "string",
+      "featureIds": "array<string>",
+      "featureInputs": "null | object | object",
+      "idempotencyKey": "string",
+      "managementGroupId": "string",
+      "operation": "enum (required)",
+      "organizationId": "string",
+      "projectId": "string",
+      "provider": "enum (required)",
+      "roleArn": "string",
+      "roleId": "string",
+      "scopeKind": "enum",
+      "serviceAccount": "object",
+      "tenantId": "string"
+    }
+  },
+  "export_cloud_diagram_json": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "export_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)",
+      "includeVariableValues": "boolean"
+    }
+  },
+  "export_datahub_dataset_records": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "endTime": "string (required)",
+      "format": "enum",
+      "maxResults": "number",
+      "name": "string (required)",
+      "pageToken": "string",
+      "startTime": "string (required)"
+    }
+  },
+  "find_cloud_diagrams": {
+    "source": "hand-written",
+    "arguments": {
+      "resources": "array<string> (required)"
+    }
+  },
+  "get_active_theme": {
+    "source": "hand-written",
+    "arguments": {}
+  },
+  "get_alert": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_allocation": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_annotation": {
+    "source": "hand-written",
+    "arguments": {
+      "content": "string",
+      "id": "string"
+    }
+  },
+  "get_anomalies": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "get_anomaly": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_anomaly_explanation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_asset": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_async_operation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "operationId": "string (required)"
+    }
+  },
+  "get_async_operation_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "fileOutput": "enum",
+      "operationId": "string (required)"
+    }
+  },
+  "get_attribute_attribution_set": {
+    "source": "generated",
+    "arguments": {
+      "attributionSetId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "get_attribute_workload_details": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "workloadId": "string (required)"
+    }
+  },
+  "get_attribute_workloads_cost_data_status": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "get_attribute_workloads_signals": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "get_aws_account": {
+    "source": "hand-written",
+    "arguments": {
+      "accountID": "string (required)"
+    }
+  },
+  "get_aws_member_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "memberAccountId": "string (required)"
+    }
+  },
+  "get_aws_organization": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)"
+    }
+  },
+  "get_aws_recommendation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "granularity": "enum",
+      "managementAccountId": "string (required)",
+      "serviceId": "enum (required)"
+    }
+  },
+  "get_billing_explainer_per_payer": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "invoiceMonth": "string (required)"
+    }
+  },
+  "get_billing_transfer_program_management_accounts_status": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "get_budget": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_cloud_connect_requirements": {
+    "source": "hand-written",
+    "arguments": {
+      "discoveryInputs": "object",
+      "featureIds": "array<string>",
+      "featureInputs": "object",
+      "identityInputs": "object",
+      "policyVersion": "string",
+      "scope": "object (required)"
+    }
+  },
+  "get_cloud_connect_supported_features": {
+    "source": "hand-written",
+    "arguments": {
+      "accountID": "string (required)"
+    }
+  },
+  "get_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "connectionId": "string (required)",
+      "provider": "enum (required)"
+    }
+  },
+  "get_cloud_diagram_components": {
+    "source": "hand-written",
+    "arguments": {
+      "include_components": "boolean",
+      "layer_ids": "array<string>",
+      "pageToken": "string",
+      "scheme_ids": "array<string>",
+      "skip_empty": "boolean"
+    }
+  },
+  "get_cloud_diagram_cost_snapshot": {
+    "source": "hand-written",
+    "arguments": {
+      "endDate": "string (required)",
+      "interval": "enum",
+      "layerId": "string (required)",
+      "startDate": "string (required)"
+    }
+  },
+  "get_cloud_diagram_layer_snapshot": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "snapshot_id": "string (required)"
+    }
+  },
+  "get_cloud_diagram_resource_relationships": {
+    "source": "hand-written",
+    "arguments": {
+      "depth": "enum",
+      "direction": "enum",
+      "kind": "enum",
+      "layerId": "string (required)",
+      "resourceId": "string (required)"
+    }
+  },
+  "get_cloud_diagrams_stats": {
+    "source": "hand-written",
+    "arguments": {
+      "end": "string (required)",
+      "pageToken": "string",
+      "start": "string (required)"
+    }
+  },
+  "get_cloud_incident": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "number | string",
+      "title": "string"
+    }
+  },
+  "get_cloud_incidents": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "pageToken": "string",
+      "platform": "enum"
+    }
+  },
+  "get_cloud_overview": {
+    "source": "hand-written",
+    "arguments": {}
+  },
+  "get_cloudflow_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "connectionId": "string (required)"
+    }
+  },
+  "get_cloudflow_flow_run": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)",
+      "runId": "string (required)"
+    }
+  },
+  "get_cloudflow_template": {
+    "source": "hand-written",
+    "arguments": {
+      "templateId": "string (required)"
+    }
+  },
+  "get_commitment": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_commitment_policy": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "policyId": "string (required)"
+    }
+  },
+  "get_contract": {
+    "source": "generated",
+    "arguments": {
+      "contractID": "string (required)",
+      "customerContext": "string",
+      "customerID": "string (required)"
+    }
+  },
+  "get_contract_template": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "templateID": "string (required)"
+    }
+  },
+  "get_customer": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)"
+    }
+  },
+  "get_customer_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)"
+    }
+  },
+  "get_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)"
+    }
+  },
+  "get_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_datahub_dataset": {
+    "source": "hand-written",
+    "arguments": {
+      "name": "string (required)"
+    }
+  },
+  "get_datahub_operation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_dimension": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)",
+      "type": "enum (required)"
+    }
+  },
+  "get_entity_invoice_explainer": {
+    "source": "generated",
+    "arguments": {
+      "billingProfileId": "string (required)",
+      "customerContext": "string",
+      "invoiceNumber": "string (required)"
+    }
+  },
+  "get_folder": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_gcp_billing_account": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "get_gcp_recommendation": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum (required)",
+      "granularity": "enum",
+      "region": "string"
+    }
+  },
+  "get_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "customRegionId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "get_insight": {
+    "source": "hand-written",
+    "arguments": {
+      "key": "string (required)",
+      "source": "string (required)"
+    }
+  },
+  "get_insight_resources": {
+    "source": "hand-written",
+    "arguments": {
+      "key": "string (required)",
+      "maxResults": "integer",
+      "pageToken": "string",
+      "source": "string (required)"
+    }
+  },
+  "get_invoice": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_invoice_pdf": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_label": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_label_assignments": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "get_report_config": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_report_results": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_resource_permissions": {
+    "source": "hand-written",
+    "arguments": {
+      "resourceId": "string (required)",
+      "resourceType": "enum (required)"
+    }
+  },
+  "get_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_service_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "get_signup_request": {
+    "source": "generated",
+    "arguments": {
+      "Signup-Result-Token": "string",
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  },
+  "get_statussheet_components": {
+    "source": "generated",
+    "arguments": {
+      "attachment": "array<string>",
+      "combiner": "array<string>",
+      "customerContext": "string",
+      "element": "array<string>",
+      "group": "array<string>",
+      "id": "string (required)",
+      "link": "array<string>",
+      "node": "array<string>",
+      "note": "array<string>",
+      "p": "string"
+    }
+  },
+  "get_theme": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_ticket": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_user_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "get_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "get_widget": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "widgetId": "string (required)"
+    }
+  },
+  "id_of_asset": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "quantity": "number"
+    }
+  },
+  "import_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "bindings": "object",
+      "bundle": "object (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "options": "object"
+    }
+  },
+  "invite_user": {
+    "source": "hand-written",
+    "arguments": {
+      "email": "string (required)",
+      "organizationId": "string",
+      "roleId": "string"
+    }
+  },
+  "list_account_team": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_alert_slack_channels": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "nameContains": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_alerts": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_allocations": {
+    "source": "hand-written",
+    "arguments": {
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_annotations": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_assets": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_attribute_attribution_set_versions": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "attributionSetId": "string (required)",
+      "customerContext": "string",
+      "limit": "number"
+    }
+  },
+  "list_attribute_attribution_sets": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "limit": "number"
+    }
+  },
+  "list_attribute_workload_non_network_resource_types": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "from": "string (required)",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "list_attribute_workloads_cloud_providers": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "to": "string (required)",
+      "workloadId": "string"
+    }
+  },
+  "list_attribute_workloads_filter_values": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "search": "string",
+      "to": "string (required)"
+    }
+  },
+  "list_attribute_workloads_resource_tag_keys": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "search": "string",
+      "to": "string (required)"
+    }
+  },
+  "list_attribute_workloads_resource_tag_values": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "search": "string",
+      "tagKey": "string (required)",
+      "to": "string (required)"
+    }
+  },
+  "list_aws_member_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_aws_organizations": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_aws_organizations_settings": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_aws_planned_purchases": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "pageToken": "string",
+      "service": "enum"
+    }
+  },
+  "list_aws_recommendations": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)"
+    }
+  },
+  "list_aws_reserved_instances": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "instanceFamily": "string",
+      "instanceType": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "offeringClass": "enum",
+      "pageToken": "string",
+      "region": "string",
+      "status": "enum"
+    }
+  },
+  "list_aws_savings_plans": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "pageToken": "string",
+      "status": "enum",
+      "type": "enum"
+    }
+  },
+  "list_billing_transfer_end_customers": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dpmaId": "string (required)",
+      "includeRevoked": "boolean",
+      "pageToken": "string",
+      "resellerPmaAccountId": "string (required)"
+    }
+  },
+  "list_billing_transfer_end_customers_by_reseller": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "includeRevoked": "boolean",
+      "pageToken": "string",
+      "resellerPmaAccountId": "string (required)"
+    }
+  },
+  "list_billing_transfer_program_management_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_billing_transfer_reseller_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_billing_transfer_reseller_accounts_with_tenants": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "includeRevoked": "boolean",
+      "pageToken": "string"
+    }
+  },
+  "list_budget_suggestions": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_budgets": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxCreationTime": "string",
+      "maxResults": "string",
+      "minCreationTime": "string",
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_cloud_connections": {
+    "source": "hand-written",
+    "arguments": {
+      "featureId": "string",
+      "maxResults": "integer",
+      "pageToken": "string",
+      "provider": "enum",
+      "scope": "object"
+    }
+  },
+  "list_cloud_diagram_activity_groups": {
+    "source": "hand-written",
+    "arguments": {
+      "limit": "integer",
+      "offset": "integer",
+      "pageToken": "string",
+      "ss_id": "string (required)",
+      "tags": "array<string>"
+    }
+  },
+  "list_cloud_diagram_layer_snapshots": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "limit": "number",
+      "offset": "number",
+      "pageToken": "string",
+      "sort": "string"
+    }
+  },
+  "list_cloud_diagram_node_activities": {
+    "source": "hand-written",
+    "arguments": {
+      "limit": "integer",
+      "nodeId": "string (required)",
+      "offset": "integer",
+      "pageToken": "string",
+      "ss_id": "string (required)"
+    }
+  },
+  "list_cloudflow_connections": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_cloudflow_flow_runs": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)",
+      "maxResults": "number",
+      "mode": "enum",
+      "pageToken": "string"
+    }
+  },
+  "list_cloudflow_templates": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_cloudflows": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_commitment_policies": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_commitments": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_composer_recipe_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "recipeId": "number (required)",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_composer_recipes": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_contract_templates": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_contracts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerID": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_group_user_groups": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_group_users": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_groups": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_notifications": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_subscriptions": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_datahub_datasets": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_datahub_warehouse_integrations": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "fields": "array<string>",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_dimensions": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_folders": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_gcp_billing_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_gcp_billing_accounts_settings": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_gcp_planned_purchases": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum",
+      "maxResults": "number",
+      "pageToken": "string",
+      "region": "string"
+    }
+  },
+  "list_gcp_recommendations": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum",
+      "pageToken": "string",
+      "region": "string"
+    }
+  },
+  "list_gcp_resource_cuds": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "status": "enum"
+    }
+  },
+  "list_gcp_spend_cuds": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum",
+      "maxResults": "number",
+      "pageToken": "string",
+      "region": "string",
+      "status": "enum"
+    }
+  },
+  "list_geographic_access_countries": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_geographic_access_custom_regions": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_invoices": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_labels": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_optimization_recommendations": {
+    "source": "hand-written",
+    "arguments": {
+      "category": "array<enum> | enum",
+      "displayStatus": "array<enum>",
+      "easyWin": "boolean",
+      "maxResults": "integer",
+      "page": "integer",
+      "pageSize": "integer",
+      "pageToken": "string",
+      "priority": "array<enum>",
+      "provider": "string",
+      "searchTerm": "string"
+    }
+  },
+  "list_organizations": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_platforms": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_products": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string",
+      "platform": "string (required)"
+    }
+  },
+  "list_reports": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_roles": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_service_account_tokens": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "list_service_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_service_quotas": {
+    "source": "generated",
+    "arguments": {
+      "cloudProvider": "enum",
+      "customerContext": "string",
+      "maxResults": "number",
+      "minUtilizationPercent": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_shared_payer_account_mappings": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "managementAccount": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_shared_payer_management_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_shared_payers": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_themes": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_ticket_comments": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string",
+      "ticketId": "string (required)"
+    }
+  },
+  "list_ticket_tags": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string",
+      "ticketId": "number (required)"
+    }
+  },
+  "list_tickets": {
+    "source": "hand-written",
+    "arguments": {
+      "pageSize": "integer",
+      "pageToken": "string",
+      "subject": "string"
+    }
+  },
+  "list_user_notifications": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string",
+      "userId": "string (required)"
+    }
+  },
+  "list_users": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_widgets": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "patch_anomaly": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerFeedback": "object (required)",
+      "id": "string (required)"
+    }
+  },
+  "pause_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "post_insight_resource_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "insightKey": "string (required)",
+      "maxResults": "number",
+      "resourceResults": "array<object> (required)",
+      "sourceID": "enum (required)"
+    }
+  },
+  "post_insight_result": {
+    "source": "hand-written",
+    "arguments": {
+      "categories": "array<enum> (required)",
+      "cloudFlowTemplateId": "string",
+      "cloudProvider": "string (required)",
+      "detailedDescriptionMdx": "string",
+      "dismissalDetails": "object",
+      "easyWinDescription": "string",
+      "key": "string (required)",
+      "reportUrl": "string",
+      "shortDescription": "string (required)",
+      "source": "enum",
+      "status": "enum",
+      "title": "string (required)"
+    }
+  },
+  "post_insight_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "results": "array<object> (required)"
+    }
+  },
+  "query_attribute_workload_resources_over_time": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "forceHourly": "boolean",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "query_attribute_workload_resources_stats": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "from": "string (required)",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "query_attribute_workload_resources_table": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "offset": "number",
+      "sort": "string",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "query_attribute_workloads_over_time": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dimension": "enum (required)",
+      "filterConditions": "object (required)",
+      "forceHourly": "boolean",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "signal": "enum",
+      "to": "string (required)"
+    }
+  },
+  "query_attribute_workloads_stats": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dimension": "enum (required)",
+      "filterConditions": "object (required)",
+      "from": "string (required)",
+      "signal": "enum",
+      "to": "string (required)"
+    }
+  },
+  "query_attribute_workloads_table": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dimension": "enum (required)",
+      "filterConditions": "object (required)",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "offset": "number",
+      "signal": "enum",
+      "sort": "string",
+      "to": "string (required)"
+    }
+  },
+  "reassign_shared_payer_account": {
+    "source": "generated",
+    "arguments": {
+      "assetId": "string (required)",
+      "customerContext": "string",
+      "customerId": "string (required)"
+    }
+  },
+  "refine_cloudflow": {
+    "source": "hand-written",
+    "arguments": {
+      "conversationId": "string",
+      "flowId": "string (required)",
+      "question": "string (required)"
+    }
+  },
+  "register_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "accountId": "string",
+      "catalogVersion": "string",
+      "datasetId": "string",
+      "featureIds": "array<string> (required)",
+      "featureInputs": "object",
+      "idempotencyKey": "string",
+      "managementGroupId": "string",
+      "organizationId": "string",
+      "projectId": "string",
+      "provider": "enum (required)",
+      "roleArn": "string",
+      "roleId": "string",
+      "scopeKind": "enum",
+      "serviceAccount": "object",
+      "tenantId": "string"
+    }
+  },
+  "remove_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "cleanupScope": "enum (required)",
+      "connectionId": "string (required)",
+      "expectedEtag": "string (required)",
+      "idempotencyKey": "string",
+      "provider": "enum (required)"
+    }
+  },
+  "remove_ticket_tags": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "tags": "array<string> (required)",
+      "ticketId": "number (required)"
+    }
+  },
+  "resend_invite": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "resend_signup_verification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  },
+  "resume_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "run_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "run_query": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object (required)"
+    }
+  },
+  "search_cloud_diagrams": {
+    "source": "hand-written",
+    "arguments": {
+      "from": "integer",
+      "query": "string (required)",
+      "size": "integer",
+      "ss_id": "string"
+    }
+  },
+  "search_customers": {
+    "source": "hand-written",
+    "arguments": {
+      "assetPlatforms": "array<enum>",
+      "classification": "array<enum>",
+      "contractsActive": "boolean",
+      "domains": "array<string>",
+      "hasFlexsave": "boolean",
+      "invoicedFromMonth": "string",
+      "invoicedMaxTotal": "number",
+      "invoicedMinTotal": "number",
+      "invoicedToMonth": "string",
+      "maxMonthlyCloudSpend": "number",
+      "minMonthlyCloudSpend": "number",
+      "pageSize": "integer",
+      "pageToken": "string",
+      "segment": "array<string>",
+      "standalone": "boolean",
+      "tierPackages": "array<string>",
+      "type": "array<string>"
+    }
+  },
+  "send_datahub_events": {
+    "source": "hand-written",
+    "arguments": {
+      "events": "array<object> (required)"
+    }
+  },
+  "set_active_theme": {
+    "source": "hand-written",
+    "arguments": {
+      "themeId": "string (required)"
+    }
+  },
+  "stop_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)"
+    }
+  },
+  "test_run_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "flowId": "string (required)"
+    }
+  },
+  "trigger_cloud_flow": {
+    "source": "hand-written",
+    "arguments": {
+      "flowID": "string (required)",
+      "requestBodyJson": "object"
+    }
+  },
+  "trigger_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)"
+    }
+  },
+  "unassign_customer_group_user": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "unassign_customer_group_user_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userGroupId": "string (required)"
+    }
+  },
+  "update_alert": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object",
+      "id": "string (required)",
+      "name": "string",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>"
+    }
+  },
+  "update_allocation": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "id": "string (required)",
+      "name": "string",
+      "rule": "object",
+      "rules": "array<object>",
+      "unallocatedCosts": "null | string"
+    }
+  },
+  "update_annotation": {
+    "source": "hand-written",
+    "arguments": {
+      "content": "string (required)",
+      "id": "string (required)",
+      "labels": "array<string> | null",
+      "reports": "array<string> | null",
+      "timestamp": "null | string"
+    }
+  },
+  "update_aws_feature": {
+    "source": "generated",
+    "arguments": {
+      "accountID": "string (required)",
+      "customerContext": "string",
+      "enabledFeatures": "array<string> (required)",
+      "s3Bucket": "string",
+      "s3BucketRegion": "string"
+    }
+  },
+  "update_budget": {
+    "source": "hand-written",
+    "arguments": {
+      "alerts": "array<object>",
+      "amount": "number",
+      "collaborators": "array<object>",
+      "currency": "enum",
+      "description": "string",
+      "endPeriod": "integer",
+      "growthPerPeriod": "number",
+      "id": "string (required)",
+      "metric": "enum",
+      "name": "string",
+      "public": "enum",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>",
+      "scope": "array<string>",
+      "scopes": "array<object>",
+      "seasonalAmounts": "array<number>",
+      "startPeriod": "integer",
+      "timeInterval": "enum",
+      "type": "enum",
+      "usePrevSpend": "boolean"
+    }
+  },
+  "update_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "catalogVersion": "string",
+      "connectionId": "string (required)",
+      "expectedEtag": "string (required)",
+      "featureIds": "array<string>",
+      "featureInputs": "null | object",
+      "idempotencyKey": "string",
+      "provider": "enum (required)"
+    }
+  },
+  "update_cloudflow_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "awsConfig": "object",
+      "collaborators": "array<object>",
+      "connectionId": "string (required)",
+      "description": "string",
+      "enabled": "boolean",
+      "gcpConfig": "object",
+      "ifMatch": "string (required)",
+      "name": "string"
+    }
+  },
+  "update_customer": {
+    "source": "generated",
+    "arguments": {
+      "contact": "object",
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "settings": "object",
+      "urlSlug": "string"
+    }
+  },
+  "update_customer_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)"
+    }
+  },
+  "update_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "memberCustomerIds": "array<string>",
+      "name": "string"
+    }
+  },
+  "update_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "destinations": "object",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "name": "string",
+      "settings": "object"
+    }
+  },
+  "update_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "recipients": "object",
+      "subscriptions": "array<object>"
+    }
+  },
+  "update_datahub_dataset": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "displayName": "string",
+      "logoName": "string",
+      "name": "string (required)"
+    }
+  },
+  "update_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "bigquery": "object",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "lookbackDays": "number",
+      "runCadenceHours": "number",
+      "snowflake": "object"
+    }
+  },
+  "update_folder": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "null | string",
+      "id": "string (required)",
+      "name": "string",
+      "parentFolderId": "string"
+    }
+  },
+  "update_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "countryCodes": "array<string>",
+      "customRegionId": "string (required)",
+      "customerContext": "string",
+      "name": "string"
+    }
+  },
+  "update_insight_status": {
+    "source": "hand-written",
+    "arguments": {
+      "dismissalDetails": "object",
+      "key": "string (required)",
+      "source": "enum",
+      "status": "enum (required)"
+    }
+  },
+  "update_label": {
+    "source": "hand-written",
+    "arguments": {
+      "color": "enum | null",
+      "id": "string (required)",
+      "name": "null | string"
+    }
+  },
+  "update_report": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object",
+      "description": "string",
+      "folderId": "string",
+      "id": "string (required)",
+      "labels": "array<string>",
+      "name": "string"
+    }
+  },
+  "update_resource_permissions": {
+    "source": "hand-written",
+    "arguments": {
+      "permissions": "array<object> (required)",
+      "public": "enum | null",
+      "resourceId": "string (required)",
+      "resourceType": "enum (required)"
+    }
+  },
+  "update_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "description": "string",
+      "id": "string (required)",
+      "name": "string",
+      "permissions": "array<string>"
+    }
+  },
+  "update_service_account": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "description": "null | string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "name": "string",
+      "permissions": "array<string> | null"
+    }
+  },
+  "update_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "serviceAccountId": "string (required)",
+      "state": "enum (required)"
+    }
+  },
+  "update_theme": {
+    "source": "hand-written",
+    "arguments": {
+      "colors": "object",
+      "id": "string",
+      "name": "string",
+      "newName": "string",
+      "primaryColor": "string"
+    }
+  },
+  "update_ticket": {
+    "source": "generated",
+    "arguments": {
+      "assignee": "string",
+      "customerContext": "string",
+      "status": "enum",
+      "ticketId": "number (required)"
+    }
+  },
+  "update_user": {
+    "source": "hand-written",
+    "arguments": {
+      "firstName": "string",
+      "id": "string (required)",
+      "jobFunction": "enum",
+      "language": "enum",
+      "lastName": "string",
+      "phone": "string",
+      "phoneExtension": "string",
+      "roleId": "string"
+    }
+  },
+  "update_user_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "update_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "name": "string",
+      "settings": "object",
+      "userId": "string (required)"
+    }
+  },
+  "validate_user": {
+    "source": "hand-written",
+    "arguments": {}
+  },
+  "verify_cloud_connect": {
+    "source": "hand-written",
+    "arguments": {
+      "connectionId": "string (required)",
+      "featureIds": "array<string>",
+      "provider": "enum (required)"
+    }
+  },
+  "verify_signup_request": {
+    "source": "generated",
+    "arguments": {
+      "code": "string (required)",
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  }
+}

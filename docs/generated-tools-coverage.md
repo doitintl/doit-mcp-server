@@ -68,3 +68,26 @@ tool declaring `coversEndpoint` and that there are no duplicate `method:path` pa
 hand-written tools. It does **not** check that every hand-written tool that *should* declare
 `coversEndpoint` actually does — that's a judgment call made when the tool is written. When in
 doubt, grep `openapi.json` for the resource path before deciding whether to add the field.
+
+## Generated tool names
+
+A generated tool is named from its operation's `x-mcp-name` vendor extension when the spec sets
+one, otherwise from its snake-cased `operationId` (`listAlerts` → `list_alerts`). `x-mcp-name`
+lets the API spec keep a tool's public name stable, for example when a hand-written tool moves
+onto the generated flow, without an MCP-side rename table. It must be a snake_case string; an
+invalid value, or a name another operation already generates, drops that one operation with a
+logged error rather than failing the server. `overrides.ts` keys use the final name.
+
+## The tool surface snapshot
+
+`src/__tests__/__snapshots__/toolSurface.json` lists every tool (hand-written and generated) with
+its arguments, their types and whether they are required. `src/__tests__/toolSurface.test.ts`
+fails when the real tool list differs from it, so any added, removed or renamed tool or argument
+shows up as a reviewed diff. After an intended change, regenerate it with:
+
+```sh
+yarn vitest run -u src/__tests__/toolSurface.test.ts
+```
+
+The spec refresh workflow regenerates it before validating, so its PR shows what the new spec
+adds or removes.

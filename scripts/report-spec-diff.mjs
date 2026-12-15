@@ -40,6 +40,7 @@ function operations(specPath) {
                 method,
                 pathTemplate,
                 operationId: operation.operationId,
+                mcpName: operation["x-mcp-name"],
                 summary: operation.summary ?? operation.operationId ?? "",
                 tags: operation.tags ?? [],
             });
@@ -56,7 +57,8 @@ function isExcluded(key, op) {
 
 // Mirrors toolNameFor in src/tools/generated/generateTools.ts so the report
 // shows the exact tool names agents see.
-function toolNameFor(method, pathTemplate, operationId) {
+function toolNameFor({ method, pathTemplate, operationId, mcpName }) {
+    if (mcpName !== undefined) return typeof mcpName === "string" ? mcpName : "(invalid x-mcp-name)";
     const id = operationId || `${method}_${pathTemplate.replace(/[{}/]/g, "_")}`;
     return id
         .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
@@ -73,11 +75,11 @@ const added = [...newOps.entries()].filter(([key]) => !oldOps.has(key));
 const removed = [...oldOps.entries()].filter(([key]) => !newOps.has(key));
 const exposed = added.filter(([key, op]) => !isExcluded(key, op));
 const excluded = added.filter(([key, op]) => isExcluded(key, op));
-// Same method+path in both snapshots but a different operationId: the
-// operation didn't move, its generated tool name did. Invisible to the
-// added/removed sets, and a breaking change for anyone calling the old name.
+// Same method+path in both snapshots but a different tool name (from a new
+// operationId or x-mcp-name): the operation didn't move, its generated tool name
+// did. Invisible to the added/removed sets, and breaking for callers of the old name.
 const renamed = [...newOps.entries()].filter(
-    ([key, op]) => oldOps.has(key) && oldOps.get(key).operationId !== op.operationId,
+    ([key, op]) => oldOps.has(key) && toolNameFor(oldOps.get(key)) !== toolNameFor(op),
 );
 
 const line = ([, op]) => `- \`${op.method.toUpperCase()} ${op.pathTemplate}\` — ${op.summary}`;
@@ -104,7 +106,7 @@ console.log(`### Removed operations (${removed.length})`);
 console.log();
 console.log(removed.length ? removed.map(line).join("\n") : "_None._");
 console.log();
-console.log(`### Renamed operationIds — same endpoint, new generated tool name (${renamed.length})`);
+console.log(`### Renamed tools — same endpoint, new generated tool name (${renamed.length})`);
 console.log();
 if (renamed.length) {
     console.log(
@@ -117,7 +119,7 @@ console.log(
         ? renamed
               .map(([key, op]) => {
                   const old = oldOps.get(key);
-                  return `- \`${toolNameFor(old.method, old.pathTemplate, old.operationId)}\` → \`${toolNameFor(op.method, op.pathTemplate, op.operationId)}\` (\`${op.method.toUpperCase()} ${op.pathTemplate}\`)`;
+                  return `- \`${toolNameFor(old)}\` → \`${toolNameFor(op)}\` (\`${op.method.toUpperCase()} ${op.pathTemplate}\`)`;
               })
               .join("\n")
         : "_None._",
