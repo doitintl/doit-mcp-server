@@ -97,6 +97,7 @@ serveStdio(() => createServer({skillRegistry}), {legacy: "serve"});
                 skills: [
                     expect.objectContaining({ uri: "skill://doit-cloud-connect/SKILL.md" }),
                     expect.objectContaining({ uri: "skill://doit-cloudflow-authoring/SKILL.md" }),
+                    expect.objectContaining({ uri: "skill://doit-datahub-onboarding/SKILL.md" }),
                 ],
             });
             expect(wire[0]).toMatchObject({
@@ -159,6 +160,7 @@ serveStdio(() => createServer({skillRegistry}), {legacy: "serve"});
         const guides = {
             build_cloud_flow: "doit://docs/cloudflow-authoring",
             verify_cloud_connect: "skill://doit-cloud-connect/SKILL.md",
+            get_datahub_dataset: "skill://doit-datahub-onboarding/SKILL.md",
         };
         const description = (tools: { name: string; description?: string }[], name: string) =>
             tools.find((tool) => tool.name === name)?.description ?? "";
