@@ -24,12 +24,14 @@ no separate model or service writes it.
 4. Call `validate_composer_recipe({ recipe })`. This POST is read-only and needs no approval. It
    returns `valid`, the completed `recipe`, `errors[]`, and `warnings[]`. An invalid recipe returns
    a normal tool result with `valid: false`; repair every reported path and validate again.
-5. Show the user the completed recipe and all warnings. Preserve the completed recipe for save so
-   derived provider, severity, pillars, issued resource and verified tenant remain visible.
-6. When the user explicitly requests the save, call `save_composer_recipe` with that completed
-   recipe and the intended top-level `isPublic`. The first call only stages an approval summary;
-   it does not save. The summary names the recipe, tenant, visibility, provider, severity, pillars,
-   node count, issued resource and scanning behavior.
+5. Show the user the completed recipe and all warnings. If the caller-authored recipe changes
+   after validation, validate it again. Keep that current caller-authored recipe for save; the
+   completed response is review output, not a source of stale metadata.
+6. When the user explicitly requests the save, call `save_composer_recipe` with the current
+   caller-authored recipe and the intended top-level `isPublic`. The first call only stages an
+   approval summary; it does not save. The summary names the recipe, tenant, visibility, severity,
+   pillars, standards, node count and issued resource. Provider and scanning behavior are derived
+   again during save.
 7. After the user approves that exact summary, call `confirm_action` with the returned
    `approvalToken`. The token expires after five minutes, is bound to the caller, and works at most
    once. Confirmation executes the staged recipe unchanged; replacement arguments are ignored.
@@ -88,9 +90,10 @@ Caller-authored recipe fields:
 | `referenceUrl` | Optional remediation reference URI. |
 
 Dry-run completion adds or derives `provider`, the stored `pillars` object, `visualizationState`,
-remediation mappings, `customer`, `author`, `lastUpdatedBy`, and `isPublic`. Pass this completed
-recipe to save. Identity fields from the verified credential win; never use recipe fields to select
-a tenant or actor.
+remediation mappings, `customer`, `author`, `lastUpdatedBy`, and `isPublic`. These completed fields
+are review output. Save the current caller-authored recipe, and validate it again after any edit;
+the API recomputes completion. Identity fields from the verified credential win, so recipe fields
+must not be used to select a tenant or actor.
 
 `isPublic` is a top-level save argument, not a recipe-owned setting. It defaults to `false`, shown
 as Draft. `true` is shown as Published. A Published recipe owned by the `doit` customer is visible
@@ -187,7 +190,8 @@ This recipe finds every EC2 instance. Empty property, comparison, and relation m
 }
 ```
 
-Validate this body, review the completed recipe, then pass its `recipe` result to save.
+Validate this body, review the completed result, then pass the current caller-authored `recipe` to
+save. Validate again if anything changes after that review.
 
 ## Worked example: low CPU utilization
 
@@ -249,7 +253,8 @@ from the current schema response when validating.
 Use unique node keys, node IDs, and filter group IDs. Set `issuedResource` to the node whose
 findings the recipe should produce. Completion derives one provider when all nodes share it and
 `general` when providers are mixed. A `general` recipe is valid but does not scan; its dry-run
-warnings and save approval say so.
+warnings explain this, and the save approval notes that scan behavior depends on the provider
+derived during save.
 
 ## Limits and result sizes
 

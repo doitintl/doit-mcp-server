@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { APPROVAL_GATED_DESCRIPTION } from "../utils/approval.js";
+import { DoitRequestError } from "../utils/requestError.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
 import {
     createErrorResponse,
@@ -14,6 +15,8 @@ import {
 const COMPOSER_RECIPES_URL = `${DOIT_API_BASE}/insights/v2/recipes`;
 const MAX_PROBLEM_BODY_LENGTH = 1_000_000;
 const MAX_SUMMARY_VALUE_LENGTH = 160;
+const SAVE_UNKNOWN = "Unexpected save response; outcome is unknown. Check list_composer_recipes.";
+const SAVE_RETRY_MESSAGE = "HTTP 503: Save refused before any write; it is safe to retry later.";
 
 type RecipeCondition = {
     isNull?: boolean | null;
@@ -98,14 +101,6 @@ const RecipeQueryNodeSchema = z.object({
     groupBy: z.record(z.string(), z.unknown()).optional(),
 });
 
-const CompletedPillarsSchema = z.object({
-    cost: z.boolean().optional(),
-    operations: z.boolean().optional(),
-    performance: z.boolean().optional(),
-    security: z.boolean().optional(),
-    compliance: z.string().optional(),
-});
-
 const RecipeQuerySchema = z.record(z.string(), RecipeQueryNodeSchema);
 
 export const ComposerRecipeSchema = z.object({
@@ -123,18 +118,6 @@ export const ComposerRecipeSchema = z.object({
     remediationSteps: z.string().optional(),
     impactExplanation: z.string().optional(),
     referenceUrl: z.string().optional(),
-    provider: z.string().optional().describe("Derived by dry-run completion when omitted."),
-    pillars: CompletedPillarsSchema.optional().describe("Completed pillar mapping from dry run."),
-    visualizationState: z.record(z.string(), z.unknown()).optional(),
-    manualRemediation: z.record(z.string(), z.unknown()).optional(),
-    remediationMetadata: z.record(z.string(), z.unknown()).optional(),
-    customer: z.string().optional().describe("Verified tenant returned by dry run."),
-    author: z.string().optional().describe("Verified actor returned by dry run."),
-    lastUpdatedBy: z.string().optional(),
-    isPublic: z
-        .boolean()
-        .optional()
-        .describe("Completed visibility; the top-level save argument controls publication."),
 });
 
 const CustomerContextSchema = z
@@ -149,9 +132,7 @@ export const ValidateComposerRecipeArgumentsSchema = z.object({
 });
 
 export const SaveComposerRecipeArgumentsSchema = z.object({
-    recipe: ComposerRecipeSchema.describe(
-        "Completed recipe returned by validate_composer_recipe after its errors are resolved."
-    ),
+    recipe: ComposerRecipeSchema.describe("Recipe reviewed by dry run."),
     isPublic: z.boolean().default(false).describe("Publish when true; defaults to Draft."),
     customerContext: CustomerContextSchema,
 });
@@ -208,11 +189,12 @@ export const validateComposerRecipeTool = {
 export const saveComposerRecipeTool = {
     name: "save_composer_recipe",
     title: "Save Composer recipe",
-    coversEndpoint: null,
+    coversEndpoint: "post:/insights/v2/recipes",
     description:
-        "Creates one recipe from the completed recipe returned by validate_composer_recipe; " +
-        "the API validates it again. Use when the user has requested the save and reviewed the " +
-        "completed recipe and warnings. isPublic defaults to false. Saving is not idempotent: " +
+        "Creates one recipe from the current caller-authored recipe after dry-run review; " +
+        "the API completes and validates it again. Use when the user has requested the save " +
+        "and reviewed the completed recipe and warnings. isPublic defaults to false. " +
+        "Saving is not idempotent: " +
         "after an unknown-outcome 502, inspect list_composer_recipes before another save; a " +
         `503 is refused before any write and is safe to retry. ${APPROVAL_GATED_DESCRIPTION}`,
     inputSchema: zodToMcpInputSchema(SaveComposerRecipeArgumentsSchema),
@@ -255,9 +237,14 @@ export async function handleValidateComposerRecipeRequest(args: any, token: stri
             customerContext,
             timeoutMs: 30_000,
         });
-        const result = DryRunResponseSchema.parse(data);
+        const result = DryRunResponseSchema.safeParse(data);
+        if (!result.success) {
+            return createErrorResponse(
+                "Unexpected validation response from the API. Nothing was saved; retry the dry run."
+            );
+        }
 
-        return createSuccessResponse(JSON.stringify(result, null, 2));
+        return createSuccessResponse(JSON.stringify(result.data, null, 2));
     } catch (error) {
         if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
 
@@ -280,22 +267,26 @@ export async function handleSaveComposerRecipeRequest(args: any, token: string) 
                 saveProblem = await readSaveProblem(response);
             },
         });
-        const result = SaveResponseSchema.parse(data);
-
-        if ("errors" in result) {
-            return createErrorResponse(JSON.stringify(result, null, 2));
+        const result = SaveResponseSchema.safeParse(data);
+        if (!result.success) {
+            return createErrorResponse(SAVE_UNKNOWN);
         }
 
-        return createSuccessResponse(JSON.stringify(result, null, 2));
+        if ("errors" in result.data) {
+            return createErrorResponse(JSON.stringify(result.data, null, 2));
+        }
+
+        return createSuccessResponse(JSON.stringify(result.data, null, 2));
     } catch (error) {
         if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
         if (saveProblem) return createErrorResponse(JSON.stringify(saveProblem, null, 2));
+        if (error instanceof DoitRequestError && error.status === 503) {
+            return createErrorResponse(SAVE_RETRY_MESSAGE);
+        }
 
         return handleGeneralError(error, "saving Composer recipe");
     }
 }
-
-type ComposerRecipe = z.infer<typeof ComposerRecipeSchema>;
 
 function summaryValue(value: unknown, fallback: string): string {
     if (typeof value !== "string" || value.length === 0) return JSON.stringify(fallback);
@@ -308,39 +299,27 @@ function summaryValue(value: unknown, fallback: string): string {
     return JSON.stringify(bounded);
 }
 
-function recipePillars(recipe: ComposerRecipe): string[] {
-    if (recipe.pillars) {
-        const enabledPillars = Object.entries(recipe.pillars)
-            .filter(([, enabled]) => enabled === true)
-            .map(([name]) => name);
-        if (recipe.pillars.compliance) enabledPillars.push(recipe.pillars.compliance);
-
-        return enabledPillars;
-    }
-
-    return recipe.pillar ? [...recipe.pillar] : [];
-}
-
 export function summarizeSaveComposerRecipe(args: any): string {
     const parsed = SaveComposerRecipeArgumentsSchema.parse(args);
     const { recipe } = parsed;
     const customerContext = resolveCustomerContext(parsed.customerContext);
     const visibility = parsed.isPublic ? "Published" : "Draft";
-    const provider = typeof recipe.provider === "string" ? recipe.provider : "Derived on save";
-    const pillars = recipePillars(recipe);
     const lines = [
         `Save Composer recipe: ${summaryValue(recipe.title, "Untitled")}`,
         `Status: ${visibility}`,
         `Customer: ${summaryValue(customerContext, "Connection default")}`,
-        `Provider: ${summaryValue(provider, "Derived on save")}`,
+        'Provider: "Derived on save"',
         `Severity: ${summaryValue(recipe.severity, "medium")}`,
-        `Pillars: ${JSON.stringify(pillars)}`,
+        `Pillars: ${JSON.stringify(recipe.pillar ?? [])}`,
         `Query nodes: ${Object.keys(recipe.query).length}`,
         `Issued resource: ${summaryValue(recipe.issuedResource, "Derived on save")}`,
-        provider === "general" ? "Will not scan" : "Scanning starts on the next scan",
+        "General recipes will not scan; other providers scan on the next run.",
         "Save is not idempotent.",
     ];
 
+    if (recipe.standard?.length) {
+        lines.push(`Standards: ${JSON.stringify(recipe.standard)}`);
+    }
     if (parsed.isPublic && customerContext === "doit") {
         lines.push("Every DoiT customer will see this recipe");
     }

@@ -482,7 +482,7 @@ describe("save_composer_recipe approval gate", () => {
 
         expect(envelope.status).toBe("approval_required");
         expect(envelope.summary).toContain('Save Composer recipe: "EC2 instance inventory"');
-        expect(envelope.summary).toContain("Scanning starts on the next scan");
+        expect(envelope.summary).toContain("other providers scan on the next run");
         expect(makeDoitRequest).not.toHaveBeenCalled();
         expect(approvalStore.size()).toBe(1);
     });

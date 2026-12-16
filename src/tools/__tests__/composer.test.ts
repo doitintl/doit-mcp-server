@@ -115,6 +115,17 @@ describe("validate_composer_recipe", () => {
         expect(result.isError).toBeUndefined();
         expect(JSON.parse(responseText(result)).errors).toEqual(errors);
     });
+
+    it("reports an unexpected validation response as an API response error", async () => {
+        response = () => new Response(JSON.stringify({ unexpected: true }), { status: 200 });
+
+        const result = await handleValidateComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("Unexpected validation response");
+        expect(responseText(result)).toContain("Nothing was saved");
+        expect(responseText(result)).not.toContain("Invalid arguments");
+    });
 });
 
 describe("save_composer_recipe", () => {
@@ -192,10 +203,88 @@ describe("save_composer_recipe", () => {
         expect(result.isError).toBe(true);
         expect(JSON.parse(responseText(result)).errors).toEqual(errors);
     });
+
+    it.each([
+        ["an empty", null],
+        ["an unexpected", { recipeId: "321" }],
+    ])("reports an unknown outcome for %s success response", async (_label, body) => {
+        response = () => new Response(body === null ? null : JSON.stringify(body), { status: 201 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("Unexpected save response");
+        expect(responseText(result)).toContain("outcome is unknown");
+        expect(responseText(result)).toContain("list_composer_recipes");
+        expect(responseText(result)).not.toContain("Invalid arguments");
+    });
+
+    it("warns that a 502 has an unknown outcome and must not be retried blindly", async () => {
+        response = () => new Response(JSON.stringify({ detail: "timeout" }), { status: 502 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("HTTP 502");
+        expect(responseText(result)).toContain("may already have been applied");
+        expect(responseText(result)).toContain("do not repeat it blindly");
+    });
+
+    it("marks a 503 pre-write refusal as safe to retry", async () => {
+        response = () => new Response(JSON.stringify({ detail: "unavailable" }), { status: 503 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("before any write");
+        expect(responseText(result)).toContain("safe to retry");
+        expect(responseText(result)).not.toContain("do not repeat it blindly");
+    });
+
+    it("falls back to the generic HTTP error when the problem body exceeds the cap", async () => {
+        const problem = {
+            errors: [
+                {
+                    path: "/query",
+                    code: "oversized_problem",
+                    message: "x".repeat(1_000_001),
+                },
+            ],
+        };
+        response = () => new Response(JSON.stringify(problem), { status: 400 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("HTTP 400");
+        expect(responseText(result)).not.toContain('"path":');
+        expect(responseText(result)).not.toContain("oversized_problem");
+    });
+
+    it("falls back to the generic HTTP error for invalid problem JSON", async () => {
+        response = () => new Response("not-json", { status: 400 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("HTTP 400: not-json");
+        expect(responseText(result)).not.toContain('"errors":');
+    });
+
+    it("falls back to the generic HTTP error when a 4xx has no errors array", async () => {
+        const problem = { detail: "Save is disabled" };
+        response = () => new Response(JSON.stringify(problem), { status: 400 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("HTTP 400: Save is disabled");
+        expect(responseText(result)).not.toContain('"errors":');
+    });
 });
 
 describe("save_composer_recipe approval summary", () => {
-    it("shows completed metadata and the published doit customer warning", () => {
+    it("shows caller-authored metadata and the published doit customer warning", () => {
         const summary = summarizeSaveComposerRecipe({
             recipe: completedRecipe,
             isPublic: true,
@@ -205,23 +294,38 @@ describe("save_composer_recipe approval summary", () => {
         expect(summary).toContain('Save Composer recipe: "Low CPU EC2 instances"');
         expect(summary).toContain("Status: Published");
         expect(summary).toContain('Customer: "doit"');
-        expect(summary).toContain('Provider: "aws"');
+        expect(summary).toContain('Provider: "Derived on save"');
         expect(summary).toContain('Severity: "high"');
-        expect(summary).toContain('Pillars: ["cost","CIS"]');
+        expect(summary).toContain('Pillars: ["Cost"]');
         expect(summary).toContain("Query nodes: 1");
         expect(summary).toContain('Issued resource: "node-1"');
-        expect(summary).toContain("Scanning starts on the next scan");
+        expect(summary).toContain("other providers scan on the next run");
+        expect(summary).toContain("General recipes will not scan");
         expect(summary).toContain("Every DoiT customer will see this recipe");
     });
 
-    it("warns that a general recipe will not scan", () => {
-        const summary = summarizeSaveComposerRecipe({
-            recipe: { ...completedRecipe, provider: "general" },
-        });
+    it("uses current pillars and nodes instead of stale completed metadata", () => {
+        const editedRecipe = {
+            ...completedRecipe,
+            pillar: ["Security"],
+            standard: ["CIS"],
+            provider: "general",
+            pillars: { cost: true },
+            query: {
+                ...completedRecipe.query,
+                "node-2": { ...node, id: "node-2", resourceClass: "gcpComputeInstance" },
+            },
+        };
 
-        expect(summary).toContain("Status: Draft");
-        expect(summary).toContain("Will not scan");
-        expect(summary).not.toContain("Scanning starts on the next scan");
+        const summary = summarizeSaveComposerRecipe({ recipe: editedRecipe });
+
+        expect(summary).toContain('Pillars: ["Security"]');
+        expect(summary).toContain('Standards: ["CIS"]');
+        expect(summary).toContain("Query nodes: 2");
+        expect(summary).toContain('Provider: "Derived on save"');
+        expect(summary).not.toContain('Provider: "aws"');
+        expect(summary).not.toContain('Pillars: ["cost"]');
+        expect(summary).toContain("General recipes will not scan");
     });
 
     it("ignores nested visibility and tenant fields in the approval summary", () => {

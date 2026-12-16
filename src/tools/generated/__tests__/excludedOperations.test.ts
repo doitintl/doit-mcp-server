@@ -47,6 +47,13 @@ describe("excludedOperations", () => {
         expect(leaked).toEqual([]);
     });
 
+    it("does not expose generated recipe creation covered by the approval-gated tool", () => {
+        const tools = generateTools(spec, COVERED_ENDPOINTS);
+
+        expect(COVERED_ENDPOINTS.has("post:/insights/v2/recipes")).toBe(true);
+        expect(tools.some((tool) => tool.name === "create_recipe")).toBe(false);
+    });
+
     it("isExcludedOperation matches by endpoint case-insensitively and by tag", () => {
         const [first] = [...EXCLUDED_ENDPOINTS];
         if (first) {
