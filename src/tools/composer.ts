@@ -97,7 +97,13 @@ const RecipeQueryNodeSchema = z.object({
         )
     ),
     arrayParentToContainsCondition: z.record(z.string(), z.boolean()),
-    groupBy: z.record(z.string(), z.unknown()).optional(),
+    groupBy: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe(
+            "Unsupported in this recipe format: validation rejects any groupBy with " +
+                "query.group_by_unsupported. Omit it."
+        ),
 });
 
 const RecipeQuerySchema = z.record(z.string(), RecipeQueryNodeSchema);
