@@ -183,7 +183,6 @@ describe("Write-gated tool approval flow (stdio)", () => {
             title: "EC2 instance inventory",
             severity: "low",
             pillar: ["Operations"],
-            provider: "aws",
             issuedResource: "node-1",
             query: {
                 "node-1": {

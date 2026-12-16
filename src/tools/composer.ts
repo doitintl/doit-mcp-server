@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { APPROVAL_GATED_DESCRIPTION } from "../utils/approval.js";
-import { DoitRequestError } from "../utils/requestError.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
 import {
     createErrorResponse,
@@ -120,6 +119,8 @@ export const ComposerRecipeSchema = z.object({
     referenceUrl: z.string().optional(),
 });
 
+const DECLARED_RECIPE_FIELDS = new Set<string>(Object.keys(ComposerRecipeSchema.shape));
+
 const CustomerContextSchema = z
     .string()
     .min(1)
@@ -132,7 +133,11 @@ export const ValidateComposerRecipeArgumentsSchema = z.object({
 });
 
 export const SaveComposerRecipeArgumentsSchema = z.object({
-    recipe: ComposerRecipeSchema.describe("Recipe reviewed by dry run."),
+    recipe: ComposerRecipeSchema.describe(
+        "Current caller-authored recipe, not the completed dry-run output. Only the fields " +
+            "declared here are sent; completed fields such as provider and pillars are dropped. " +
+            "Validate again after any edit."
+    ),
     isPublic: z.boolean().default(false).describe("Publish when true; defaults to Draft."),
     customerContext: CustomerContextSchema,
 });
@@ -162,6 +167,8 @@ const SaveProblemSchema = z.object({
     retryable: z.boolean().optional(),
     errors: z.array(RecipeIssueSchema).min(1),
 });
+
+const RetryableRefusalSchema = z.object({ retryable: z.literal(true) });
 
 export const validateComposerRecipeTool = {
     name: "validate_composer_recipe",
@@ -195,8 +202,10 @@ export const saveComposerRecipeTool = {
         "the API completes and validates it again. Use when the user has requested the save " +
         "and reviewed the completed recipe and warnings. isPublic defaults to false. " +
         "Saving is not idempotent: " +
-        "after an unknown-outcome 502, inspect list_composer_recipes before another save; a " +
-        `503 is refused before any write and is safe to retry. ${APPROVAL_GATED_DESCRIPTION}`,
+        "after an unknown-outcome 502, inspect list_composer_recipes before another save. " +
+        "Only a 503 Problem Details response marked retryable was refused before any write " +
+        "and is safe to retry; treat any other 5xx as an unknown outcome. " +
+        APPROVAL_GATED_DESCRIPTION,
     inputSchema: zodToMcpInputSchema(SaveComposerRecipeArgumentsSchema),
     annotations: {
         readOnlyHint: false,
@@ -210,20 +219,44 @@ export const saveComposerRecipeTool = {
     securitySchemes: [{ type: "oauth2", scopes: ["read_data", "write_data"] }],
 };
 
-async function readSaveProblem(response: Response): Promise<unknown> {
-    if (response.status < 400 || response.status >= 500) return undefined;
+function isClientErrorStatus(status: number): boolean {
+    return status >= 400 && status < 500;
+}
+
+async function readProblemBody(response: Response): Promise<unknown> {
+    const isReadableStatus = isClientErrorStatus(response.status) || response.status === 503;
+    if (!isReadableStatus) return undefined;
 
     try {
         const raw = await response.text();
         if (raw.length > MAX_PROBLEM_BODY_LENGTH) return undefined;
 
-        const parsed = SaveProblemSchema.safeParse(JSON.parse(raw));
-        if (!parsed.success) return undefined;
-
-        return { status: response.status, ...parsed.data };
+        return JSON.parse(raw);
     } catch {
         return undefined;
     }
+}
+
+function saveProblemFrom(status: number, problemBody: unknown): unknown {
+    if (!isClientErrorStatus(status)) return undefined;
+
+    const parsed = SaveProblemSchema.safeParse(problemBody);
+    if (!parsed.success) return undefined;
+
+    return { status, ...parsed.data };
+}
+
+function isRetryableRefusal(status: number, problemBody: unknown): boolean {
+    if (status !== 503) return false;
+
+    return RetryableRefusalSchema.safeParse(problemBody).success;
+}
+
+function declaredRecipeFields(recipe: Record<string, unknown>): Record<string, unknown> {
+    const isDeclaredEntry = ([field]: [string, unknown]) => DECLARED_RECIPE_FIELDS.has(field);
+    const declaredEntries = Object.entries(recipe).filter(isDeclaredEntry);
+
+    return Object.fromEntries(declaredEntries);
 }
 
 export async function handleValidateComposerRecipeRequest(args: any, token: string) {
@@ -254,17 +287,21 @@ export async function handleValidateComposerRecipeRequest(args: any, token: stri
 
 export async function handleSaveComposerRecipeRequest(args: any, token: string) {
     let saveProblem: unknown;
+    let refusedBeforeWrite = false;
 
     try {
         const { isPublic, customerContext } = SaveComposerRecipeArgumentsSchema.parse(args);
+        const recipe = declaredRecipeFields(args.recipe);
         const data = await makeDoitRequest<unknown>(COMPOSER_RECIPES_URL, token, {
             method: "POST",
-            body: { recipe: args.recipe, isPublic },
+            body: { recipe, isPublic },
             appendParams: false,
             customerContext,
             timeoutMs: 30_000,
             onErrorResponse: async (response) => {
-                saveProblem = await readSaveProblem(response);
+                const problemBody = await readProblemBody(response);
+                saveProblem = saveProblemFrom(response.status, problemBody);
+                refusedBeforeWrite = isRetryableRefusal(response.status, problemBody);
             },
         });
         const result = SaveResponseSchema.safeParse(data);
@@ -280,9 +317,7 @@ export async function handleSaveComposerRecipeRequest(args: any, token: string) 
     } catch (error) {
         if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
         if (saveProblem) return createErrorResponse(JSON.stringify(saveProblem, null, 2));
-        if (error instanceof DoitRequestError && error.status === 503) {
-            return createErrorResponse(SAVE_RETRY_MESSAGE);
-        }
+        if (refusedBeforeWrite) return createErrorResponse(SAVE_RETRY_MESSAGE);
 
         return handleGeneralError(error, "saving Composer recipe");
     }

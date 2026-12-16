@@ -144,7 +144,7 @@ describe("save_composer_recipe", () => {
                 ];
             })
         );
-        const largeRecipe = { ...completedRecipe, query };
+        const largeRecipe = { ...recipe, query };
 
         const result = await handleSaveComposerRecipeRequest(
             { recipe: largeRecipe, customerContext: "customer-a" },
@@ -157,6 +157,13 @@ describe("save_composer_recipe", () => {
         const expectedBody = JSON.stringify({ recipe: largeRecipe, isPublic: false });
         expect(requests[0].options.body).toBe(expectedBody);
         expect(JSON.parse(responseText(result))).toEqual({ recipeId: 321 });
+    });
+
+    it("drops completed dry-run fields from the save request", async () => {
+        await handleSaveComposerRecipeRequest({ recipe: completedRecipe }, "fixture-token");
+
+        const sentBody = JSON.parse(String(requests[0].options.body));
+        expect(sentBody).toEqual({ recipe, isPublic: false });
     });
 
     it("returns every validation error from a refused save", async () => {
@@ -230,8 +237,9 @@ describe("save_composer_recipe", () => {
         expect(responseText(result)).toContain("do not repeat it blindly");
     });
 
-    it("marks a 503 pre-write refusal as safe to retry", async () => {
-        response = () => new Response(JSON.stringify({ detail: "unavailable" }), { status: 503 });
+    it("marks a retryable 503 problem response as safe to retry", async () => {
+        const problem = { code: "service_unavailable", detail: "unavailable", retryable: true };
+        response = () => new Response(JSON.stringify(problem), { status: 503 });
 
         const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
 
@@ -239,6 +247,19 @@ describe("save_composer_recipe", () => {
         expect(responseText(result)).toContain("before any write");
         expect(responseText(result)).toContain("safe to retry");
         expect(responseText(result)).not.toContain("do not repeat it blindly");
+    });
+
+    it.each([
+        ["a proxy text body", "upstream connect error or disconnect/reset before headers"],
+        ["a problem not marked retryable", JSON.stringify({ code: "unavailable" })],
+    ])("treats a 503 with %s as an unknown outcome", async (_label, body) => {
+        response = () => new Response(body, { status: 503 });
+
+        const result = await handleSaveComposerRecipeRequest({ recipe }, "fixture-token");
+
+        expect(result.isError).toBe(true);
+        expect(responseText(result)).toContain("may already have been applied");
+        expect(responseText(result)).not.toContain("safe to retry");
     });
 
     it("falls back to the generic HTTP error when the problem body exceeds the cap", async () => {

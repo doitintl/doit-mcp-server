@@ -450,7 +450,6 @@ describe("save_composer_recipe approval gate", () => {
         title: "EC2 instance inventory",
         severity: "low",
         pillar: ["Operations"],
-        provider: "aws",
         issuedResource: "node-1",
         query: {
             "node-1": {

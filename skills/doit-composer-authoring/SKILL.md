@@ -31,7 +31,8 @@ no separate model or service writes it.
    caller-authored recipe and the intended top-level `isPublic`. The first call only stages an
    approval summary; it does not save. The summary names the recipe, tenant, visibility, severity,
    pillars, standards, node count and issued resource. Provider and scanning behavior are derived
-   again during save.
+   again during save. Only caller-authored recipe fields are sent; completed fields such as
+   `provider` and `pillars` are dropped before the request.
 7. After the user approves that exact summary, call `confirm_action` with the returned
    `approvalToken`. The token expires after five minutes, is bound to the caller, and works at most
    once. Confirmation executes the staged recipe unchanged; replacement arguments are ignored.
@@ -40,8 +41,9 @@ no separate model or service writes it.
    next run unless its provider is `general`. Scanning can be turned off in the console.
 
 Save is not idempotent. A `502` with an unknown save outcome means the recipe may exist: inspect
-`list_composer_recipes` before another save. A `503` is refused before any write and is safe to
-retry. A `429` includes `Retry-After`.
+`list_composer_recipes` before another save. Only a `503` Problem Details response marked
+`retryable` was refused before any write and is safe to retry; treat any other `5xx` as an unknown
+outcome. A `429` includes `Retry-After`.
 
 ## Recipe envelope
 
