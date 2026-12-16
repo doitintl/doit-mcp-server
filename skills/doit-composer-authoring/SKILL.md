@@ -30,9 +30,11 @@ no separate model or service writes it.
 6. When the user explicitly requests the save, call `save_composer_recipe` with the current
    caller-authored recipe and the intended top-level `isPublic`. The first call only stages an
    approval summary; it does not save. The summary names the recipe, tenant, visibility, severity,
-   pillars, standards, node count and issued resource. Provider and scanning behavior are derived
-   again during save. Only caller-authored recipe fields are sent; completed fields such as
-   `provider` and `pillars` are dropped before the request.
+   pillars, standards, node count, resource classes and issued resource, and quotes the
+   description, remediation steps, impact explanation and reference URL that will be saved.
+   Provider and scanning behavior are derived again during save. Only caller-authored recipe
+   fields are sent; completed fields such as `provider` and `pillars` are dropped before the
+   request.
 7. After the user approves that exact summary, call `confirm_action` with the returned
    `approvalToken`. The token expires after five minutes, is bound to the caller, and works at most
    once. Confirmation executes the staged recipe unchanged; replacement arguments are ignored.

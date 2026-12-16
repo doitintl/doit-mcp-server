@@ -14,6 +14,7 @@ import {
 const COMPOSER_RECIPES_URL = `${DOIT_API_BASE}/insights/v2/recipes`;
 const MAX_PROBLEM_BODY_LENGTH = 1_000_000;
 const MAX_SUMMARY_VALUE_LENGTH = 160;
+const MAX_SUMMARY_TEXT_LENGTH = 1_000;
 const SAVE_UNKNOWN = "Unexpected save response; outcome is unknown. Check list_composer_recipes.";
 const SAVE_RETRY_MESSAGE = "HTTP 503: Save refused before any write; it is safe to retry later.";
 
@@ -125,7 +126,17 @@ export const ComposerRecipeSchema = z.object({
     referenceUrl: z.string().optional(),
 });
 
+type ComposerRecipe = z.infer<typeof ComposerRecipeSchema>;
+
 const DECLARED_RECIPE_FIELDS = new Set<string>(Object.keys(ComposerRecipeSchema.shape));
+
+const SUMMARY_TEXT_FIELDS = [
+    ["Issued resource class", "issuedResourceClass", MAX_SUMMARY_VALUE_LENGTH],
+    ["Description", "description", MAX_SUMMARY_TEXT_LENGTH],
+    ["Remediation steps", "remediationSteps", MAX_SUMMARY_TEXT_LENGTH],
+    ["Impact explanation", "impactExplanation", MAX_SUMMARY_TEXT_LENGTH],
+    ["Reference URL", "referenceUrl", MAX_SUMMARY_TEXT_LENGTH],
+] as const;
 
 const CustomerContextSchema = z
     .string()
@@ -329,15 +340,34 @@ export async function handleSaveComposerRecipeRequest(args: any, token: string) 
     }
 }
 
-function summaryValue(value: unknown, fallback: string): string {
+function summaryValue(value: unknown, fallback: string, limit = MAX_SUMMARY_VALUE_LENGTH): string {
     if (typeof value !== "string" || value.length === 0) return JSON.stringify(fallback);
 
     let bounded = value;
-    if (value.length > MAX_SUMMARY_VALUE_LENGTH) {
-        bounded = `${value.slice(0, MAX_SUMMARY_VALUE_LENGTH - 3)}...`;
+    if (value.length > limit) {
+        bounded = `${value.slice(0, limit - 3)}...`;
     }
 
     return JSON.stringify(bounded);
+}
+
+function resourceClassesLine(recipe: ComposerRecipe): string {
+    const resourceClasses = Object.values(recipe.query).map((node) => node.resourceClass);
+    const uniqueResourceClasses = [...new Set(resourceClasses)];
+    const quoteResourceClass = (resourceClass: string) => summaryValue(resourceClass, "");
+    const quotedResourceClasses = uniqueResourceClasses.map(quoteResourceClass);
+
+    return `Resource classes: ${quotedResourceClasses.join(", ")}`;
+}
+
+function textFieldLines(recipe: ComposerRecipe): string[] {
+    const presentFields = SUMMARY_TEXT_FIELDS.filter(([, field]) => recipe[field]);
+
+    return presentFields.map(([label, field, limit]) => {
+        const value = summaryValue(recipe[field], "", limit);
+
+        return `${label}: ${value}`;
+    });
 }
 
 export function summarizeSaveComposerRecipe(args: any): string {
@@ -353,7 +383,9 @@ export function summarizeSaveComposerRecipe(args: any): string {
         `Severity: ${summaryValue(recipe.severity, "medium")}`,
         `Pillars: ${JSON.stringify(recipe.pillar ?? [])}`,
         `Query nodes: ${Object.keys(recipe.query).length}`,
+        resourceClassesLine(recipe),
         `Issued resource: ${summaryValue(recipe.issuedResource, "Derived on save")}`,
+        ...textFieldLines(recipe),
         "General recipes will not scan; other providers scan on the next run.",
         "Save is not idempotent.",
     ];

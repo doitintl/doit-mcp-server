@@ -358,6 +358,51 @@ describe("save_composer_recipe approval summary", () => {
         expect(summary).not.toContain("Every DoiT customer will see this recipe");
     });
 
+    it("shows the text fields and resource classes that will be saved", () => {
+        const editedRecipe = {
+            ...recipe,
+            remediationSteps: "Stop idle instances",
+            impactExplanation: "Idle instances cost money",
+            referenceUrl: "https://example.com/guide",
+            issuedResourceClass: "awsEC2Instance",
+            query: {
+                ...recipe.query,
+                "node-2": { ...node, id: "node-2", resourceClass: "awsEBSVolume" },
+                "node-3": { ...node, id: "node-3" },
+            },
+        };
+
+        const summary = summarizeSaveComposerRecipe({ recipe: editedRecipe });
+
+        expect(summary).toContain('Resource classes: "awsEC2Instance", "awsEBSVolume"');
+        expect(summary).toContain('Issued resource class: "awsEC2Instance"');
+        expect(summary).toContain('Description: "Average CPU below 25 percent"');
+        expect(summary).toContain('Remediation steps: "Stop idle instances"');
+        expect(summary).toContain('Impact explanation: "Idle instances cost money"');
+        expect(summary).toContain('Reference URL: "https://example.com/guide"');
+    });
+
+    it("omits text fields the recipe does not set", () => {
+        const { description: _description, ...recipeWithoutText } = recipe;
+
+        const summary = summarizeSaveComposerRecipe({ recipe: recipeWithoutText });
+
+        expect(summary).not.toContain("Description:");
+        expect(summary).not.toContain("Remediation steps:");
+        expect(summary).not.toContain("Reference URL:");
+    });
+
+    it("shows long remediation text up to 1,000 characters", () => {
+        const remediationSteps = `${"a".repeat(997)}tail`;
+
+        const summary = summarizeSaveComposerRecipe({
+            recipe: { ...recipe, remediationSteps },
+        });
+
+        const expectedValue = JSON.stringify(`${"a".repeat(997)}...`);
+        expect(summary).toContain(`Remediation steps: ${expectedValue}`);
+    });
+
     it("quotes recipe metadata so it cannot inject extra summary lines", () => {
         const summary = summarizeSaveComposerRecipe({
             recipe: { ...completedRecipe, title: "Unsafe\nStatus: Published" },
