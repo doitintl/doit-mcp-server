@@ -57,6 +57,12 @@ import {
 } from "../tools/cloudflow.js";
 import { handleCloudIncidentRequest, handleCloudIncidentsRequest } from "../tools/cloudIncidents.js";
 import { handleGetCommitmentRequest, handleListCommitmentsRequest } from "../tools/commitmentManager.js";
+import {
+    handleSaveComposerRecipeRequest,
+    handleValidateComposerRecipeRequest,
+    saveComposerRecipeTool,
+    summarizeSaveComposerRecipe,
+} from "../tools/composer.js";
 import { handleConfirmActionRequest } from "../tools/confirmAction.js";
 import {
     handleCreateDatahubDatasetRequest,
@@ -169,12 +175,14 @@ import {
  * hand-written tool, add a `summary(args)` to its definition and an entry below. No tool
  * handler code needs to change.
  *
- * Hand-written creates/updates are currently left ungated: they are reversible, and MCP
- * clients already prompt on `destructiveHint`. `create_ticket` was gated during the POC
- * and deliberately un-gated to avoid a double confirmation on every ticket.
+ * Hand-written creates/updates are ungated by default because they are reversible, and MCP
+ * clients already prompt on `destructiveHint`. `save_composer_recipe` is the exception: a save
+ * starts scanning and may publish the recipe. `create_ticket` was gated during the POC and
+ * deliberately un-gated to avoid a double confirmation on every ticket.
  */
 export const WRITE_GATED_SUMMARIES: Partial<Record<string, (args: any) => string>> = {
     [removeCloudConnectionTool.name]: summarizeRemoveCloudConnection,
+    [saveComposerRecipeTool.name]: summarizeSaveComposerRecipe,
     // [createTicketTool.name]: createTicketTool.summary,
 };
 
@@ -460,6 +468,12 @@ async function runOriginalDispatch(
             break;
         case "update_report":
             result = await handleUpdateReportRequest(args, token);
+            break;
+        case "validate_composer_recipe":
+            result = await handleValidateComposerRecipeRequest(args, token);
+            break;
+        case "save_composer_recipe":
+            result = await handleSaveComposerRecipeRequest(args, token);
             break;
         case "validate_user":
             result = await handleValidateUserRequest(args, token);

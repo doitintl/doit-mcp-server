@@ -442,3 +442,134 @@ describe("executeToolHandler approval gate", () => {
         }
     });
 });
+
+describe("save_composer_recipe approval gate", () => {
+    const apiToken = "fake-api-token";
+    const userKey = "stdio-local";
+    const recipe = {
+        title: "EC2 instance inventory",
+        severity: "low",
+        pillar: ["Operations"],
+        provider: "aws",
+        issuedResource: "node-1",
+        query: {
+            "node-1": {
+                id: "node-1",
+                title: "AWS EC2 Instance #1",
+                resourceClass: "awsEC2Instance",
+                filtersGroups: { id: 1, operator: "and", childrenGroups: [] },
+                properties: {},
+                comparisons: {},
+                relations: {},
+                arrayParentToContainsCondition: {},
+            },
+        },
+    };
+    const saveArgs = { recipe, isPublic: false, customerContext: "customer-a" };
+
+    async function stageSave(approvalStore: MemoryApprovalStore) {
+        const staged = await executeToolHandler("save_composer_recipe", saveArgs, apiToken, {
+            userKey,
+            approvalStore,
+        });
+        return JSON.parse(staged.content[0].text);
+    }
+
+    it("stages a readable approval without calling the API", async () => {
+        const approvalStore = new MemoryApprovalStore();
+
+        const envelope = await stageSave(approvalStore);
+
+        expect(envelope.status).toBe("approval_required");
+        expect(envelope.summary).toContain('Save Composer recipe: "EC2 instance inventory"');
+        expect(envelope.summary).toContain("Scanning starts on the next scan");
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+        expect(approvalStore.size()).toBe(1);
+    });
+
+    it.each([
+        ["no approval store", { userKey }],
+        ["no user key", { approvalStore: new MemoryApprovalStore() }],
+        ["an empty user key", { userKey: "", approvalStore: new MemoryApprovalStore() }],
+    ])("fails closed with %s", async (_label, gate) => {
+        const response = await executeToolHandler("save_composer_recipe", saveArgs, apiToken, gate);
+
+        expect(response.isError).toBe(true);
+        expect(response.content[0].text).toContain("approval is unavailable");
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+        if (gate.approvalStore) expect(gate.approvalStore.size()).toBe(0);
+    });
+
+    it("sends exactly the staged recipe once and refuses token reuse", async () => {
+        const approvalStore = new MemoryApprovalStore();
+        const envelope = await stageSave(approvalStore);
+        vi.mocked(makeDoitRequest).mockResolvedValue({ recipeId: 321 });
+
+        const confirmed = await executeToolHandler(
+            "confirm_action",
+            {
+                approvalToken: envelope.approvalToken,
+                recipe: { query: {} },
+                customerContext: "customer-b",
+            },
+            apiToken,
+            { userKey, approvalStore }
+        );
+        const replayed = await executeToolHandler(
+            "confirm_action",
+            { approvalToken: envelope.approvalToken },
+            apiToken,
+            { userKey, approvalStore }
+        );
+
+        expect(confirmed.isError).toBeUndefined();
+        expect(makeDoitRequest).toHaveBeenCalledTimes(1);
+        const [, , request] = vi.mocked(makeDoitRequest).mock.calls[0];
+        expect(request?.body).toEqual({ recipe, isPublic: false });
+        expect(request?.customerContext).toBe("customer-a");
+        expect(replayed.content[0].text).toContain("Approval token unknown or expired");
+    });
+
+    it("refuses an expired token without saving", async () => {
+        vi.useFakeTimers();
+
+        try {
+            const approvalStore = new MemoryApprovalStore();
+            const envelope = await stageSave(approvalStore);
+            vi.advanceTimersByTime(5 * 60 * 1000 + 1);
+
+            const confirmed = await executeToolHandler(
+                "confirm_action",
+                { approvalToken: envelope.approvalToken },
+                apiToken,
+                { userKey, approvalStore }
+            );
+
+            expect(confirmed.content[0].text).toContain("Approval token unknown or expired");
+            expect(makeDoitRequest).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("refuses another user's token and burns it before the owner can save", async () => {
+        const approvalStore = new MemoryApprovalStore();
+        const envelope = await stageSave(approvalStore);
+
+        const otherUser = await executeToolHandler(
+            "confirm_action",
+            { approvalToken: envelope.approvalToken },
+            apiToken,
+            { userKey: "another-user", approvalStore }
+        );
+        const ownerConfirmation = { approvalToken: envelope.approvalToken };
+        const owner = await executeToolHandler("confirm_action", ownerConfirmation, apiToken, {
+            userKey,
+            approvalStore,
+        });
+
+        expect(otherUser.content[0].text).toContain("Approval token unknown or expired");
+        expect(owner.content[0].text).toContain("Approval token unknown or expired");
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+});

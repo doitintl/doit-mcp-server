@@ -47,6 +47,19 @@ export const toolOverrides: Record<string, ToolOverride> = {
         descriptionSuffix:
             "Each recipe includes its remediation text, so this tool requests 20 recipes per page unless maxResults is set (the API's own default is 50; pages of 50 or more can exceed the MCP result size limit).",
     },
+    list_composer_resource_classes: {
+        descriptionSuffix:
+            "Use this index to choose resource classes, then " +
+            "get_composer_resource_class_schema for each class before " +
+            "validate_composer_recipe. The default compact catalog workflow is documented " +
+            "in the Composer authoring guide.",
+    },
+    get_composer_resource_class_schema: {
+        descriptionSuffix:
+            "Use exact property, relation and metric keys from this schema when authoring " +
+            "a recipe for validate_composer_recipe. The default compact view is sized for " +
+            "MCP; full can exceed the result cap.",
+    },
     import_cloudflow_flow: {
         descriptionSuffix:
             "Idempotency-Key is required even with dryRun. Same key/request replays within 24 hours; different request fails with 422, an in-progress match with 409. Dry-runs validate existing fingerprints without storing a replay. " +

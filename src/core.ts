@@ -138,6 +138,13 @@ export {
     ListCommitmentsArgumentsSchema,
     listCommitmentsTool,
 } from "./tools/commitmentManager.js";
+export {
+    ComposerRecipeSchema,
+    SaveComposerRecipeArgumentsSchema,
+    saveComposerRecipeTool,
+    ValidateComposerRecipeArgumentsSchema,
+    validateComposerRecipeTool,
+} from "./tools/composer.js";
 export { ConfirmActionArgumentsSchema, confirmActionTool } from "./tools/confirmAction.js";
 export {
     CreateDatahubDatasetArgumentsSchema,
