@@ -442,3 +442,107 @@ describe("executeToolHandler approval gate", () => {
         }
     });
 });
+
+describe("create_composer_recipe approval exemption", () => {
+    const apiToken = "fake-api-token";
+    const userKey = "stdio-local";
+    const recipe = { title: "Idle instances", query: {} };
+    const generatedTools = new Map(
+        generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS).map((tool) => [tool.name, tool])
+    );
+
+    it("runs a dry run at once without staging an approval", async () => {
+        const approvalStore = new MemoryApprovalStore();
+        const dryRunArgs = { recipe, dryRun: true };
+
+        const response = await executeToolHandler("create_composer_recipe", dryRunArgs, apiToken, {
+            userKey,
+            approvalStore,
+            generatedTools,
+        });
+
+        expect(response.isError).toBeUndefined();
+        expect(approvalStore.size()).toBe(0);
+        expect(makeDoitRequest).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(makeDoitRequest).mock.calls[0][0]).toContain("dryRun=true");
+    });
+
+    it("runs a dry run where approval storage is unavailable", async () => {
+        const dryRunArgs = { recipe, dryRun: true };
+
+        const response = await executeToolHandler("create_composer_recipe", dryRunArgs, apiToken, {
+            generatedTools,
+        });
+
+        expect(response.isError).toBeUndefined();
+        expect(makeDoitRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ["no dryRun", { recipe }],
+        ["dryRun false", { recipe, dryRun: false }],
+    ])("stages a save with %s without calling the API", async (_label, saveArgs) => {
+        const approvalStore = new MemoryApprovalStore();
+
+        const response = await executeToolHandler("create_composer_recipe", saveArgs, apiToken, {
+            userKey,
+            approvalStore,
+            generatedTools,
+        });
+
+        const envelope = JSON.parse(response.content[0].text);
+        expect(envelope.status).toBe("approval_required");
+        expect(approvalStore.size()).toBe(1);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("does not exempt a dryRun sent as a string", async () => {
+        const approvalStore = new MemoryApprovalStore();
+        const stringArgs = { recipe, dryRun: "true" };
+
+        const response = await executeToolHandler("create_composer_recipe", stringArgs, apiToken, {
+            userKey,
+            approvalStore,
+            generatedTools,
+        });
+
+        expect(response.isError).toBe(true);
+        expect(approvalStore.size()).toBe(0);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("fails closed on a save where approval storage is unavailable", async () => {
+        const saveArgs = { recipe, isPublic: true };
+
+        const response = await executeToolHandler("create_composer_recipe", saveArgs, apiToken, {
+            generatedTools,
+        });
+
+        expect(response.isError).toBe(true);
+        expect(response.content[0].text).toContain("approval is unavailable");
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("sends exactly the staged save once after confirmation", async () => {
+        const approvalStore = new MemoryApprovalStore();
+        const saveArgs = { recipe, isPublic: true };
+        const staged = await executeToolHandler("create_composer_recipe", saveArgs, apiToken, {
+            userKey,
+            approvalStore,
+            generatedTools,
+        });
+        const { approvalToken } = JSON.parse(staged.content[0].text);
+        const confirmation = { approvalToken, isPublic: false, dryRun: true };
+
+        await executeToolHandler("confirm_action", confirmation, apiToken, {
+            userKey,
+            approvalStore,
+            generatedTools,
+        });
+
+        expect(makeDoitRequest).toHaveBeenCalledTimes(1);
+        const [url, , request] = vi.mocked(makeDoitRequest).mock.calls[0];
+        expect(url).not.toContain("dryRun");
+        expect(request?.body).toEqual({ recipe, isPublic: true });
+    });
+});

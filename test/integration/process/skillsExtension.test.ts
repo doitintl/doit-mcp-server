@@ -80,7 +80,7 @@ serveStdio(() => createServer({skillRegistry}), {legacy: "serve"});
     afterAll(() => {
         for (const directory of temporary.splice(0)) rmSync(directory, { recursive: true, force: true });
     });
-    it("discovers both bundled skills and delivers the complete CloudFlow authoring files", async () => {
+    it("discovers bundled skills and delivers the complete CloudFlow authoring files", async () => {
         const client = modernClient();
         const transport = new StdioClientTransport(params(entry));
         await client.connect(transport);
@@ -97,6 +97,7 @@ serveStdio(() => createServer({skillRegistry}), {legacy: "serve"});
                 skills: [
                     expect.objectContaining({ uri: "skill://doit-cloud-connect/SKILL.md" }),
                     expect.objectContaining({ uri: "skill://doit-cloudflow-authoring/SKILL.md" }),
+                    expect.objectContaining({ uri: "skill://doit-composer-authoring/SKILL.md" }),
                     expect.objectContaining({ uri: "skill://doit-datahub-onboarding/SKILL.md" }),
                 ],
             });
@@ -160,6 +161,7 @@ serveStdio(() => createServer({skillRegistry}), {legacy: "serve"});
         const guides = {
             build_cloud_flow: "doit://docs/cloudflow-authoring",
             verify_cloud_connect: "skill://doit-cloud-connect/SKILL.md",
+            create_composer_recipe: "skill://doit-composer-authoring/SKILL.md",
             get_datahub_dataset: "skill://doit-datahub-onboarding/SKILL.md",
         };
         const description = (tools: { name: string; description?: string }[], name: string) =>

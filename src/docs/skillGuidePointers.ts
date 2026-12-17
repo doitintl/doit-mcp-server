@@ -6,6 +6,8 @@ export const CLOUDFLOW_GUIDE_URI = "doit://docs/cloudflow-authoring";
 const CLOUDFLOW_GUIDE_POINTER = `Full CloudFlow authoring guide: MCP resource ${CLOUDFLOW_GUIDE_URI}.`;
 const CLOUD_CONNECT_GUIDE_POINTER = `Full Cloud Connect workflow: MCP resource ${CLOUD_CONNECT_SKILL_URI}.`;
 const DATAHUB_ONBOARDING_GUIDE_POINTER = `Full DataHub onboarding workflow: MCP resource ${DATAHUB_ONBOARDING_SKILL_URI}.`;
+const COMPOSER_AUTHORING_GUIDE_POINTER =
+    "Full Composer recipe authoring guide: MCP resource skill://doit-composer-authoring/SKILL.md.";
 
 /**
  * Tool families whose workflow lives in a skill. A client with native Skills support discovers
@@ -24,6 +26,9 @@ export const SKILL_GUIDE_POINTERS: Record<string, string> = {
     remove_cloud_connection: CLOUD_CONNECT_GUIDE_POINTER,
     dry_run_cloud_connection_change: CLOUD_CONNECT_GUIDE_POINTER,
     verify_cloud_connect: CLOUD_CONNECT_GUIDE_POINTER,
+    list_composer_resource_classes: COMPOSER_AUTHORING_GUIDE_POINTER,
+    get_composer_resource_class_schema: COMPOSER_AUTHORING_GUIDE_POINTER,
+    create_composer_recipe: COMPOSER_AUTHORING_GUIDE_POINTER,
     list_datahub_datasets: DATAHUB_ONBOARDING_GUIDE_POINTER,
     get_datahub_dataset: DATAHUB_ONBOARDING_GUIDE_POINTER,
     create_datahub_dataset: DATAHUB_ONBOARDING_GUIDE_POINTER,

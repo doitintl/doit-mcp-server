@@ -272,16 +272,93 @@ describe("generateTools", () => {
         for (const tool of deletes) expect(tool.summary, tool.name).toBeDefined();
 
         const gatedNonDeletes = tools.filter((tool) => tool.metadata.method !== "delete" && tool.summary !== undefined);
-        expect(gatedNonDeletes.map((tool) => tool.name)).toEqual(["delete_datahub_events_by_filter"]);
+        const gatedNonDeleteNames = gatedNonDeletes.map((tool) => tool.name).sort();
+        const expectedNames = ["create_composer_recipe", "delete_datahub_events_by_filter"];
+        expect(gatedNonDeleteNames).toEqual(expectedNames);
+    });
+
+    it("approval-gates the tool generated for the Composer recipe POST", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const recipesPath = "/insights/v2/recipes";
+        const recipeTools = tools.filter((tool) => tool.metadata.pathTemplate === recipesPath);
+        const recipePost = recipeTools.find((tool) => tool.metadata.method === "post");
+
+        expect(recipePost?.name).toBe("create_composer_recipe");
+        expect(recipePost?.summary).toBeDefined();
+        expect(recipePost?.approvalExemptArgs).toEqual({ dryRun: true });
     });
 
     it("describes the two-step approval on exactly the write-gated tools", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
         for (const tool of tools) {
-            expect(tool.description.endsWith(APPROVAL_GATED_DESCRIPTION), tool.name).toBe(tool.summary !== undefined);
+            const describesApproval = tool.description.includes(APPROVAL_GATED_DESCRIPTION);
+            expect(describesApproval, tool.name).toBe(tool.summary !== undefined);
         }
         expect(APPROVAL_GATED_DESCRIPTION).toContain("`confirm_action`");
         expect(APPROVAL_GATED_DESCRIPTION).toContain("5 minutes");
+    });
+
+    it("exempts only the dry-run arguments of create_composer_recipe from approval", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const exemptTools = tools.filter((tool) => tool.approvalExemptArgs !== undefined);
+
+        expect(createComposerRecipe?.approvalExemptArgs).toEqual({ dryRun: true });
+        expect(exemptTools.map((tool) => tool.name)).toEqual(["create_composer_recipe"]);
+    });
+
+    it("names the approval exemption after the two-step description", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+
+        const exemptionNote = "Exception: a call with dryRun=true runs at once and is not staged.";
+        const approvalText = `${APPROVAL_GATED_DESCRIPTION} ${exemptionNote}`;
+        expect(createComposerRecipe?.description).toContain(approvalText);
+    });
+
+    it("declares every approval-exempt argument as an input of its tool", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const exemptTools = tools.filter((tool) => tool.approvalExemptArgs !== undefined);
+
+        for (const tool of exemptTools) {
+            const exemptNames = Object.keys(tool.approvalExemptArgs ?? {});
+            const inputNames = Object.keys(tool.zodSchema.shape);
+            expect(inputNames, tool.name).toEqual(expect.arrayContaining(exemptNames));
+        }
+    });
+
+    it("ignores an approval exemption on an operation that is not approval-gated", () => {
+        const document = buildDocument({
+            paths: {
+                "/widgets": {
+                    post: {
+                        operationId: "createWidget",
+                        parameters: [{ name: "dryRun", in: "query", schema: { type: "boolean" } }],
+                    },
+                },
+            } as unknown as OpenAPIV3.Document["paths"],
+        });
+
+        const [tool] = generateTools(document, new Set());
+
+        expect(tool.summary).toBeUndefined();
+        expect(tool.approvalExemptArgs).toBeUndefined();
+    });
+
+    it("lists scalar body fields first so truncation keeps them in the summary", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const longDescription = "x".repeat(600);
+        const recipe = { title: "Idle instances", description: longDescription, query: {} };
+
+        const summary = createComposerRecipe?.summary?.({ recipe, isPublic: true });
+
+        expect(summary).toContain('with body {"isPublic":true,"recipe":{');
+        expect(summary).toContain("... (truncated)");
     });
 
     it("detects multipart binary fields", () => {

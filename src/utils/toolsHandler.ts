@@ -217,6 +217,29 @@ export interface ToolHandlerOptions {
     generatedTools?: Map<string, GeneratedTool>;
 }
 
+function isApprovalExempt(tool: GeneratedTool, args: unknown): boolean {
+    const exemptArgs = tool.approvalExemptArgs;
+    if (!exemptArgs) return false;
+    if (args === null || typeof args !== "object") return false;
+
+    const callArgs = args as Record<string, unknown>;
+    const matchesExemptArg = ([name, value]: [string, unknown]) => callArgs[name] === value;
+
+    return Object.entries(exemptArgs).every(matchesExemptArg);
+}
+
+function generatedSummaryFor(
+    toolName: string,
+    args: unknown,
+    generatedTools: Map<string, GeneratedTool> | undefined
+): GeneratedTool["summary"] {
+    const tool = generatedTools?.get(toolName);
+    if (!tool) return undefined;
+    if (isApprovalExempt(tool, args)) return undefined;
+
+    return tool.summary;
+}
+
 /**
  * Executes a tool handler with proper error handling
  * @param toolName - The name of the tool to execute
@@ -308,7 +331,8 @@ export async function executeToolHandler(
                 // Two-phase commit for write-gated tools. Without both an approval store and a
                 // user key the gate fails closed: a write-gated tool is neither staged nor run,
                 // and confirm_action has nothing it could consume.
-                const summaryFn = WRITE_GATED_SUMMARIES[toolName] ?? generatedTools?.get(toolName)?.summary;
+                const generatedGate = generatedSummaryFor(toolName, dispatchArgs, generatedTools);
+                const summaryFn = WRITE_GATED_SUMMARIES[toolName] ?? generatedGate;
                 if (!approvalStore || !userKey) {
                     if (summaryFn || toolName === "confirm_action") {
                         return createErrorResponse(APPROVAL_UNAVAILABLE_MESSAGE);

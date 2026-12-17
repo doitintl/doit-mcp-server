@@ -178,6 +178,62 @@ describe("Write-gated tool approval flow (stdio)", () => {
         expect(postCalls).toBe(1);
     });
 
+    it("runs a create_composer_recipe dry run at once without staging an approval", async () => {
+        const recipe = { title: "Idle instances", query: {} };
+        const dryRunUrls: string[] = [];
+        mswServer.use(
+            http.post("https://api.doit.com/insights/v2/recipes", ({ request }) => {
+                dryRunUrls.push(request.url);
+                return HttpResponse.json({ valid: false, recipe, errors: [], warnings: [] });
+            })
+        );
+
+        const result = await rawClient.callTool({
+            name: "create_composer_recipe",
+            arguments: { recipe, dryRun: true },
+        });
+
+        expect(result.isError).not.toBe(true);
+        expect(JSON.parse(getTextContent(result))).toMatchObject({ valid: false });
+        expect(dryRunUrls).toHaveLength(1);
+        expect(dryRunUrls[0]).toContain("dryRun=true");
+    });
+
+    it("stages a create_composer_recipe save and runs it once on confirm_action", async () => {
+        const recipe = { title: "Idle instances", query: {} };
+        const saveBodies: unknown[] = [];
+        mswServer.use(
+            http.post("https://api.doit.com/insights/v2/recipes", async ({ request }) => {
+                saveBodies.push(await request.json());
+                return HttpResponse.json({ recipeId: 321 }, { status: 201 });
+            })
+        );
+
+        const staged = await rawClient.callTool({
+            name: "create_composer_recipe",
+            arguments: { recipe, isPublic: true },
+        });
+        const envelope = JSON.parse(getTextContent(staged));
+
+        expect(envelope.status).toBe("approval_required");
+        expect(envelope.summary).toContain('with body {"isPublic":true,');
+        expect(saveBodies).toEqual([]);
+
+        const confirmed = await rawClient.callTool({
+            name: "confirm_action",
+            arguments: { approvalToken: envelope.approvalToken, isPublic: false },
+        });
+        const replayed = await rawClient.callTool({
+            name: "confirm_action",
+            arguments: { approvalToken: envelope.approvalToken },
+        });
+
+        expect(confirmed.isError).not.toBe(true);
+        expect(JSON.parse(getTextContent(confirmed))).toEqual({ recipeId: 321 });
+        expect(saveBodies).toEqual([{ recipe, isPublic: true }]);
+        expect(getTextContent(replayed)).toContain("Approval token unknown or expired");
+    });
+
     it("the auto-confirm test helper transparently completes a gated DELETE", async () => {
         const { client, cleanup: cleanupWrapped } = await createTestClient();
         try {

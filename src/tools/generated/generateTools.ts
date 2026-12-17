@@ -8,7 +8,8 @@ import { isExcludedOperation } from "./excludedOperations.js";
 import { toolOverrides } from "./overrides.js";
 import { buildRequestPath } from "./requestPath.js";
 import { type JsonSchema, schemaToZod } from "./schemaToZod.js";
-import { type GeneratedTool, HTTP_METHODS, type OperationMetadata } from "./types.js";
+import type { ApprovalExemptArgs, GeneratedTool, OperationMetadata } from "./types.js";
+import { HTTP_METHODS } from "./types.js";
 
 function toolNameFor(method: string, pathTemplate: string, operationId?: string): string {
     const id = operationId || `${method}_${pathTemplate.replace(/[{}/]/g, "_")}`;
@@ -69,8 +70,20 @@ function isEventStreamOnlyOperation(operation: OpenAPIV3.OperationObject): boole
 
 const MAX_SUMMARY_BODY_CHARS = 500;
 
+function isScalarEntry([, value]: [string, unknown]): boolean {
+    return value === null || typeof value !== "object";
+}
+
+function scalarFieldsFirst(bodyFields: Record<string, unknown>): Record<string, unknown> {
+    const entries = Object.entries(bodyFields);
+    const scalarEntries = entries.filter(isScalarEntry);
+    const nestedEntries = entries.filter((entry) => !isScalarEntry(entry));
+
+    return Object.fromEntries([...scalarEntries, ...nestedEntries]);
+}
+
 function formatSummaryBody(bodyFields: Record<string, unknown>): string {
-    const serialized = JSON.stringify(bodyFields);
+    const serialized = JSON.stringify(scalarFieldsFirst(bodyFields));
     if (serialized.length <= MAX_SUMMARY_BODY_CHARS) return serialized;
     return `${serialized.slice(0, MAX_SUMMARY_BODY_CHARS)}... (truncated)`;
 }
@@ -128,6 +141,20 @@ function buildApprovalSummary(operationSummary: string | undefined, metadata: Op
         const bodySuffix = hasBody ? ` with body ${formatSummaryBody(bodyFields)}` : "";
         return `${label}${target ? ` (${target})` : ""}${scope}. This cannot be undone: ${methodUpper} ${requestTarget}${bodySuffix}.`;
     };
+}
+
+function formatExemptCondition([name, value]: [string, unknown]): string {
+    return `${name}=${JSON.stringify(value)}`;
+}
+
+function approvalDescriptionFor(exemptArgs: ApprovalExemptArgs | undefined): string {
+    if (!exemptArgs) return APPROVAL_GATED_DESCRIPTION;
+
+    const exemptConditions = Object.entries(exemptArgs).map(formatExemptCondition);
+    const exemptCondition = exemptConditions.join(" and ");
+    const exemption = `a call with ${exemptCondition} runs at once and is not staged`;
+
+    return `${APPROVAL_GATED_DESCRIPTION} Exception: ${exemption}.`;
 }
 
 /**
@@ -262,13 +289,16 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
             }
             const zodSchema = z.object(shape);
             const isApprovalGated = override?.approvalGated ?? method === "delete";
+            const approvalExemptArgs = isApprovalGated ? override?.approvalExemptArgs : undefined;
+            const approvalDescription = approvalDescriptionFor(approvalExemptArgs);
+            const gatedDescription = `${description} ${approvalDescription}`;
 
             tools.push({
                 name,
                 // Every operation in the bundled spec has a summary (asserted in the tests); the
                 // fallback only keeps a future summary-less operation from shipping untitled.
                 title: operation.summary?.trim() || `${method.toUpperCase()} ${pathTemplate}`,
-                description: isApprovalGated ? `${description} ${APPROVAL_GATED_DESCRIPTION}` : description,
+                description: isApprovalGated ? gatedDescription : description,
                 zodSchema,
                 metadata,
                 annotations: {
@@ -283,6 +313,7 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                     },
                 ],
                 ...(isApprovalGated ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema) } : {}),
+                ...(approvalExemptArgs ? { approvalExemptArgs } : {}),
             });
         }
     }

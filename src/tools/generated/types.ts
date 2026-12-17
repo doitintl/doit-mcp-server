@@ -1,5 +1,7 @@
 export const HTTP_METHODS = ["get", "put", "post", "delete", "patch"] as const;
 
+export type ApprovalExemptArgs = Record<string, string | number | boolean>;
+
 export type HttpMethod = (typeof HTTP_METHODS)[number];
 
 export type OperationMetadata = {
@@ -38,4 +40,5 @@ export type GeneratedTool = {
      * generated counterpart of WRITE_GATED_SUMMARIES in src/utils/toolsHandler.ts.
      */
     summary?: (args: Record<string, unknown>) => string;
+    approvalExemptArgs?: ApprovalExemptArgs;
 };
