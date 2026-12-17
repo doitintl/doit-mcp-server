@@ -1,5 +1,12 @@
 # Changelog
 
+## v6.5.0 (2026-12-17)
+
+**Full diff:** [`v6.4.0...v6.5.0`](../../compare/v6.4.0...v6.5.0)
+
+### Features
+
+- feat(generated): add the dashboards v2 operations to the v2 snapshot (`b9c46e0`)
 ## v6.4.0 (2026-12-15)
 
 **Full diff:** [`v6.3.0...v6.4.0`](../../compare/v6.3.0...v6.4.0)
