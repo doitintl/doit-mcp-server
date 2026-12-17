@@ -272,16 +272,80 @@ describe("generateTools", () => {
         for (const tool of deletes) expect(tool.summary, tool.name).toBeDefined();
 
         const gatedNonDeletes = tools.filter((tool) => tool.metadata.method !== "delete" && tool.summary !== undefined);
-        expect(gatedNonDeletes.map((tool) => tool.name)).toEqual(["delete_datahub_events_by_filter"]);
+        const gatedNonDeleteNames = gatedNonDeletes.map((tool) => tool.name).sort();
+        expect(gatedNonDeleteNames).toEqual(["create_recipe", "delete_datahub_events_by_filter"]);
     });
 
     it("describes the two-step approval on exactly the write-gated tools", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
         for (const tool of tools) {
-            expect(tool.description.endsWith(APPROVAL_GATED_DESCRIPTION), tool.name).toBe(tool.summary !== undefined);
+            const describesApproval = tool.description.includes(APPROVAL_GATED_DESCRIPTION);
+            expect(describesApproval, tool.name).toBe(tool.summary !== undefined);
         }
         expect(APPROVAL_GATED_DESCRIPTION).toContain("`confirm_action`");
         expect(APPROVAL_GATED_DESCRIPTION).toContain("5 minutes");
+    });
+
+    it("exempts only the configured dry-run arguments of create_recipe from approval", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const createRecipe = tools.find((tool) => tool.name === "create_recipe");
+        const exemptTools = tools.filter((tool) => tool.approvalExemptArgs !== undefined);
+
+        expect(createRecipe?.approvalExemptArgs).toEqual({ dryRun: true });
+        expect(exemptTools.map((tool) => tool.name)).toEqual(["create_recipe"]);
+    });
+
+    it("names the approval exemption after the two-step description", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const createRecipe = tools.find((tool) => tool.name === "create_recipe");
+
+        const exemptionNote = "Exception: a call with dryRun=true runs at once and is not staged.";
+        const approvalText = `${APPROVAL_GATED_DESCRIPTION} ${exemptionNote}`;
+        expect(createRecipe?.description).toContain(approvalText);
+    });
+
+    it("declares every approval-exempt argument as an input of its tool", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const exemptTools = tools.filter((tool) => tool.approvalExemptArgs !== undefined);
+
+        for (const tool of exemptTools) {
+            const exemptNames = Object.keys(tool.approvalExemptArgs ?? {});
+            const inputNames = Object.keys(tool.zodSchema.shape);
+            expect(inputNames, tool.name).toEqual(expect.arrayContaining(exemptNames));
+        }
+    });
+
+    it("ignores an approval exemption on an operation that is not approval-gated", () => {
+        const document = buildDocument({
+            paths: {
+                "/widgets": {
+                    post: {
+                        operationId: "createWidget",
+                        parameters: [{ name: "dryRun", in: "query", schema: { type: "boolean" } }],
+                    },
+                },
+            } as unknown as OpenAPIV3.Document["paths"],
+        });
+
+        const [tool] = generateTools(document, new Set());
+
+        expect(tool.summary).toBeUndefined();
+        expect(tool.approvalExemptArgs).toBeUndefined();
+    });
+
+    it("lists scalar body fields first so truncation keeps them in the summary", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createRecipe = tools.find((tool) => tool.name === "create_recipe");
+        const longDescription = "x".repeat(600);
+        const recipe = { title: "Idle instances", description: longDescription, query: {} };
+
+        const summary = createRecipe?.summary?.({ recipe, isPublic: true });
+
+        expect(summary).toContain('with body {"isPublic":true,"recipe":{');
+        expect(summary).toContain("... (truncated)");
     });
 
     it("detects multipart binary fields", () => {

@@ -33,7 +33,6 @@ import {
 } from "./cloudflow.js";
 import { cloudIncidentsTool, cloudIncidentTool } from "./cloudIncidents.js";
 import { getCommitmentTool, listCommitmentsTool } from "./commitmentManager.js";
-import { saveComposerRecipeTool, validateComposerRecipeTool } from "./composer.js";
 import { confirmActionTool } from "./confirmAction.js";
 import {
     createDatahubDatasetTool,
@@ -106,8 +105,6 @@ type HandWrittenTool = {
  */
 export const RAW_HAND_WRITTEN_TOOLS: HandWrittenTool[] = [
     ...CLOUD_CONNECT_TOOLS,
-    validateComposerRecipeTool,
-    saveComposerRecipeTool,
     cloudOverviewTool,
     cloudIncidentsTool,
     cloudIncidentTool,

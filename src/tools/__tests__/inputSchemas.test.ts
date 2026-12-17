@@ -62,8 +62,6 @@ const toolSchemas = [
     [core.getCloudFlowTemplateTool, core.GetCloudFlowTemplateArgumentsSchema],
     [core.listCloudFlowsTool, core.ListCloudFlowsArgumentsSchema],
     [core.listCommitmentsTool, core.ListCommitmentsArgumentsSchema],
-    [core.validateComposerRecipeTool, core.ValidateComposerRecipeArgumentsSchema],
-    [core.saveComposerRecipeTool, core.SaveComposerRecipeArgumentsSchema],
     [core.getCommitmentTool, core.GetCommitmentArgumentsSchema],
     [confirmActionTool, ConfirmActionArgumentsSchema],
     [core.listDatahubDatasetsTool, core.ListDatahubDatasetsArgumentsSchema],

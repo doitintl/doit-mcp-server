@@ -161,7 +161,7 @@ serveStdio(() => createServer({skillRegistry}), {legacy: "serve"});
         const guides = {
             build_cloud_flow: "doit://docs/cloudflow-authoring",
             verify_cloud_connect: "skill://doit-cloud-connect/SKILL.md",
-            validate_composer_recipe: "skill://doit-composer-authoring/SKILL.md",
+            create_recipe: "skill://doit-composer-authoring/SKILL.md",
             get_datahub_dataset: "skill://doit-datahub-onboarding/SKILL.md",
         };
         const description = (tools: { name: string; description?: string }[], name: string) =>

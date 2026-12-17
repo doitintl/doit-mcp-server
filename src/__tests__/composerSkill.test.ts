@@ -28,8 +28,7 @@ describe("Composer authoring skill through the shared core", () => {
 
         const frontmatter = SKILL_REGISTRY.getSkill(SKILL_URI).skill.frontmatter;
         expect(frontmatter).toEqual(parse(text.text.split("---\n")[1]));
-        expect(text.text).toContain("validate_composer_recipe");
-        expect(text.text).toContain("save_composer_recipe");
+        expect(text.text).toContain("create_recipe");
         expect(text.text).toContain("confirm_action");
         expect(text.text).toContain("64 KiB");
         expect(text.text).toContain("20 nodes");

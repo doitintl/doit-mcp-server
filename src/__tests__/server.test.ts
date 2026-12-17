@@ -14,12 +14,6 @@ import { SKILL_GUIDE_POINTERS } from "../docs/skillGuidePointers.js";
 import { prompts } from "../prompts/index.js";
 import { SKILL_RESOURCES } from "../skills/index.js";
 import { CLOUD_CONNECT_TOOLS } from "../tools/cloudConnect.js";
-import {
-    handleSaveComposerRecipeRequest,
-    handleValidateComposerRecipeRequest,
-    saveComposerRecipeTool,
-    validateComposerRecipeTool,
-} from "../tools/composer.js";
 import { SERVER_VERSION } from "../utils/consts.js";
 import { withResultPageTokenInputSchema } from "../utils/resultPaging.js";
 import { BEHAVIORAL_TEXT, schemaDescriptions } from "./behavioralText.js";
@@ -46,11 +40,6 @@ vi.mock("@modelcontextprotocol/server", async (importOriginal) => ({
             getNegotiatedProtocolVersion = vi.fn();
         }
     ),
-}));
-vi.mock(import("../tools/composer.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-    handleSaveComposerRecipeRequest: vi.fn(),
-    handleValidateComposerRecipeRequest: vi.fn(),
 }));
 vi.mock(import("../tools/overview.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -501,8 +490,6 @@ describe("tools/list handler", () => {
         expect(response).toEqual({
             tools: [
                 ...CLOUD_CONNECT_TOOLS,
-                validateComposerRecipeTool,
-                saveComposerRecipeTool,
                 cloudOverviewTool,
                 cloudIncidentsTool,
                 cloudIncidentTool,
@@ -1163,33 +1150,6 @@ describe("tools/call handler", () => {
         ["run_query", "run_query", { config: {} }, handleRunQueryRequest],
         ["get_report_results", "get_report_results", { reportId: "report-789" }, handleGetReportResultsRequest],
         ["update_report", "update_report", { id: "report-1", name: "Updated" }, handleUpdateReportRequest],
-        [
-            "validate_composer_recipe",
-            "validate_composer_recipe",
-            { recipe: { query: {} } },
-            handleValidateComposerRecipeRequest,
-        ],
-        [
-            "save_composer_recipe",
-            "save_composer_recipe",
-            {
-                recipe: {
-                    query: {
-                        "node-1": {
-                            id: "node-1",
-                            title: "AWS EC2 Instance #1",
-                            resourceClass: "awsEC2Instance",
-                            filtersGroups: { id: 1, operator: "and", childrenGroups: [] },
-                            properties: {},
-                            comparisons: {},
-                            relations: {},
-                            arrayParentToContainsCondition: {},
-                        },
-                    },
-                },
-            },
-            handleSaveComposerRecipeRequest,
-        ],
         ["validate_user", "validate_user", { email: "test@example.com" }, handleValidateUserRequest],
         ["list_dimensions", "list_dimensions", { filter: "type:fixed" }, handleDimensionsRequest],
         ["get_dimension", "get_dimension", { id: "dimension-abc" }, handleDimensionRequest],
@@ -1290,17 +1250,14 @@ describe("tools/call handler", () => {
     // Hand-written tools gated by the server-side approval flow (confirm_action two-phase
     // commit) — see WRITE_GATED_SUMMARIES in toolsHandler.ts. Generated DELETE tools are
     // gated too; that path is covered in toolsHandler.test.ts rather than routed here.
-    const WRITE_GATED_TOOL_NAMES = new Set<string>(["save_composer_recipe"]);
+    const WRITE_GATED_TOOL_NAMES = new Set<string>([]);
 
     it.each(toolRoutingCases)("routes %s to the correct handler", async (_label, toolName, args, handler) => {
         const first = await getCallToolHandler()(mockRequest(toolName, args));
         if (WRITE_GATED_TOOL_NAMES.has(toolName)) {
             const envelope = JSON.parse(first.content[0].text);
             expect(envelope.status).toBe("approval_required");
-            const confirmation = mockRequest("confirm_action", {
-                approvalToken: envelope.approvalToken,
-            });
-            await getCallToolHandler()(confirmation);
+            await getCallToolHandler()(mockRequest("confirm_action", { token: envelope.approvalToken }));
         }
         expect(handler).toHaveBeenCalledWith(args, "fake-token");
     });

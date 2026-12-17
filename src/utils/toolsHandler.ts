@@ -57,12 +57,6 @@ import {
 } from "../tools/cloudflow.js";
 import { handleCloudIncidentRequest, handleCloudIncidentsRequest } from "../tools/cloudIncidents.js";
 import { handleGetCommitmentRequest, handleListCommitmentsRequest } from "../tools/commitmentManager.js";
-import {
-    handleSaveComposerRecipeRequest,
-    handleValidateComposerRecipeRequest,
-    saveComposerRecipeTool,
-    summarizeSaveComposerRecipe,
-} from "../tools/composer.js";
 import { handleConfirmActionRequest } from "../tools/confirmAction.js";
 import {
     handleCreateDatahubDatasetRequest,
@@ -175,14 +169,12 @@ import {
  * hand-written tool, add a `summary(args)` to its definition and an entry below. No tool
  * handler code needs to change.
  *
- * Hand-written creates/updates are ungated by default because they are reversible, and MCP
- * clients already prompt on `destructiveHint`. `save_composer_recipe` is the exception: a save
- * starts scanning and may publish the recipe. `create_ticket` was gated during the POC and
- * deliberately un-gated to avoid a double confirmation on every ticket.
+ * Hand-written creates/updates are currently left ungated: they are reversible, and MCP
+ * clients already prompt on `destructiveHint`. `create_ticket` was gated during the POC
+ * and deliberately un-gated to avoid a double confirmation on every ticket.
  */
 export const WRITE_GATED_SUMMARIES: Partial<Record<string, (args: any) => string>> = {
     [removeCloudConnectionTool.name]: summarizeRemoveCloudConnection,
-    [saveComposerRecipeTool.name]: summarizeSaveComposerRecipe,
     // [createTicketTool.name]: createTicketTool.summary,
 };
 
@@ -234,6 +226,29 @@ export interface ToolHandlerOptions {
  * @returns The tool execution result
  */
 /** Whether a tool takes a pageToken at all, and whether it is the upstream API's own cursor. */
+function isApprovalExempt(tool: GeneratedTool, args: unknown): boolean {
+    const exemptArgs = tool.approvalExemptArgs;
+    if (!exemptArgs) return false;
+    if (args === null || typeof args !== "object") return false;
+
+    const callArgs = args as Record<string, unknown>;
+    const matchesExemptArg = ([name, value]: [string, unknown]) => callArgs[name] === value;
+
+    return Object.entries(exemptArgs).every(matchesExemptArg);
+}
+
+function generatedSummaryFor(
+    toolName: string,
+    args: unknown,
+    generatedTools: Map<string, GeneratedTool> | undefined
+): GeneratedTool["summary"] {
+    const tool = generatedTools?.get(toolName);
+    if (!tool) return undefined;
+    if (isApprovalExempt(tool, args)) return undefined;
+
+    return tool.summary;
+}
+
 function pageTokenSupport(
     toolName: string,
     generatedTools: ToolHandlerOptions["generatedTools"]
@@ -316,7 +331,8 @@ export async function executeToolHandler(
                 // Two-phase commit for write-gated tools. Without both an approval store and a
                 // user key the gate fails closed: a write-gated tool is neither staged nor run,
                 // and confirm_action has nothing it could consume.
-                const summaryFn = WRITE_GATED_SUMMARIES[toolName] ?? generatedTools?.get(toolName)?.summary;
+                const generatedGate = generatedSummaryFor(toolName, dispatchArgs, generatedTools);
+                const summaryFn = WRITE_GATED_SUMMARIES[toolName] ?? generatedGate;
                 if (!approvalStore || !userKey) {
                     if (summaryFn || toolName === "confirm_action") {
                         return createErrorResponse(APPROVAL_UNAVAILABLE_MESSAGE);
@@ -468,12 +484,6 @@ async function runOriginalDispatch(
             break;
         case "update_report":
             result = await handleUpdateReportRequest(args, token);
-            break;
-        case "validate_composer_recipe":
-            result = await handleValidateComposerRecipeRequest(args, token);
-            break;
-        case "save_composer_recipe":
-            result = await handleSaveComposerRecipeRequest(args, token);
             break;
         case "validate_user":
             result = await handleValidateUserRequest(args, token);

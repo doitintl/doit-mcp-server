@@ -21,23 +21,20 @@ no separate model or service writes it.
    aggregations and time units from that response rather than inventing them.
 3. Build a full recipe using the shape below. Give every query node a unique key and matching
    `id`. Use the same key for `issuedResource` when choosing the findings node yourself.
-4. Call `validate_composer_recipe({ recipe })`. This POST is read-only and needs no approval. It
-   returns `valid`, the completed `recipe`, `errors[]`, and `warnings[]`. An invalid recipe returns
-   a normal tool result with `valid: false`; repair every reported path and validate again.
+4. Call `create_recipe({ recipe, dryRun: true })`. A dry run saves nothing and needs no
+   approval. It returns `valid`, the completed `recipe`, `errors[]`, and `warnings[]`. An invalid
+   recipe returns a normal tool result with `valid: false`; repair every reported path and run the
+   dry run again.
 5. Show the user the completed recipe and all warnings. If the caller-authored recipe changes
-   after validation, validate it again. Keep that current caller-authored recipe for save; the
+   after the dry run, run it again. Keep that current caller-authored recipe for the save; the
    completed response is review output, not a source of stale metadata.
-6. When the user explicitly requests the save, call `save_composer_recipe` with the current
-   caller-authored recipe and the intended top-level `isPublic`. The first call only stages an
-   approval summary; it does not save. The summary names the recipe, tenant, visibility, severity,
-   pillars, standards, node count, resource classes and issued resource, and quotes the
-   description, remediation steps, impact explanation and reference URL that will be saved.
-   Provider and scanning behavior are derived again during save. Only caller-authored recipe
-   fields are sent; completed fields such as `provider` and `pillars` are dropped before the
-   request.
+6. When the user explicitly requests the save, call `create_recipe` with the current
+   caller-authored recipe, the intended top-level `isPublic`, and no `dryRun`. That call only
+   stages an approval summary of the exact request; it does not save. The summary lists
+   `isPublic` before the recipe body when it is set.
 7. After the user approves that exact summary, call `confirm_action` with the returned
    `approvalToken`. The token expires after five minutes, is bound to the caller, and works at most
-   once. Confirmation executes the staged recipe unchanged; replacement arguments are ignored.
+   once. Confirmation executes the staged request unchanged; replacement arguments are ignored.
    Missing approval storage or user identity fails closed without saving.
 8. A successful save returns `recipeId`. The recipe opens in the Composer console and scans on the
    next run unless its provider is `general`. Scanning can be turned off in the console.
@@ -49,7 +46,7 @@ outcome. A `429` includes `Retry-After`.
 
 ## Recipe envelope
 
-Validation takes only the recipe and an optional customer scope:
+A dry run takes the recipe, `dryRun: true`, and an optional customer scope:
 
 ```json
 {
@@ -57,11 +54,12 @@ Validation takes only the recipe and an optional customer scope:
     "title": "Example recipe",
     "query": {}
   },
+  "dryRun": true,
   "customerContext": "optional-tenant-id"
 }
 ```
 
-Save adds top-level visibility:
+A save omits `dryRun` and adds top-level visibility:
 
 ```json
 {
@@ -194,8 +192,8 @@ This recipe finds every EC2 instance. Empty property, comparison, and relation m
 }
 ```
 
-Validate this body, review the completed result, then pass the current caller-authored `recipe` to
-save. Validate again if anything changes after that review.
+Dry-run this body, review the completed result, then pass the current caller-authored `recipe` to
+the save. Run the dry run again if anything changes after that review.
 
 ## Worked example: low CPU utilization
 
@@ -257,8 +255,7 @@ from the current schema response when validating.
 Use unique node keys, node IDs, and filter group IDs. Set `issuedResource` to the node whose
 findings the recipe should produce. Completion derives one provider when all nodes share it and
 `general` when providers are mixed. A `general` recipe is valid but does not scan; its dry-run
-warnings explain this, and the save approval notes that scan behavior depends on the provider
-derived during save.
+warnings explain this. The provider is derived again during save.
 
 ## Limits and result sizes
 
