@@ -99,6 +99,7 @@ export const toolOverrides: Record<string, ToolOverride> = {
     list_customer_group_users: { resultPaged: true },
     list_customer_groups: { resultPaged: true },
     list_customer_notifications: { resultPaged: true },
+    list_dashboard_widget_types: { resultPaged: true },
     list_gcp_recommendations: { resultPaged: true },
     list_geographic_access_countries: { resultPaged: true },
     list_geographic_access_custom_regions: { resultPaged: true },

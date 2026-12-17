@@ -1,5 +1,24 @@
 # Changelog
 
+## v6.6.0 (2026-12-17)
+
+**Full diff:** [`v6.5.0...v6.6.0`](../../compare/v6.5.0...v6.6.0)
+
+### Features
+
+- feat: refresh generated OpenAPI spec snapshot (`2f35879`)
+
+### Chores
+
+- chore(deps): bump semver from 7.8.5 to 7.8.6 in /test/integration (`3b06808`)
+- chore(deps): bump vite from 8.3.5 to 8.4.4 in /test/integration (`6c0ec18`)
+## v6.5.0 (2026-12-17)
+
+**Full diff:** [`v6.4.0...v6.5.0`](../../compare/v6.4.0...v6.5.0)
+
+### Features
+
+- feat(generated): add the dashboards v2 operations to the v2 snapshot (`b9c46e0`)
 ## v6.4.0 (2026-12-15)
 
 **Full diff:** [`v6.3.0...v6.4.0`](../../compare/v6.3.0...v6.4.0)
