@@ -443,7 +443,7 @@ describe("executeToolHandler approval gate", () => {
     });
 });
 
-describe("create_recipe approval exemption", () => {
+describe("create_composer_recipe approval exemption", () => {
     const apiToken = "fake-api-token";
     const userKey = "stdio-local";
     const recipe = { title: "Idle instances", query: {} };
@@ -455,7 +455,7 @@ describe("create_recipe approval exemption", () => {
         const approvalStore = new MemoryApprovalStore();
         const dryRunArgs = { recipe, dryRun: true };
 
-        const response = await executeToolHandler("create_recipe", dryRunArgs, apiToken, {
+        const response = await executeToolHandler("create_composer_recipe", dryRunArgs, apiToken, {
             userKey,
             approvalStore,
             generatedTools,
@@ -470,7 +470,7 @@ describe("create_recipe approval exemption", () => {
     it("runs a dry run where approval storage is unavailable", async () => {
         const dryRunArgs = { recipe, dryRun: true };
 
-        const response = await executeToolHandler("create_recipe", dryRunArgs, apiToken, {
+        const response = await executeToolHandler("create_composer_recipe", dryRunArgs, apiToken, {
             generatedTools,
         });
 
@@ -484,7 +484,7 @@ describe("create_recipe approval exemption", () => {
     ])("stages a save with %s without calling the API", async (_label, saveArgs) => {
         const approvalStore = new MemoryApprovalStore();
 
-        const response = await executeToolHandler("create_recipe", saveArgs, apiToken, {
+        const response = await executeToolHandler("create_composer_recipe", saveArgs, apiToken, {
             userKey,
             approvalStore,
             generatedTools,
@@ -498,9 +498,9 @@ describe("create_recipe approval exemption", () => {
 
     it("does not exempt a dryRun sent as a string", async () => {
         const approvalStore = new MemoryApprovalStore();
-        const stringDryRunArgs = { recipe, dryRun: "true" };
+        const stringArgs = { recipe, dryRun: "true" };
 
-        const response = await executeToolHandler("create_recipe", stringDryRunArgs, apiToken, {
+        const response = await executeToolHandler("create_composer_recipe", stringArgs, apiToken, {
             userKey,
             approvalStore,
             generatedTools,
@@ -514,7 +514,7 @@ describe("create_recipe approval exemption", () => {
     it("fails closed on a save where approval storage is unavailable", async () => {
         const saveArgs = { recipe, isPublic: true };
 
-        const response = await executeToolHandler("create_recipe", saveArgs, apiToken, {
+        const response = await executeToolHandler("create_composer_recipe", saveArgs, apiToken, {
             generatedTools,
         });
 
@@ -526,7 +526,7 @@ describe("create_recipe approval exemption", () => {
     it("sends exactly the staged save once after confirmation", async () => {
         const approvalStore = new MemoryApprovalStore();
         const saveArgs = { recipe, isPublic: true };
-        const staged = await executeToolHandler("create_recipe", saveArgs, apiToken, {
+        const staged = await executeToolHandler("create_composer_recipe", saveArgs, apiToken, {
             userKey,
             approvalStore,
             generatedTools,

@@ -273,7 +273,20 @@ describe("generateTools", () => {
 
         const gatedNonDeletes = tools.filter((tool) => tool.metadata.method !== "delete" && tool.summary !== undefined);
         const gatedNonDeleteNames = gatedNonDeletes.map((tool) => tool.name).sort();
-        expect(gatedNonDeleteNames).toEqual(["create_recipe", "delete_datahub_events_by_filter"]);
+        const expectedNames = ["create_composer_recipe", "delete_datahub_events_by_filter"];
+        expect(gatedNonDeleteNames).toEqual(expectedNames);
+    });
+
+    it("approval-gates the tool generated for the Composer recipe POST", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+
+        const recipesPath = "/insights/v2/recipes";
+        const recipeTools = tools.filter((tool) => tool.metadata.pathTemplate === recipesPath);
+        const recipePost = recipeTools.find((tool) => tool.metadata.method === "post");
+
+        expect(recipePost?.name).toBe("create_composer_recipe");
+        expect(recipePost?.summary).toBeDefined();
+        expect(recipePost?.approvalExemptArgs).toEqual({ dryRun: true });
     });
 
     it("describes the two-step approval on exactly the write-gated tools", () => {
@@ -286,24 +299,24 @@ describe("generateTools", () => {
         expect(APPROVAL_GATED_DESCRIPTION).toContain("5 minutes");
     });
 
-    it("exempts only the configured dry-run arguments of create_recipe from approval", () => {
+    it("exempts only the dry-run arguments of create_composer_recipe from approval", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
 
-        const createRecipe = tools.find((tool) => tool.name === "create_recipe");
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
         const exemptTools = tools.filter((tool) => tool.approvalExemptArgs !== undefined);
 
-        expect(createRecipe?.approvalExemptArgs).toEqual({ dryRun: true });
-        expect(exemptTools.map((tool) => tool.name)).toEqual(["create_recipe"]);
+        expect(createComposerRecipe?.approvalExemptArgs).toEqual({ dryRun: true });
+        expect(exemptTools.map((tool) => tool.name)).toEqual(["create_composer_recipe"]);
     });
 
     it("names the approval exemption after the two-step description", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
 
-        const createRecipe = tools.find((tool) => tool.name === "create_recipe");
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
 
         const exemptionNote = "Exception: a call with dryRun=true runs at once and is not staged.";
         const approvalText = `${APPROVAL_GATED_DESCRIPTION} ${exemptionNote}`;
-        expect(createRecipe?.description).toContain(approvalText);
+        expect(createComposerRecipe?.description).toContain(approvalText);
     });
 
     it("declares every approval-exempt argument as an input of its tool", () => {
@@ -338,11 +351,11 @@ describe("generateTools", () => {
 
     it("lists scalar body fields first so truncation keeps them in the summary", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
-        const createRecipe = tools.find((tool) => tool.name === "create_recipe");
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
         const longDescription = "x".repeat(600);
         const recipe = { title: "Idle instances", description: longDescription, query: {} };
 
-        const summary = createRecipe?.summary?.({ recipe, isPublic: true });
+        const summary = createComposerRecipe?.summary?.({ recipe, isPublic: true });
 
         expect(summary).toContain('with body {"isPublic":true,"recipe":{');
         expect(summary).toContain("... (truncated)");

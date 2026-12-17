@@ -178,7 +178,7 @@ describe("Write-gated tool approval flow (stdio)", () => {
         expect(postCalls).toBe(1);
     });
 
-    it("runs a create_recipe dry run at once without staging an approval", async () => {
+    it("runs a create_composer_recipe dry run at once without staging an approval", async () => {
         const recipe = { title: "Idle instances", query: {} };
         const dryRunUrls: string[] = [];
         mswServer.use(
@@ -189,7 +189,7 @@ describe("Write-gated tool approval flow (stdio)", () => {
         );
 
         const result = await rawClient.callTool({
-            name: "create_recipe",
+            name: "create_composer_recipe",
             arguments: { recipe, dryRun: true },
         });
 
@@ -199,7 +199,7 @@ describe("Write-gated tool approval flow (stdio)", () => {
         expect(dryRunUrls[0]).toContain("dryRun=true");
     });
 
-    it("stages a create_recipe save and runs it once on confirm_action", async () => {
+    it("stages a create_composer_recipe save and runs it once on confirm_action", async () => {
         const recipe = { title: "Idle instances", query: {} };
         const saveBodies: unknown[] = [];
         mswServer.use(
@@ -210,7 +210,7 @@ describe("Write-gated tool approval flow (stdio)", () => {
         );
 
         const staged = await rawClient.callTool({
-            name: "create_recipe",
+            name: "create_composer_recipe",
             arguments: { recipe, isPublic: true },
         });
         const envelope = JSON.parse(getTextContent(staged));

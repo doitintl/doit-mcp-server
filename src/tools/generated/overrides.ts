@@ -53,16 +53,16 @@ export const toolOverrides: Record<string, ToolOverride> = {
         descriptionSuffix:
             "Use this index to choose resource classes, then " +
             "get_composer_resource_class_schema for each class before " +
-            "create_recipe with dryRun=true. The default compact catalog workflow is documented " +
-            "in the Composer authoring guide.",
+            "create_composer_recipe with dryRun=true. The default compact catalog workflow " +
+            "is documented in the Composer authoring guide.",
     },
     get_composer_resource_class_schema: {
         descriptionSuffix:
             "Use exact property, relation and metric keys from this schema when authoring " +
-            "a recipe for create_recipe. The default compact view is sized for " +
+            "a recipe for create_composer_recipe. The default compact view is sized for " +
             "MCP; full can exceed the result cap.",
     },
-    create_recipe: { approvalGated: true, approvalExemptArgs: { dryRun: true } },
+    create_composer_recipe: { approvalGated: true, approvalExemptArgs: { dryRun: true } },
     import_cloudflow_flow: {
         descriptionSuffix:
             "Idempotency-Key is required even with dryRun. Same key/request replays within 24 hours; different request fails with 422, an in-progress match with 409. Dry-runs validate existing fingerprints without storing a replay. " +
