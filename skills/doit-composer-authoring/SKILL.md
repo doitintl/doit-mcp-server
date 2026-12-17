@@ -26,7 +26,9 @@ no separate model or service writes it.
    approval. It returns `valid`, the completed `recipe`, `errors[]`, and `warnings[]`. An invalid
    recipe returns a normal tool result with `valid: false`; repair every reported path and run the
    dry run again.
-5. Show the user the completed recipe and all warnings. If the caller-authored recipe changes
+5. Show the user the completed recipe and all warnings. `valid: true` means the recipe passed
+   validation, not that a save will succeed: a token without the Manager permission or an email
+   is still refused. If the caller-authored recipe changes
    after the dry run, run it again. Keep that current caller-authored recipe for the save; the
    completed response is review output, not a source of stale metadata.
 6. When the user explicitly requests the save, call `create_composer_recipe` with the current
@@ -37,8 +39,9 @@ no separate model or service writes it.
    `approvalToken`. The token expires after five minutes, is bound to the caller, and works at most
    once. Confirmation executes the staged request unchanged; replacement arguments are ignored.
    Missing approval storage or user identity fails closed without saving.
-8. A successful save returns `201` with `recipeId`. The recipe runs on the next scan.
-   `list_composer_recipes` shows it only after a scan reports results for it.
+8. A successful save returns `201` with `recipeId`. The recipe runs on the next scan, unless its
+   completed `provider` is `general`: that recipe is saved, but the scanner skips it.
+   `list_composer_recipes` shows a recipe only after a scan reports results for it.
 
 Save is not idempotent and takes no `Idempotency-Key`. A `502` with code
 `composer-api.save_outcome_unknown` means the recipe may have been saved, and the API can't
@@ -48,7 +51,7 @@ in the Console's Composer recipe list first. A `503` means nothing was saved and
 safe to retry; treat any other `5xx` on a save as an unknown outcome. A `429` includes
 `Retry-After`.
 
-## Access and availability
+## Access
 
 - Dry run: the Cloud Insights entitlement, the Cloud Insights Read-only or Manager permission,
   and a Composer entitlement.
@@ -58,9 +61,6 @@ safe to retry; treat any other `5xx` on a save as an unknown outcome. A `429` in
 - A read-only token gets `403` for both dry runs and saves.
 - The schema tools need the Cloud Insights entitlement and the Read-only or Manager permission,
   but no Composer entitlement.
-- Dry runs and saves are rolling out during the beta. Until dry runs are available,
-  `dryRun: true` returns `404 not_found`; until saving is available, a save returns
-  `400 composer-api.save_not_enabled`. Neither saves anything.
 
 ## Recipe envelope
 
@@ -310,11 +310,16 @@ from the current schema response when validating.
 Use unique node keys, node IDs, and filter group IDs. Set `issuedResource` to the node whose
 findings the recipe should produce; otherwise it defaults to the first key of `query`. Completion
 derives the provider shared by the query's resource classes, or `general` when they differ or none
-is known. Review the dry-run warnings before saving. The provider is derived again during save.
+is known. A `general` recipe is valid and can be saved, but the scanner skips it, so it never
+produces results. A dry run reports this as the `provider.general_skipped` warning; a save
+doesn't, so check the dry-run warnings before saving. The provider is derived again during save.
 
 ## Limits and result sizes
 
 - Recipe request body: at most 64 KiB; a larger body returns `413`.
+- Completed recipe: also at most 64 KiB. It is larger than the request because completion adds
+  `visualizationState`; one over the limit is reported as `recipe.body_too_large` at the path
+  `""`.
 - Query: 1 to 20 nodes.
 - Resource-class index: 50 classes per page by default, 100 maximum.
 - Resource-class detail: use the default `compact` view; `full` can exceed the MCP result cap.
