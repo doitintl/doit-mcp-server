@@ -20,15 +20,16 @@ no separate model or service writes it.
    contains the property, relation and metric keys needed for a recipe. Use exact keys, operators,
    aggregations and time units from that response rather than inventing them.
 3. Build a full recipe using the shape below. Give every query node a unique key and matching
-   `id`. Use the same key for `issuedResource` when choosing the findings node yourself.
-4. Call `create_recipe({ recipe, dryRun: true })`. A dry run saves nothing and needs no
+   `id`. Use the same key for `issuedResource` when choosing the findings node yourself. Don't
+   send an `id` for the recipe itself.
+4. Call `create_composer_recipe({ recipe, dryRun: true })`. A dry run saves nothing and needs no
    approval. It returns `valid`, the completed `recipe`, `errors[]`, and `warnings[]`. An invalid
    recipe returns a normal tool result with `valid: false`; repair every reported path and run the
    dry run again.
 5. Show the user the completed recipe and all warnings. If the caller-authored recipe changes
    after the dry run, run it again. Keep that current caller-authored recipe for the save; the
    completed response is review output, not a source of stale metadata.
-6. When the user explicitly requests the save, call `create_recipe` with the current
+6. When the user explicitly requests the save, call `create_composer_recipe` with the current
    caller-authored recipe, the intended top-level `isPublic`, and no `dryRun`. That call only
    stages an approval summary of the exact request; it does not save. The summary lists
    `isPublic` before the recipe body when it is set.
@@ -36,13 +37,30 @@ no separate model or service writes it.
    `approvalToken`. The token expires after five minutes, is bound to the caller, and works at most
    once. Confirmation executes the staged request unchanged; replacement arguments are ignored.
    Missing approval storage or user identity fails closed without saving.
-8. A successful save returns `recipeId`. The recipe opens in the Composer console and scans on the
-   next run unless its provider is `general`. Scanning can be turned off in the console.
+8. A successful save returns `201` with `recipeId`. The recipe runs on the next scan.
+   `list_composer_recipes` shows it only after a scan reports results for it.
 
-Save is not idempotent. A `502` with an unknown save outcome means the recipe may exist: inspect
-`list_composer_recipes` before another save. Only a `503` Problem Details response marked
-`retryable` was refused before any write and is safe to retry; treat any other `5xx` as an unknown
-outcome. A `429` includes `Retry-After`.
+Save is not idempotent and takes no `Idempotency-Key`. A `502` with code
+`composer-api.save_outcome_unknown` means the recipe may have been saved, and the API can't
+confirm it: there is no lookup by recipe ID, and `list_composer_recipes` doesn't show the recipe
+until a scan reports results. Don't save again automatically; ask the user to look for the recipe
+in the Console's Composer recipe list first. A `503` means nothing was saved and the request is
+safe to retry; treat any other `5xx` on a save as an unknown outcome. A `429` includes
+`Retry-After`.
+
+## Access and availability
+
+- Dry run: the Cloud Insights entitlement, the Cloud Insights Read-only or Manager permission,
+  and a Composer entitlement.
+- Save: the Cloud Insights entitlement, the Cloud Insights Manager permission, a Composer
+  entitlement, and an API token with a verified email. A token without an email, such as a
+  service account's, gets `403`.
+- A read-only token gets `403` for both dry runs and saves.
+- The schema tools need the Cloud Insights entitlement and the Read-only or Manager permission,
+  but no Composer entitlement.
+- Dry runs and saves are rolling out during the beta. Until dry runs are available,
+  `dryRun: true` returns `404 not_found`; until saving is available, a save returns
+  `400 composer-api.save_not_enabled`. Neither saves anything.
 
 ## Recipe envelope
 
@@ -52,58 +70,81 @@ A dry run takes the recipe, `dryRun: true`, and an optional customer scope:
 {
   "recipe": {
     "title": "Example recipe",
-    "query": {}
+    "pillar": ["Operations"],
+    "query": {
+      "node-1": {
+        "id": "node-1",
+        "title": "",
+        "resourceClass": "awsEC2Instance",
+        "filtersGroups": { "id": 0, "operator": "and", "childrenGroups": [] }
+      }
+    }
   },
   "dryRun": true,
   "customerContext": "optional-tenant-id"
 }
 ```
 
-A save omits `dryRun` and adds top-level visibility:
+A save sends the same `recipe`, omits `dryRun`, and adds top-level visibility:
 
 ```json
 {
   "recipe": {
     "title": "Example recipe",
-    "query": {}
+    "pillar": ["Operations"],
+    "query": {
+      "node-1": {
+        "id": "node-1",
+        "title": "",
+        "resourceClass": "awsEC2Instance",
+        "filtersGroups": { "id": 0, "operator": "and", "childrenGroups": [] }
+      }
+    }
   },
   "isPublic": false,
   "customerContext": "optional-tenant-id"
 }
 ```
 
-The empty `query` objects above illustrate the envelope only; a valid recipe needs at least one
-query node. Use the full examples below for the node shape.
+A body-level `id` next to `recipe`, or a `recipe` that isn't an object, returns `400` in both
+modes. An `id` inside `recipe` is reported as `recipe.id_not_allowed` in a dry run and returns
+`400` on save. `subscribed` is accepted and ignored.
 
 Caller-authored recipe fields:
 
 | Field | Rule |
 | --- | --- |
-| `title` | Required by server validation. |
-| `description` | Optional explanation of the finding. |
-| `severity` | `critical`, `high`, `medium`, or `low`; completion defaults an omitted value to `medium`. |
-| `pillar` | At least one of `Security`, `Cost`, `Operations`, or `Performance`. |
-| `standard` | Optional compliance standard strings. |
-| `query` | One to 20 nodes, keyed by node ID. |
-| `issuedResource` | Optional query-node key; completion derives it when omitted. |
-| `issuedResourceClass` | Optional class for the findings node; completion derives it. |
+| `title` | Required by validation; a missing one is `/title`, `recipe.title_required`. |
+| `description` | Optional; defaults to an empty string. |
+| `severity` | `critical`, `high`, `medium`, or `low`; defaults to `medium`. |
+| `pillar` | Required by validation: at least one of `Security`, `Cost`, `Operations`, `Performance`. A missing one is `/pillar`, `recipe.pillar_required`. Duplicates are dropped. |
+| `standard` | Optional compliance standard strings. Duplicates are dropped. |
+| `query` | Required: one to 20 nodes, keyed by node ID. |
+| `issuedResource` | Optional query-node key for the findings. Defaults to the first key of `query`; a value that isn't a key of `query` is replaced by it. |
+| `issuedResourceClass` | Ignored; the class comes from the `issuedResource` node. A non-string value is `recipe.field_invalid`. |
 | `remediationSteps` | Optional manual remediation instructions. |
 | `impactExplanation` | Optional explanation of the impact. |
-| `referenceUrl` | Optional remediation reference URI. |
+| `referenceUrl` | Optional remediation reference URL string. |
 
-Dry-run completion adds or derives `provider`, the stored `pillars` object, `visualizationState`,
-remediation mappings, `customer`, `author`, `lastUpdatedBy`, and `isPublic`. These completed fields
-are review output. Save the current caller-authored recipe, and validate it again after any edit;
-the API recomputes completion. Identity fields from the verified credential win, so recipe fields
-must not be used to select a tenant or actor.
+Defaults for `severity`, `description`, and `issuedResource` are applied without an error or
+warning; check the completed recipe to see them.
+
+A dry run always returns the fully completed recipe, valid or not. Completion adds or derives
+`provider`, the stored `pillars` object, `visualizationState`, remediation mappings, `customer`,
+`author`, `lastUpdatedBy`, and `isPublic`. These completed fields are review output. Save the
+current caller-authored recipe, and validate it again after any edit; the API recomputes
+completion. `customer`, `author`, and `lastUpdatedBy` come from the API token, and visibility and
+ownership fields inside `recipe` are ignored, so recipe fields can't select a tenant or actor.
 
 `isPublic` is a top-level save argument, not a recipe-owned setting. It defaults to `false`, shown
-as Draft. `true` is shown as Published. A Published recipe owned by the `doit` customer is visible
-to every DoiT customer; publication in another customer does not share it across customers.
+as Draft in the Console. `true` is shown as Published. Only this top-level field controls
+publication.
 
 ## Query nodes
 
-Every node requires this shape:
+Every node needs `id`, `title` (which may be empty), `resourceClass`, and `filtersGroups`. The
+`properties`, `comparisons`, `relations`, and `arrayParentToContainsCondition` maps are optional;
+the Console sends them empty when unused:
 
 ```json
 {
@@ -122,9 +163,10 @@ Every node requires this shape:
 }
 ```
 
-The node's key in `query` must match `id`. `resourceClass` comes from the index. Filter group IDs
-are integers, and each property filter's `group` refers to its filter group. `childrenGroups` can
-contain nested groups with the same `id`, `operator`, and `childrenGroups` shape.
+The node's key in `query` must equal `id`. `resourceClass` comes from the index. Filter group
+`id`s are integers, `operator` is `and` or `or`, and each property filter's `group` is the `id` of
+its filter group. `childrenGroups` can contain nested groups with the same `id`, `operator`, and
+`childrenGroups` shape.
 
 Property filters use exact keys from the class schema:
 
@@ -150,14 +192,27 @@ Property filters use exact keys from the class schema:
 }
 ```
 
-Conditions also support the schema's `isNull`, `exist`, `keyCondition`, and `valueCondition`
-fields. Operators depend on the property or metric type. Metric `aggregation` values come from the
-metric's `aggregations`; `pointsAggregation` is `Avg`, `Sum`, `Min`, or `Max`. Timespan relations
-are `last`, `next`, or `this`, with `day`, `week`, or `month` units.
+A metric filter needs `timespan`, `aggregation`, and `pointsAggregation`, none of them null.
+Metric `aggregation` values come from the metric's `aggregations`; `pointsAggregation` is `Avg`,
+`Sum`, `Min`, or `Max`. A timespan has `relation` (`last`, `next`, or `this`), an integer `value`,
+and `unit` (`day`, `week`, or `month`). Every metric condition is a number condition, and `isNull`
+isn't accepted there.
 
-Relations are keyed by the relation path from the class schema. Set every relation's `negate` to
-`false`; negated relations are unsupported. Relation property filters use the same property-filter
-shape. Omit `groupBy` from every query node; it is unsupported in this recipe format.
+A property condition's fields depend on the property's `type` in the class schema:
+
+- `number`: `negate`, `operator` (`=`, `>=`, or `<=`), and a number `value`.
+- `string`: `negate`, `operator` (`=` or `RegEx`), and a string or integer `value`.
+- `boolean`: a boolean `value` and no `operator`.
+- `datetime` and `timestamp`: `negate`, plus `relation`, `unit`, and an integer `value` as in a
+  timespan.
+
+`negate` must be a boolean where it applies. A boolean `isNull` alone is enough in a property
+condition; the other fields are then ignored. Conditions also accept the schema's `exist`,
+`keyCondition`, and `valueCondition` fields.
+
+Relations are keyed by a relation `key` from the class schema. Set every relation filter's `negate`
+to `false`; `true` is a validation error. Relation property filters use the same property-filter
+shape. Omit `groupBy` from every query node; it returns `query.group_by_unsupported`.
 
 ## Worked example: unfiltered EC2 findings
 
@@ -253,21 +308,23 @@ from the current schema response when validating.
 ## Multiple nodes and providers
 
 Use unique node keys, node IDs, and filter group IDs. Set `issuedResource` to the node whose
-findings the recipe should produce. Completion derives one provider when all nodes share it and
-`general` when providers are mixed. A `general` recipe is valid but does not scan; its dry-run
-warnings explain this. The provider is derived again during save.
+findings the recipe should produce; otherwise it defaults to the first key of `query`. Completion
+derives the provider shared by the query's resource classes, or `general` when they differ or none
+is known. Review the dry-run warnings before saving. The provider is derived again during save.
 
 ## Limits and result sizes
 
-- Recipe request body: at most 64 KiB.
+- Recipe request body: at most 64 KiB; a larger body returns `413`.
 - Query: 1 to 20 nodes.
 - Resource-class index: 50 classes per page by default, 100 maximum.
 - Resource-class detail: use the default `compact` view; `full` can exceed the MCP result cap.
 - MCP tool result: keep each response below 140,000 characters.
-- Starting request budgets: 30 dry runs and 10 saves per user per minute. The API's `429` response
-  and `Retry-After` header govern the available capacity.
+- Rate limits: dry runs and saves have separate per-user limits, by default 30 dry runs and 10
+  saves per minute. Exceeding one returns `429` with `Retry-After`.
 - Approval token: one use, one caller, five minutes.
 
-Validation errors are returned together with JSON Pointer `path`, stable `code`, and readable
-`message` fields. Save refusals preserve the same `errors[]`; fix the paths and validate again
-instead of retrying an invalid save.
+Validation errors are returned together with JSON Pointer `path` (relative to `recipe`; `/isPublic`
+points to the top-level field), stable `code`, and readable `message` fields. An invalid recipe on
+save returns `400 validation_failed` with the same `errors[]` and saves nothing; fix the paths and
+validate again instead of retrying. Other save refusals return `400 validation_failed` with an
+empty or missing `errors` list, or `403`.
