@@ -103746,7 +103746,7 @@
           "Composer Insights (Beta)"
         ],
         "summary": "Validate or save a Composer recipe",
-        "description": "Validates a Composer recipe and, unless `dryRun` is `true`, saves it for your customer. To\nwrite the recipe's `query`, get resource classes from\n`GET /insights/v2/recipes/schema/resource-classes` and the property, relation and metric\nkeys of one class from `GET /insights/v2/recipes/schema/resource-classes/{resourceClass}`.\n\nSet `dryRun=true` to validate without saving. The response is `200` with `valid`, the\ncompleted recipe, and every error and warning with its JSON Pointer `path`. An invalid\nrecipe still returns `200`, with `valid: false`.\n\nOmit `dryRun` or set it to `false` to validate again and create one recipe. The response is\n`201` with the new `recipeId`. An invalid recipe returns `400 validation_failed` with the\nsame `errors` list, and nothing is saved. Other refusals return `400 validation_failed`\nwith an empty or missing `errors` list, or `403`.\n\nThe request schema requires only `query`. Validation also requires a `title` and at least\none `pillar`, and reports each one that's missing in `errors`. Other fields get defaults\nthat aren't reported: `severity` defaults to `medium`, `description` to an empty string\nand `issuedResource` to the first key of `query`. Send values with the types and allowed\nvalues this schema declares. A body that breaks them, for example an unknown `severity`,\nis also reported in `errors` if it reaches the API, but generated clients may reject it\nbefore sending.\n\nA `recipe` that isn't an object, or a request body with an `id` next to `recipe`, returns\n`400` in both modes. An `id` inside `recipe` is reported as `recipe.id_not_allowed` in a\ndry run and returns `400` on save. Top-level `isPublic` defaults to `false` and controls\nwhether the recipe is published; visibility and ownership fields inside `recipe` are\nignored. `subscribed` is accepted and ignored. A saved recipe runs on the next scan.\n\nA dry run needs the Cloud Insights entitlement, the Cloud Insights Read-only or Manager\npermission and a Composer entitlement. Saving needs the Cloud Insights entitlement, the\nCloud Insights Manager permission, a Composer entitlement and an API token with a\nverified email; a token without an email, such as a service account's, gets `403`. A\nread-only token gets `403` for both dry runs and saves.\n\nSaving isn't idempotent, and this operation doesn't accept an `Idempotency-Key` header.\nWhen the recipe may have been saved but the save couldn't be confirmed, for example after\na timeout, the response is `502 composer-api.save_outcome_unknown` with\n`retryable: false`. The API can't confirm that save: there is no lookup by recipe ID, and\n`GET /insights/v2/recipes` lists a recipe only after a scan reports results for it. Don't\nsave again automatically; ask a person to look for the recipe in the Console's Composer\nrecipe list first. `503` means nothing was saved and the request is safe to retry.\n\nDry runs and saves are being rolled out during the beta. Until dry runs are available,\n`dryRun=true` returns `404 not_found`; until saving is available, a save returns\n`400 composer-api.save_not_enabled`. Neither saves anything.\n\nRequest bodies are limited to 64 KiB. Dry runs and saves have separate per-user rate\nlimits; exceeding one returns `429` with `Retry-After`.\n\nRequests are always served for the customer your API token belongs to.",
+        "description": "Validates a Composer recipe and, unless `dryRun` is `true`, saves it for your customer. To\nwrite the recipe's `query`, get resource classes from\n`GET /insights/v2/recipes/schema/resource-classes` and the property, relation and metric\nkeys of one class from `GET /insights/v2/recipes/schema/resource-classes/{resourceClass}`.\n\nSet `dryRun=true` to validate without saving. The response is `200` with `valid`, the\ncompleted recipe, and every error and warning with its JSON Pointer `path`. An invalid\nrecipe still returns `200`, with `valid: false`.\n\nOmit `dryRun` or set it to `false` to validate again and create one recipe. The response is\n`201` with the new `recipeId`. An invalid recipe returns `400 validation_failed` with the\nsame `errors` list, and nothing is saved. Other refusals return `400 validation_failed`\nwith an empty or missing `errors` list, or `403`.\n\nThe request schema requires only `query`. Validation also requires a `title` and at least\none `pillar`, and reports each one that's missing in `errors`. Other fields get defaults\nthat aren't reported: `severity` defaults to `medium`, `description` to an empty string\nand `issuedResource` to the first key of `query`. Send values with the types and allowed\nvalues this schema declares. A body that breaks them, for example an unknown `severity`,\nis also reported in `errors` if it reaches the API, but generated clients may reject it\nbefore sending.\n\nA `recipe` that isn't an object, or a request body with an `id` next to `recipe`, returns\n`400` in both modes. An `id` inside `recipe` is reported as `recipe.id_not_allowed` in a\ndry run and returns `400` on save. Top-level `isPublic` defaults to `false` and controls\nwhether the recipe is published; visibility and ownership fields inside `recipe` are\nignored. `subscribed` is accepted and ignored. A saved recipe runs on the next scan,\nunless its completed `provider` is `general`: that recipe is saved, but the scanner skips\nit. A dry run reports this as the `provider.general_skipped` warning; a save doesn't.\n\nA dry run needs the Cloud Insights entitlement, the Cloud Insights Read-only or Manager\npermission and a Composer entitlement. Saving needs the Cloud Insights entitlement, the\nCloud Insights Manager permission, a Composer entitlement and an API token with a\nverified email; a token without an email, such as a service account's, gets `403`. A\nread-only token gets `403` for both dry runs and saves.\n\nSaving isn't idempotent, and this operation doesn't accept an `Idempotency-Key` header.\nWhen the recipe may have been saved but the save couldn't be confirmed, for example after\na timeout, the response is `502 composer-api.save_outcome_unknown` with\n`retryable: false`. The API can't confirm that save: there is no lookup by recipe ID, and\n`GET /insights/v2/recipes` lists a recipe only after a scan reports results for it. Don't\nsave again automatically; ask a person to look for the recipe in the Console's Composer\nrecipe list first. `503` means nothing was saved and the request is safe to retry.\n\nRequest bodies are limited to 64 KiB, and so is the completed recipe, which is larger than\nthe request because it adds `visualizationState`. A completed recipe over the limit is\nreported as `recipe.body_too_large` at the path `\"\"`. Dry runs and saves have separate\nper-user rate limits; exceeding one returns `429` with `Retry-After`.\n\nRequests are always served for the customer your API token belongs to.",
         "operationId": "createComposerRecipe",
         "parameters": [
           {
@@ -104331,7 +104331,7 @@
                   },
                   "subscribed": {
                     "type": "boolean",
-                    "description": "Accepted so the same body can be sent to a dry run and a save. Both ignore it; a saved recipe runs on the next scan."
+                    "description": "Accepted so the same body can be sent to a dry run and a save. Both ignore it."
                   }
                 }
               },
@@ -104384,7 +104384,7 @@
                   "properties": {
                     "valid": {
                       "type": "boolean",
-                      "description": "Whether the recipe can be saved. `false` when `errors` isn't empty."
+                      "description": "Whether the recipe passed validation. `false` when `errors` isn't empty. A save can still be refused, for example for a token without the Manager permission or an email, so check `warnings` and the save requirements in the operation description."
                     },
                     "recipe": {
                       "type": "object",
@@ -104703,7 +104703,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - The recipe is invalid, the request body is malformed, or saving was refused\nbefore validation. An invalid recipe on save returns `validation_failed` with an `errors`\nlist, one entry per problem. A save before saving is available returns\n`composer-api.save_not_enabled`.",
+            "description": "Bad Request - The recipe is invalid or the request body is malformed. An invalid recipe on\nsave returns `validation_failed` with an `errors` list, one entry per problem.",
             "headers": {
               "Request-Id": {
                 "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
@@ -105067,112 +105067,6 @@
                   "detail": "caller does not have permission to access this customer's commitments",
                   "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
                   "code": "forbidden",
-                  "retryable": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The requested resource does not exist.",
-            "headers": {
-              "Request-Id": {
-                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
-                "schema": {
-                  "type": "string",
-                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
-                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
-                }
-              },
-              "Content-Language": {
-                "description": "Language of the response body. Always `en` for this API.",
-                "schema": {
-                  "type": "string",
-                  "enum": [
-                    "en"
-                  ]
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "code",
-                    "retryable"
-                  ],
-                  "additionalProperties": true,
-                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "format": "uri",
-                      "example": "https://developer.doit.com/errors/not_found"
-                    },
-                    "title": {
-                      "type": "string",
-                      "example": "Resource not found"
-                    },
-                    "status": {
-                      "type": "integer",
-                      "example": 404
-                    },
-                    "detail": {
-                      "type": "string",
-                      "example": "customer not found"
-                    },
-                    "instance": {
-                      "type": "string",
-                      "format": "uri",
-                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
-                    },
-                    "code": {
-                      "type": "string",
-                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
-                      "example": "not_found"
-                    },
-                    "retryable": {
-                      "type": "boolean",
-                      "example": false
-                    },
-                    "details": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "issue"
-                        ],
-                        "properties": {
-                          "issue": {
-                            "type": "string",
-                            "pattern": "^[a-z][a-z0-9_]*$"
-                          },
-                          "field": {
-                            "type": "string"
-                          }
-                        },
-                        "additionalProperties": true
-                      }
-                    },
-                    "docsUrl": {
-                      "type": "string",
-                      "format": "uri",
-                      "nullable": true
-                    }
-                  }
-                },
-                "example": {
-                  "type": "https://developer.doit.com/errors/not_found",
-                  "title": "Resource not found",
-                  "status": 404,
-                  "detail": "organization not found",
-                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
-                  "code": "not_found",
                   "retryable": false
                 }
               }
@@ -204565,7 +204459,7 @@
           },
           "subscribed": {
             "type": "boolean",
-            "description": "Accepted so the same body can be sent to a dry run and a save. Both ignore it; a saved recipe runs on the next scan."
+            "description": "Accepted so the same body can be sent to a dry run and a save. Both ignore it."
           }
         }
       },
@@ -206633,7 +206527,7 @@
         "properties": {
           "valid": {
             "type": "boolean",
-            "description": "Whether the recipe can be saved. `false` when `errors` isn't empty."
+            "description": "Whether the recipe passed validation. `false` when `errors` isn't empty. A save can still be refused, for example for a token without the Manager permission or an email, so check `warnings` and the save requirements in the operation description."
           },
           "recipe": {
             "type": "object",
@@ -259951,7 +259845,7 @@
         }
       },
       "ComposerRecipeBadRequest": {
-        "description": "Bad Request - The recipe is invalid, the request body is malformed, or saving was refused\nbefore validation. An invalid recipe on save returns `validation_failed` with an `errors`\nlist, one entry per problem. A save before saving is available returns\n`composer-api.save_not_enabled`.",
+        "description": "Bad Request - The recipe is invalid or the request body is malformed. An invalid recipe on\nsave returns `validation_failed` with an `errors` list, one entry per problem.",
         "headers": {
           "Request-Id": {
             "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
