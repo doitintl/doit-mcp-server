@@ -107,6 +107,63 @@ describe("refresh-generated-spec script", { timeout: 30_000 }, () => {
         });
     });
 
+    it("writes a recursive schema's back-references as free-form objects", () => {
+        const recursiveSpec = specWith(
+            [
+                "        children:",
+                "          type: array",
+                "          items:",
+                '            $ref: "#/components/schemas/Thing"',
+                "        parent:",
+                '          $ref: "#/components/schemas/Thing"',
+                "",
+            ].join("\n")
+        );
+
+        const result = run(recursiveSpec);
+
+        expect(result.status, result.stderr).toBe(0);
+        const written = JSON.parse(readFileSync(output, "utf8"));
+        const okResponse = written.paths["/things"].get.responses["200"];
+        const responseSchema = okResponse.content["application/json"].schema;
+        const freeFormObject = { type: "object", additionalProperties: true };
+        expect(responseSchema).toEqual({
+            type: "object",
+            properties: {
+                id: { type: "string" },
+                children: { type: "array", items: freeFormObject },
+                parent: freeFormObject,
+            },
+        });
+    });
+
+    it("repeats a schema shared by two properties instead of flattening it", () => {
+        const sharedSpec = specWith(
+            [
+                "        owner:",
+                '          $ref: "#/components/schemas/Person"',
+                "        reviewer:",
+                '          $ref: "#/components/schemas/Person"',
+                "    Person:",
+                "      type: object",
+                "      properties:",
+                "        email:",
+                "          type: string",
+                "",
+            ].join("\n")
+        );
+
+        const result = run(sharedSpec);
+
+        expect(result.status, result.stderr).toBe(0);
+        const written = JSON.parse(readFileSync(output, "utf8"));
+        const okResponse = written.paths["/things"].get.responses["200"];
+        const responseSchema = okResponse.content["application/json"].schema;
+        const person = { type: "object", properties: { email: { type: "string" } } };
+        expect(responseSchema.properties.owner).toEqual(person);
+        expect(responseSchema.properties.reviewer).toEqual(person);
+    });
+
     it.each([
         ["v1 snapshot", SNAPSHOT],
         ["v2 snapshot", SNAPSHOT_V2],

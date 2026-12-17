@@ -89,6 +89,28 @@ function assertNoRefs(document) {
     }
 }
 
+const RECURSIVE_SCHEMA_PLACEHOLDER = { type: "object", additionalProperties: true };
+
+function copyChildren(node, ancestors) {
+    if (Array.isArray(node)) return node.map((item) => withoutCycles(item, ancestors));
+
+    const copiedEntries = Object.entries(node).map(([key, value]) => {
+        return [key, withoutCycles(value, ancestors)];
+    });
+    return Object.fromEntries(copiedEntries);
+}
+
+function withoutCycles(node, ancestors = new Set()) {
+    if (node === null || typeof node !== "object") return node;
+    if (ancestors.has(node)) return { ...RECURSIVE_SCHEMA_PLACEHOLDER };
+
+    ancestors.add(node);
+    const copy = copyChildren(node, ancestors);
+    ancestors.delete(node);
+
+    return copy;
+}
+
 function assertExpectedShape(document) {
     const problems = [];
     if (!isPlainObject(document)) throw new Error("Spec is not an object");
@@ -150,6 +172,7 @@ const document = await dereference(parsed, { resolve: { external: false, file: f
 assertNoRefs(document);
 assertExpectedShape(document);
 
-writeFileSync(outputPath, `${JSON.stringify(document, null, 2)}\n`);
+const snapshot = withoutCycles(document);
+writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`);
 
 console.error(`Wrote dereferenced spec from ${source} to ${outputPath}`);
