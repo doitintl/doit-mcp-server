@@ -217,15 +217,6 @@ export interface ToolHandlerOptions {
     generatedTools?: Map<string, GeneratedTool>;
 }
 
-/**
- * Executes a tool handler with proper error handling
- * @param toolName - The name of the tool to execute
- * @param args - The arguments to pass to the tool handler
- * @param token - The API token to use
- * @param options - Optional tracking context and response converter
- * @returns The tool execution result
- */
-/** Whether a tool takes a pageToken at all, and whether it is the upstream API's own cursor. */
 function isApprovalExempt(tool: GeneratedTool, args: unknown): boolean {
     const exemptArgs = tool.approvalExemptArgs;
     if (!exemptArgs) return false;
@@ -249,6 +240,15 @@ function generatedSummaryFor(
     return tool.summary;
 }
 
+/**
+ * Executes a tool handler with proper error handling
+ * @param toolName - The name of the tool to execute
+ * @param args - The arguments to pass to the tool handler
+ * @param token - The API token to use
+ * @param options - Optional tracking context and response converter
+ * @returns The tool execution result
+ */
+/** Whether a tool takes a pageToken at all, and whether it is the upstream API's own cursor. */
 function pageTokenSupport(
     toolName: string,
     generatedTools: ToolHandlerOptions["generatedTools"]
