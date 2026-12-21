@@ -1,0 +1,4003 @@
+{
+  "accept_budget_suggestion": {
+    "source": "generated",
+    "arguments": {
+      "budgetId": "string (required)",
+      "customerContext": "string",
+      "editedBeforeAccept": "boolean",
+      "id": "string (required)"
+    }
+  },
+  "add_ticket_tags": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "tags": "array<string> (required)",
+      "ticketId": "number (required)"
+    }
+  },
+  "ask_ava_sync": {
+    "source": "hand-written",
+    "arguments": {
+      "conversationId": "string",
+      "ephemeral": "boolean",
+      "question": "string (required)"
+    }
+  },
+  "assign_contract_template": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerIds": "array<string> (required)",
+      "templateID": "string (required)"
+    }
+  },
+  "assign_customer_group_user": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "assign_customer_group_user_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userGroupId": "string (required)"
+    }
+  },
+  "assign_objects_to_label": {
+    "source": "hand-written",
+    "arguments": {
+      "add": "array<object>",
+      "add[].objectId": "string (required)",
+      "add[].objectType": "enum (required)",
+      "id": "string (required)",
+      "remove": "array<object>",
+      "remove[].objectId": "string (required)",
+      "remove[].objectType": "enum (required)"
+    }
+  },
+  "async_run_inline": {
+    "source": "generated",
+    "arguments": {
+      "config": "object",
+      "config.advancedAnalysis": "object",
+      "config.advancedAnalysis.forecast": "boolean",
+      "config.advancedAnalysis.notTrending": "boolean",
+      "config.advancedAnalysis.trendingDown": "boolean",
+      "config.advancedAnalysis.trendingUp": "boolean",
+      "config.aggregation": "enum",
+      "config.count": "null | object",
+      "config.count.id": "string (required)",
+      "config.count.type": "enum (required)",
+      "config.currency": "enum",
+      "config.customTimeRange": "null | object",
+      "config.customTimeRange.from": "string",
+      "config.customTimeRange.to": "string",
+      "config.dataSource": "any",
+      "config.dimensions": "array<object>",
+      "config.dimensions[].id": "string",
+      "config.dimensions[].type": "enum",
+      "config.displaySettings": "object",
+      "config.displaySettings.axisLabelFontSize": "enum",
+      "config.displaySettings.dataLabelFontSize": "enum",
+      "config.displaySettings.decimalPrecision": "number",
+      "config.displaySettings.logarithmicScale": "boolean",
+      "config.displaySettings.numberScale": "enum",
+      "config.displaySettings.showDataLabels": "boolean",
+      "config.displaySettings.showTotalsPanel": "boolean",
+      "config.displaySettings.themeId": "string",
+      "config.displayValues": "enum",
+      "config.excludePartialIntervals": "boolean",
+      "config.filters": "array<object>",
+      "config.filters[].caseInsensitive": "boolean",
+      "config.filters[].id": "string (required)",
+      "config.filters[].includeNull": "boolean",
+      "config.filters[].inverse": "boolean",
+      "config.filters[].mode": "enum",
+      "config.filters[].type": "enum (required)",
+      "config.filters[].values": "array<string>",
+      "config.forecastSettings": "null | object",
+      "config.forecastSettings.futureCustomDateRange": "object",
+      "config.forecastSettings.futureCustomDateRange.from": "string",
+      "config.forecastSettings.futureCustomDateRange.to": "string",
+      "config.forecastSettings.futureTimeIntervals": "number",
+      "config.forecastSettings.historicalCustomDateRange": "object",
+      "config.forecastSettings.historicalCustomDateRange.from": "string",
+      "config.forecastSettings.historicalCustomDateRange.to": "string",
+      "config.forecastSettings.historicalTimeIntervals": "number",
+      "config.forecastSettings.mode": "enum",
+      "config.group": "array<object>",
+      "config.group[].id": "string",
+      "config.group[].limit": "object",
+      "config.group[].limit.metric": "object (required)",
+      "config.group[].limit.metric.type": "enum (required)",
+      "config.group[].limit.metric.value": "string (required)",
+      "config.group[].limit.sort": "enum",
+      "config.group[].limit.value": "number",
+      "config.group[].type": "enum",
+      "config.includePromotionalCredits": "boolean",
+      "config.includeSubtotals": "boolean",
+      "config.layout": "enum",
+      "config.limitAggregation": "enum",
+      "config.limitByChange": "null | object",
+      "config.limitByChange.changeType": "enum (required)",
+      "config.limitByChange.includeIncompleteData": "boolean (required)",
+      "config.limitByChange.metric": "object (required)",
+      "config.limitByChange.metric.type": "enum (required)",
+      "config.limitByChange.metric.value": "string (required)",
+      "config.limitByChange.operator": "enum (required)",
+      "config.limitByChange.values": "array<number> (required)",
+      "config.metricFilter": "null | object",
+      "config.metricFilter.metric": "object (required)",
+      "config.metricFilter.metric.type": "enum (required)",
+      "config.metricFilter.metric.value": "string (required)",
+      "config.metricFilter.operand": "enum",
+      "config.metricFilter.operator": "enum (required)",
+      "config.metricFilter.values": "array<number> (required)",
+      "config.metrics": "array<object>",
+      "config.metrics[].type": "enum (required)",
+      "config.metrics[].value": "string (required)",
+      "config.secondaryTimeRange": "object",
+      "config.secondaryTimeRange.amount": "number",
+      "config.secondaryTimeRange.customTimeRange": "object",
+      "config.secondaryTimeRange.customTimeRange.from": "string",
+      "config.secondaryTimeRange.customTimeRange.to": "string",
+      "config.secondaryTimeRange.includeCurrent": "boolean",
+      "config.secondaryTimeRange.unit": "enum",
+      "config.sortDimensions": "enum",
+      "config.sortGroups": "enum",
+      "config.splits": "array<object>",
+      "config.splits[].id": "string",
+      "config.splits[].includeOrigin": "boolean",
+      "config.splits[].mode": "enum",
+      "config.splits[].origin": "object",
+      "config.splits[].origin.id": "string",
+      "config.splits[].origin.type": "enum",
+      "config.splits[].targets": "array<object>",
+      "config.splits[].targets[].id": "string",
+      "config.splits[].targets[].type": "enum",
+      "config.splits[].targets[].value": "number",
+      "config.splits[].type": "enum",
+      "config.timeInterval": "enum",
+      "config.timeRange": "object",
+      "config.timeRange.amount": "number",
+      "config.timeRange.includeCurrent": "boolean",
+      "config.timeRange.mode": "enum",
+      "config.timeRange.unit": "enum",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)"
+    }
+  },
+  "async_run_report_by_id": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "endDate": "string",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "startDate": "string",
+      "timeRange": "string"
+    }
+  },
+  "ava_feedback": {
+    "source": "generated",
+    "arguments": {
+      "answerId": "string (required)",
+      "conversationId": "string (required)",
+      "customerContext": "string",
+      "feedback": "object (required)",
+      "feedback.positive": "boolean (required)",
+      "feedback.text": "string"
+    }
+  },
+  "backfill_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "endDate": "string (required)",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "startDate": "string (required)"
+    }
+  },
+  "build_cloud_flow": {
+    "source": "hand-written",
+    "arguments": {
+      "conversationId": "string",
+      "question": "string (required)"
+    }
+  },
+  "cancel_async_operation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "operationId": "string (required)"
+    }
+  },
+  "cancel_invite": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)"
+    }
+  },
+  "compare_spend": {
+    "source": "hand-written",
+    "arguments": {
+      "cloud": "string",
+      "groupBy": "enum",
+      "period1Months": "integer",
+      "period2": "object (required)",
+      "period2.from": "string (required)",
+      "period2.to": "string (required)"
+    }
+  },
+  "confirm_action": {
+    "source": "hand-written",
+    "arguments": {
+      "approvalToken": "string (required)"
+    }
+  },
+  "cost_breakdown": {
+    "source": "hand-written",
+    "arguments": {
+      "cloud": "string",
+      "groupBy": "enum (required)",
+      "months": "integer",
+      "topN": "integer"
+    }
+  },
+  "cost_trend": {
+    "source": "hand-written",
+    "arguments": {
+      "cloud": "string",
+      "groupBy": "enum",
+      "months": "integer",
+      "topN": "integer"
+    }
+  },
+  "count_attribute_attribution_sets": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "create_account_role": {
+    "source": "generated",
+    "arguments": {
+      "accountID": "string (required)",
+      "customerContext": "string",
+      "enabledFeatures": "array<string> (required)",
+      "roleArn": "string (required)",
+      "s3Bucket": "string",
+      "s3BucketRegion": "string"
+    }
+  },
+  "create_alert": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object (required)",
+      "config.condition": "enum",
+      "config.currency": "enum",
+      "config.dataSource": "enum",
+      "config.evaluateForEach": "string",
+      "config.metric": "object (required)",
+      "config.metric.type": "string (required)",
+      "config.metric.value": "string (required)",
+      "config.operator": "enum (required)",
+      "config.scopes": "array<object>",
+      "config.scopes[].id": "string (required)",
+      "config.scopes[].inverse": "boolean",
+      "config.scopes[].mode": "enum",
+      "config.scopes[].type": "enum (required)",
+      "config.scopes[].values": "array<string>",
+      "config.timeInterval": "enum (required)",
+      "config.value": "number (required)",
+      "name": "string (required)",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>",
+      "recipientsSlackChannels[].customerId": "string",
+      "recipientsSlackChannels[].id": "string (required)",
+      "recipientsSlackChannels[].shared": "boolean",
+      "recipientsSlackChannels[].workspace": "string"
+    }
+  },
+  "create_allocation": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "name": "string (required)",
+      "rule": "object",
+      "rule.components": "array<object> (required)",
+      "rule.components[].include_null": "boolean",
+      "rule.components[].inverse_selection": "boolean",
+      "rule.components[].key": "string (required)",
+      "rule.components[].mode": "enum (required)",
+      "rule.components[].type": "enum (required)",
+      "rule.components[].values": "array<string> (required)",
+      "rule.formula": "string (required)",
+      "rules": "array<object>",
+      "rules[].action": "enum (required)",
+      "rules[].components": "array<object>",
+      "rules[].components[].include_null": "boolean",
+      "rules[].components[].inverse_selection": "boolean",
+      "rules[].components[].key": "string (required)",
+      "rules[].components[].mode": "enum (required)",
+      "rules[].components[].type": "enum (required)",
+      "rules[].components[].values": "array<string> (required)",
+      "rules[].description": "string",
+      "rules[].formula": "string",
+      "rules[].id": "any | string",
+      "rules[].name": "string",
+      "unallocatedCosts": "null | string"
+    }
+  },
+  "create_annotation": {
+    "source": "hand-written",
+    "arguments": {
+      "content": "string (required)",
+      "labels": "array<string>",
+      "reports": "array<string>",
+      "timestamp": "string (required)"
+    }
+  },
+  "create_asset": {
+    "source": "generated",
+    "arguments": {
+      "accountName": "string",
+      "customerContext": "string",
+      "mode": "string",
+      "rootEmail": "string",
+      "type": "string"
+    }
+  },
+  "create_budget": {
+    "source": "hand-written",
+    "arguments": {
+      "alerts": "array<object>",
+      "alerts[].percentage": "number (required)",
+      "amount": "number",
+      "collaborators": "array<object>",
+      "collaborators[].email": "string (required)",
+      "collaborators[].role": "enum (required)",
+      "currency": "enum (required)",
+      "description": "string",
+      "endPeriod": "integer",
+      "growthPerPeriod": "number",
+      "metric": "enum",
+      "name": "string (required)",
+      "public": "enum",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>",
+      "recipientsSlackChannels[].customerId": "string",
+      "recipientsSlackChannels[].id": "string (required)",
+      "recipientsSlackChannels[].name": "string (required)",
+      "recipientsSlackChannels[].shared": "boolean",
+      "recipientsSlackChannels[].type": "string",
+      "recipientsSlackChannels[].workspace": "string",
+      "scope": "array<string>",
+      "scopes": "array<object>",
+      "scopes[].id": "string (required)",
+      "scopes[].inverse": "boolean",
+      "scopes[].mode": "enum (required)",
+      "scopes[].type": "enum (required)",
+      "scopes[].values": "array<string>",
+      "seasonalAmounts": "array<number>",
+      "startPeriod": "integer (required)",
+      "timeInterval": "enum",
+      "type": "enum (required)",
+      "usePrevSpend": "boolean"
+    }
+  },
+  "create_cloudflow_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "awsConfig": "object",
+      "awsConfig.context": "array<object>",
+      "awsConfig.context[].accountId": "string",
+      "awsConfig.context[].regions": "array<string>",
+      "awsConfig.managementAccount": "string",
+      "awsConfig.organizationRootId": "string",
+      "awsConfig.permissions": "object",
+      "awsConfig.roleName": "string",
+      "awsConfig.scopeExcludedAccountIds": "array<string>",
+      "awsConfig.scopeExplicitAccountIds": "array<string>",
+      "awsConfig.scopeManagementAccountExplicitInScope": "boolean",
+      "awsConfig.scopeTargetedOrganizationalUnitIds": "array<string>",
+      "collaborators": "array<object>",
+      "collaborators[].email": "string",
+      "collaborators[].role": "enum",
+      "description": "string",
+      "enabled": "boolean",
+      "gcpConfig": "object",
+      "gcpConfig.customRole": "object",
+      "gcpConfig.customRole.permissions": "array<string>",
+      "gcpConfig.customRole.roleId": "string",
+      "gcpConfig.folderId": "string",
+      "gcpConfig.infraManagerLocation": "string",
+      "gcpConfig.infraManagerProject": "string",
+      "gcpConfig.infraManagerServiceAccount": "string",
+      "gcpConfig.level": "enum",
+      "gcpConfig.organizationId": "string",
+      "gcpConfig.predefinedRoles": "array<string>",
+      "gcpConfig.projectId": "string",
+      "gcpConfig.serviceAccountName": "string",
+      "idempotencyKey": "string (required)",
+      "name": "string (required)"
+    }
+  },
+  "create_custom_metric": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "decimals": "object",
+      "decimals.max": "number (required)",
+      "decimals.min": "number (required)",
+      "description": "string",
+      "dryRun": "boolean",
+      "formula": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "unitType": "enum",
+      "variables": "array<object> (required)",
+      "variables[].allocationId": "string (required)",
+      "variables[].combineAs": "enum",
+      "variables[].countDimension": "object",
+      "variables[].countDimension.key": "string (required)",
+      "variables[].countDimension.type": "enum (required)",
+      "variables[].dataWindow": "enum",
+      "variables[].daysOfWeek": "array<enum>",
+      "variables[].metric": "object (required)",
+      "variables[].metric.type": "enum (required)",
+      "variables[].metric.value": "string (required)",
+      "variables[].windowLength": "number",
+      "variables[].windowUnit": "enum"
+    }
+  },
+  "create_custom_theme": {
+    "source": "generated",
+    "arguments": {
+      "colors": "object (required)",
+      "colors.dark": "array<string> (required)",
+      "colors.light": "array<string> (required)",
+      "customerContext": "string",
+      "name": "string (required)",
+      "primaryColor": "string (required)"
+    }
+  },
+  "create_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "memberCustomerIds": "array<string> (required)",
+      "name": "string (required)"
+    }
+  },
+  "create_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "destinations": "object (required)",
+      "destinations.emails": "array<string> (required)",
+      "destinations.slackChannels": "array<string> (required)",
+      "destinations.teamsChannels": "array<string> (required)",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "settings": "object (required)",
+      "settings.awsBillingDataImport": "object",
+      "settings.awsBillingDataImport.billingProfileIds": "array<string>",
+      "settings.cloudIncidents": "object",
+      "settings.costAnomalies": "object",
+      "settings.costAnomalies.allocations": "object (required)",
+      "settings.costAnomalies.allocations.ids": "array<string> (required)",
+      "settings.costAnomalies.allocations.mode": "enum (required)",
+      "settings.costAnomalies.minExcessCost": "object (required)",
+      "settings.costAnomalies.minExcessCost.amount": "string (required)",
+      "settings.costAnomalies.minExcessCost.currency": "string (required)",
+      "settings.costAnomalies.minSeverity": "enum (required)",
+      "settings.costAnomalies.repeat": "object",
+      "settings.costAnomalies.repeat.everyHours": "number",
+      "settings.costAnomalies.repeat.whenCostGrows": "object",
+      "settings.costAnomalies.repeat.whenCostGrows.match": "enum",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease": "object",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.amount": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.currency": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.percentIncrease": "number",
+      "settings.costAnomalies.repeat.whenCostGrows.withinHours": "number",
+      "settings.creditUtilization": "object",
+      "settings.cudApproval": "object",
+      "settings.cudPurchased": "object",
+      "settings.dailyDigest": "object",
+      "settings.dailyDigest.allocationIds": "array<string> (required)",
+      "settings.dataIntegrationSyncFailure": "object",
+      "settings.expertInsights": "object",
+      "settings.insights": "object",
+      "settings.insights.pillars": "array<enum>",
+      "settings.insights.providers": "array<string>",
+      "settings.insights.severities": "array<enum>",
+      "settings.monthlyDigest": "object",
+      "settings.newInvoices": "object",
+      "settings.newInvoices.billingProfileIds": "array<string>",
+      "settings.newProformaInvoices": "object",
+      "settings.newProformaInvoices.billingProfileIds": "array<string>",
+      "settings.newSkuUsage": "object",
+      "settings.paymentReminders": "object",
+      "settings.paymentReminders.billingProfileIds": "array<string>",
+      "settings.quotaUtilization": "object",
+      "settings.savingsPlanApproval": "object",
+      "settings.savingsPlanPurchased": "object",
+      "settings.weeklyDigest": "object",
+      "settings.weeklyDigest.allocationIds": "array<string> (required)"
+    }
+  },
+  "create_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "recipients": "object (required)",
+      "recipients.emails": "array<string> (required)",
+      "recipients.slackChannels": "array<string> (required)",
+      "subscriptions": "array<object> (required)",
+      "subscriptions[].attachments": "array<enum>",
+      "subscriptions[].pdfSettings": "object",
+      "subscriptions[].pdfSettings.includeAnnotations": "boolean (required)",
+      "subscriptions[].pdfSettings.includeTable": "boolean (required)",
+      "subscriptions[].pdfSettings.showFilters": "boolean (required)",
+      "subscriptions[].schedule": "object (required)",
+      "subscriptions[].schedule.customPeriodAmount": "number",
+      "subscriptions[].schedule.customPeriodUnit": "enum",
+      "subscriptions[].schedule.frequency": "enum (required)",
+      "subscriptions[].schedule.startDate": "string (required)",
+      "subscriptions[].schedule.time": "string (required)",
+      "subscriptions[].schedule.timeZone": "string (required)",
+      "subscriptions[].source": "object (required)",
+      "subscriptions[].source.id": "string (required)",
+      "subscriptions[].type": "enum (required)"
+    }
+  },
+  "create_dashboard": {
+    "source": "generated",
+    "arguments": {
+      "allowToEdit": "boolean",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "rowHeights": "array<null | number>",
+      "themeId": "null | string",
+      "visibility": "enum (required)",
+      "widgets": "array<object>",
+      "widgets[].description": "string",
+      "widgets[].intervalSeconds": "number",
+      "widgets[].items": "array<object>",
+      "widgets[].items[].reportId": "string",
+      "widgets[].items[].type": "enum (required)",
+      "widgets[].items[].widgetTypeId": "string",
+      "widgets[].name": "string",
+      "widgets[].reportId": "string",
+      "widgets[].title": "string",
+      "widgets[].type": "enum (required)",
+      "widgets[].widgetTypeId": "string",
+      "widgets[].width": "number"
+    }
+  },
+  "create_datahub_dataset": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "name": "string (required)"
+    }
+  },
+  "create_datahub_invoice_import": {
+    "source": "generated",
+    "arguments": {
+      "contentBase64": "string (required)",
+      "costDating": "enum",
+      "customerContext": "string",
+      "dataset": "string",
+      "fileName": "string",
+      "force": "boolean",
+      "newDatasetName": "string"
+    }
+  },
+  "create_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "bigquery": "null | object",
+      "bigquery.billingProjectId": "null | string",
+      "bigquery.connectionId": "null | string",
+      "bigquery.dataset": "string",
+      "bigquery.location": "null | string",
+      "bigquery.maxBytesBilled": "null | number",
+      "bigquery.projectId": "string (required)",
+      "bigquery.view": "string",
+      "customerContext": "string",
+      "dataset": "string (required)",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "lookbackDays": "number",
+      "runCadenceHours": "number",
+      "snowflake": "null | object",
+      "snowflake.accountId": "string (required)",
+      "snowflake.database": "string",
+      "snowflake.orgId": "string (required)",
+      "snowflake.schema": "string",
+      "snowflake.view": "string",
+      "snowflake.warehouse": "string",
+      "warehouseType": "enum (required)"
+    }
+  },
+  "create_folder": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "name": "string (required)",
+      "parentFolderId": "string"
+    }
+  },
+  "create_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "countryCodes": "array<string> (required)",
+      "customerContext": "string",
+      "name": "string (required)"
+    }
+  },
+  "create_label": {
+    "source": "hand-written",
+    "arguments": {
+      "color": "enum (required)",
+      "name": "string (required)"
+    }
+  },
+  "create_report": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object (required)",
+      "config.advancedAnalysis": "object",
+      "config.advancedAnalysis.forecast": "boolean",
+      "config.advancedAnalysis.notTrending": "boolean",
+      "config.advancedAnalysis.trendingDown": "boolean",
+      "config.advancedAnalysis.trendingUp": "boolean",
+      "config.aggregation": "enum",
+      "config.currency": "enum",
+      "config.customTimeRange": "object",
+      "config.customTimeRange.from": "string (required)",
+      "config.customTimeRange.to": "string (required)",
+      "config.dataSource": "enum",
+      "config.dimensions": "array<object>",
+      "config.dimensions[].id": "string (required)",
+      "config.dimensions[].type": "enum (required)",
+      "config.displaySettings": "object",
+      "config.displaySettings.axisLabelFontSize": "enum",
+      "config.displaySettings.dataLabelFontSize": "enum",
+      "config.displaySettings.decimalPrecision": "integer",
+      "config.displaySettings.logarithmicScale": "boolean",
+      "config.displaySettings.numberScale": "enum",
+      "config.displaySettings.showDataLabels": "boolean",
+      "config.displaySettings.showTotalsPanel": "boolean",
+      "config.displaySettings.themeId": "string",
+      "config.displayValues": "enum",
+      "config.excludePartialIntervals": "boolean",
+      "config.filters": "array<object>",
+      "config.filters[].id": "string (required)",
+      "config.filters[].inverse": "boolean",
+      "config.filters[].mode": "enum",
+      "config.filters[].type": "enum (required)",
+      "config.filters[].values": "array<string>",
+      "config.group": "array<object>",
+      "config.group[].id": "string (required)",
+      "config.group[].limit": "object",
+      "config.group[].limit.metric": "object (required)",
+      "config.group[].limit.metric.type": "enum (required)",
+      "config.group[].limit.metric.value": "string (required)",
+      "config.group[].limit.sort": "enum (required)",
+      "config.group[].limit.value": "integer (required)",
+      "config.group[].type": "enum (required)",
+      "config.includePromotionalCredits": "boolean",
+      "config.includeSubtotals": "boolean",
+      "config.layout": "enum",
+      "config.metric": "object",
+      "config.metric.type": "enum (required)",
+      "config.metric.value": "string (required)",
+      "config.metricFilter": "object",
+      "config.metricFilter.metric": "object (required)",
+      "config.metricFilter.metric.type": "enum (required)",
+      "config.metricFilter.metric.value": "string (required)",
+      "config.metricFilter.operator": "enum (required)",
+      "config.metricFilter.values": "array<number> (required)",
+      "config.metrics": "array<object>",
+      "config.metrics[].type": "enum (required)",
+      "config.metrics[].value": "string (required)",
+      "config.secondaryTimeRange": "object",
+      "config.secondaryTimeRange.amount": "integer",
+      "config.secondaryTimeRange.customTimeRange": "object",
+      "config.secondaryTimeRange.customTimeRange.from": "string (required)",
+      "config.secondaryTimeRange.customTimeRange.to": "string (required)",
+      "config.secondaryTimeRange.includeCurrent": "boolean",
+      "config.secondaryTimeRange.unit": "enum",
+      "config.sortDimensions": "enum",
+      "config.sortGroups": "enum",
+      "config.splits": "array<object>",
+      "config.splits[].id": "string (required)",
+      "config.splits[].includeOrigin": "boolean",
+      "config.splits[].mode": "enum (required)",
+      "config.splits[].origin": "object",
+      "config.splits[].origin.id": "string (required)",
+      "config.splits[].origin.type": "enum (required)",
+      "config.splits[].targets": "array<object>",
+      "config.splits[].targets[].id": "string (required)",
+      "config.splits[].targets[].type": "enum (required)",
+      "config.splits[].targets[].value": "number",
+      "config.splits[].type": "enum (required)",
+      "config.timeInterval": "enum",
+      "config.timeRange": "object",
+      "config.timeRange.amount": "integer",
+      "config.timeRange.includeCurrent": "boolean",
+      "config.timeRange.mode": "enum (required)",
+      "config.timeRange.unit": "enum",
+      "description": "string",
+      "folderId": "string",
+      "labels": "array<string>",
+      "name": "string (required)"
+    }
+  },
+  "create_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "description": "string",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "permissions": "array<string>"
+    }
+  },
+  "create_service_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "description": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "permissions": "array<string>"
+    }
+  },
+  "create_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "expiresTime": "string",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "create_signup_request": {
+    "source": "generated",
+    "arguments": {
+      "companyName": "string (required)",
+      "customerContext": "string",
+      "email": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "source": "object",
+      "source.agentClient": "string",
+      "source.campaign": "string",
+      "source.channel": "enum",
+      "source.utmCampaign": "string",
+      "source.utmMedium": "string",
+      "source.utmSource": "string",
+      "termsConsent": "object",
+      "termsConsent.accepted": "boolean (required)",
+      "termsConsent.version": "string (required)",
+      "turnstileToken": "string"
+    }
+  },
+  "create_signup_session": {
+    "source": "generated",
+    "arguments": {
+      "activationToken": "string (required)",
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  },
+  "create_ticket": {
+    "source": "hand-written",
+    "arguments": {
+      "ticket": "object (required)",
+      "ticket.body": "string (required)",
+      "ticket.created": "string",
+      "ticket.platform": "enum (required)",
+      "ticket.product": "string (required)",
+      "ticket.severity": "enum (required)",
+      "ticket.subject": "string (required)"
+    }
+  },
+  "create_ticket_comment": {
+    "source": "hand-written",
+    "arguments": {
+      "body": "string (required)",
+      "private": "boolean",
+      "ticketId": "string (required)"
+    }
+  },
+  "create_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "name": "string (required)",
+      "settings": "object (required)",
+      "settings.billingTransferAgreementRevoked": "object",
+      "settings.billingTransferCurExportMissing": "object",
+      "settings.billingTransferNewEndCustomer": "object",
+      "settings.billingTransferNewRpma": "object",
+      "settings.billingTransferUnassignedEndCustomers": "object",
+      "settings.billingTransferUnassignedRpmas": "object",
+      "settings.cloudIncidents": "object",
+      "settings.costAnomalies": "object",
+      "settings.costAnomalies.allocations": "object (required)",
+      "settings.costAnomalies.allocations.ids": "array<string> (required)",
+      "settings.costAnomalies.allocations.mode": "enum (required)",
+      "settings.costAnomalies.minExcessCost": "object (required)",
+      "settings.costAnomalies.minExcessCost.amount": "string (required)",
+      "settings.costAnomalies.minExcessCost.currency": "string (required)",
+      "settings.costAnomalies.minSeverity": "enum (required)",
+      "settings.costAnomalies.repeat": "object",
+      "settings.costAnomalies.repeat.everyHours": "number",
+      "settings.costAnomalies.repeat.whenCostGrows": "object",
+      "settings.costAnomalies.repeat.whenCostGrows.match": "enum",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease": "object",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.amount": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.currency": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.percentIncrease": "number",
+      "settings.costAnomalies.repeat.whenCostGrows.withinHours": "number",
+      "settings.creditUtilization": "object",
+      "settings.cudApproval": "object",
+      "settings.cudPurchased": "object",
+      "settings.dailyDigest": "object",
+      "settings.dailyDigest.allocationIds": "array<string> (required)",
+      "settings.dataIntegrationSyncFailure": "object",
+      "settings.expertInsights": "object",
+      "settings.insights": "object",
+      "settings.insights.pillars": "array<enum>",
+      "settings.insights.providers": "array<string>",
+      "settings.insights.severities": "array<enum>",
+      "settings.monthlyDigest": "object",
+      "settings.newInvoices": "object",
+      "settings.newInvoices.billingProfileIds": "array<string>",
+      "settings.newProformaInvoices": "object",
+      "settings.newProformaInvoices.billingProfileIds": "array<string>",
+      "settings.newSkuUsage": "object",
+      "settings.paymentReminders": "object",
+      "settings.paymentReminders.billingProfileIds": "array<string>",
+      "settings.quotaUtilization": "object",
+      "settings.savingsPlanApproval": "object",
+      "settings.savingsPlanPurchased": "object",
+      "settings.weeklyDigest": "object",
+      "settings.weeklyDigest.allocationIds": "array<string> (required)",
+      "userId": "string (required)"
+    }
+  },
+  "datahub_events_csv_file": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "file": "string",
+      "periodEnd": "string",
+      "periodStart": "string",
+      "provider": "string",
+      "replace": "boolean",
+      "schemaTemplate": "string"
+    }
+  },
+  "datahub_import_provider_records": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "periodEnd": "string (required)",
+      "periodStart": "string (required)",
+      "provider": "string (required)",
+      "records": "array<object> (required)",
+      "replace": "boolean",
+      "schemaTemplate": "string (required)"
+    }
+  },
+  "delete_account_role": {
+    "source": "generated",
+    "arguments": {
+      "accountID": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "delete_alert": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_allocation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_annotation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_ava_conversation": {
+    "source": "generated",
+    "arguments": {
+      "conversationId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "delete_budget": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_cloudflow_connection": {
+    "source": "generated",
+    "arguments": {
+      "connectionId": "string (required)",
+      "customerContext": "string",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_custom_metric": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_custom_theme": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_customer_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)"
+    }
+  },
+  "delete_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)"
+    }
+  },
+  "delete_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_dashboard": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_datahub_dataset": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "name": "string (required)"
+    }
+  },
+  "delete_datahub_datasets": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "datasets": "array<string> (required)"
+    }
+  },
+  "delete_datahub_events_by_filter": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dataset": "string (required)",
+      "endTime": "string",
+      "eventIds": "array<string>",
+      "startTime": "string"
+    }
+  },
+  "delete_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_folder": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customRegionId": "string (required)"
+    }
+  },
+  "delete_insight_result": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "insightKey": "string (required)",
+      "sourceID": "enum (required)"
+    }
+  },
+  "delete_insight_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "insightKey": "string (required)"
+    }
+  },
+  "delete_label": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_report": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_service_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "delete_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "delete_user": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "delete_user_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "delete_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "dismiss_budget_suggestion": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "reason": "enum"
+    }
+  },
+  "dry_run_cloud_connection_change": {
+    "source": "hand-written",
+    "arguments": {
+      "accountId": "string",
+      "catalogVersion": "string",
+      "cleanupScope": "enum",
+      "connectionId": "string",
+      "datasetId": "string",
+      "expectedEtag": "string",
+      "featureIds": "array<string>",
+      "featureInputs": "null | object | object",
+      "featureInputs.bigqueryFinops": "null | object",
+      "featureInputs.bigqueryFinops.location": "null | string",
+      "featureInputs.realTimeData": "null | object",
+      "featureInputs.realTimeData.bucketName": "string (required)",
+      "featureInputs.realTimeData.bucketRegion": "string (required)",
+      "idempotencyKey": "string",
+      "managementGroupId": "string",
+      "operation": "enum (required)",
+      "organizationId": "string",
+      "projectId": "string",
+      "provider": "enum (required)",
+      "roleArn": "string",
+      "roleId": "string",
+      "scopeKind": "enum",
+      "serviceAccount": "object",
+      "serviceAccount.email": "string (required)",
+      "serviceAccount.projectId": "string (required)",
+      "serviceAccount.uniqueId": "string (required)",
+      "tenantId": "string"
+    }
+  },
+  "export_cloud_diagram_json": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "export_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)",
+      "includeVariableValues": "boolean"
+    }
+  },
+  "export_datahub_dataset_records": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "endTime": "string (required)",
+      "format": "enum",
+      "maxResults": "number",
+      "name": "string (required)",
+      "pageToken": "string",
+      "startTime": "string (required)"
+    }
+  },
+  "find_cloud_diagrams": {
+    "source": "hand-written",
+    "arguments": {
+      "resources": "array<string> (required)"
+    }
+  },
+  "get_active_theme": {
+    "source": "hand-written",
+    "arguments": {}
+  },
+  "get_alert": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_allocation": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_annotation": {
+    "source": "hand-written",
+    "arguments": {
+      "content": "string",
+      "id": "string"
+    }
+  },
+  "get_anomalies": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "get_anomaly": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_anomaly_explanation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_asset": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_async_operation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "operationId": "string (required)"
+    }
+  },
+  "get_async_operation_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "fileOutput": "enum",
+      "operationId": "string (required)"
+    }
+  },
+  "get_attribute_attribution_set": {
+    "source": "generated",
+    "arguments": {
+      "attributionSetId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "get_attribute_workload_details": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "workloadId": "string (required)"
+    }
+  },
+  "get_attribute_workloads_cost_data_status": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "get_attribute_workloads_signals": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "get_aws_account": {
+    "source": "hand-written",
+    "arguments": {
+      "accountID": "string (required)"
+    }
+  },
+  "get_aws_member_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "discountView": "enum",
+      "managementAccountId": "string (required)",
+      "memberAccountId": "string (required)"
+    }
+  },
+  "get_aws_organization": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "discountView": "enum",
+      "managementAccountId": "string (required)"
+    }
+  },
+  "get_aws_recommendation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "granularity": "enum",
+      "managementAccountId": "string (required)",
+      "serviceId": "enum (required)"
+    }
+  },
+  "get_billing_explainer_per_payer": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "invoiceMonth": "string (required)"
+    }
+  },
+  "get_billing_transfer_program_management_accounts_status": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
+  },
+  "get_budget": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_cloud_connect_requirements": {
+    "source": "hand-written",
+    "arguments": {
+      "discoveryInputs": "object",
+      "discoveryInputs.managementAccountId": "string",
+      "featureIds": "array<string>",
+      "featureInputs": "object",
+      "featureInputs.bigqueryFinops": "null | object",
+      "featureInputs.bigqueryFinops.location": "null | string",
+      "featureInputs.realTimeData": "null | object",
+      "featureInputs.realTimeData.bucketName": "string (required)",
+      "featureInputs.realTimeData.bucketRegion": "string (required)",
+      "identityInputs": "object",
+      "identityInputs.projectId": "string",
+      "identityInputs.roleId": "string",
+      "identityInputs.serviceAccountId": "string",
+      "policyVersion": "string",
+      "scope": "object (required)",
+      "scope.accountId": "string",
+      "scope.datasetId": "string",
+      "scope.kind": "enum (required)",
+      "scope.managementAccountId": "string",
+      "scope.managementGroupId": "string",
+      "scope.organizationId": "string",
+      "scope.projectId": "string",
+      "scope.provider": "enum (required)",
+      "scope.targetId": "string",
+      "scope.tenantId": "string"
+    }
+  },
+  "get_cloud_connect_supported_features": {
+    "source": "hand-written",
+    "arguments": {
+      "accountID": "string (required)"
+    }
+  },
+  "get_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "connectionId": "string (required)",
+      "provider": "enum (required)"
+    }
+  },
+  "get_cloud_diagram_components": {
+    "source": "hand-written",
+    "arguments": {
+      "include_components": "boolean",
+      "layer_ids": "array<string>",
+      "pageToken": "string",
+      "scheme_ids": "array<string>",
+      "skip_empty": "boolean"
+    }
+  },
+  "get_cloud_diagram_cost_snapshot": {
+    "source": "hand-written",
+    "arguments": {
+      "endDate": "string (required)",
+      "interval": "enum",
+      "layerId": "string (required)",
+      "startDate": "string (required)"
+    }
+  },
+  "get_cloud_diagram_layer_snapshot": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "snapshot_id": "string (required)"
+    }
+  },
+  "get_cloud_diagram_resource_relationships": {
+    "source": "hand-written",
+    "arguments": {
+      "depth": "enum",
+      "direction": "enum",
+      "kind": "enum",
+      "layerId": "string (required)",
+      "resourceId": "string (required)"
+    }
+  },
+  "get_cloud_diagrams_stats": {
+    "source": "hand-written",
+    "arguments": {
+      "end": "string (required)",
+      "pageToken": "string",
+      "start": "string (required)"
+    }
+  },
+  "get_cloud_incident": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "number | string",
+      "title": "string"
+    }
+  },
+  "get_cloud_incidents": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "pageToken": "string",
+      "platform": "enum"
+    }
+  },
+  "get_cloud_overview": {
+    "source": "hand-written",
+    "arguments": {}
+  },
+  "get_cloudflow_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "connectionId": "string (required)"
+    }
+  },
+  "get_cloudflow_flow_run": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)",
+      "runId": "string (required)"
+    }
+  },
+  "get_cloudflow_template": {
+    "source": "hand-written",
+    "arguments": {
+      "templateId": "string (required)"
+    }
+  },
+  "get_commitment": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_commitment_policy": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "policyId": "string (required)"
+    }
+  },
+  "get_contract": {
+    "source": "generated",
+    "arguments": {
+      "contractID": "string (required)",
+      "customerContext": "string",
+      "customerID": "string (required)"
+    }
+  },
+  "get_contract_template": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "templateID": "string (required)"
+    }
+  },
+  "get_custom_metric": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_customer": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)"
+    }
+  },
+  "get_customer_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)"
+    }
+  },
+  "get_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)"
+    }
+  },
+  "get_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_dashboard": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_datahub_dataset": {
+    "source": "hand-written",
+    "arguments": {
+      "name": "string (required)"
+    }
+  },
+  "get_datahub_invoice_import": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_datahub_operation": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_dimension": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)",
+      "type": "enum (required)"
+    }
+  },
+  "get_entity_invoice_explainer": {
+    "source": "generated",
+    "arguments": {
+      "billingProfileId": "string (required)",
+      "customerContext": "string",
+      "invoiceNumber": "string (required)"
+    }
+  },
+  "get_folder": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_gcp_billing_account": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string"
+    }
+  },
+  "get_gcp_recommendation": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum (required)",
+      "granularity": "enum",
+      "region": "string"
+    }
+  },
+  "get_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customRegionId": "string (required)"
+    }
+  },
+  "get_insight": {
+    "source": "hand-written",
+    "arguments": {
+      "key": "string (required)",
+      "source": "string (required)"
+    }
+  },
+  "get_insight_resources": {
+    "source": "hand-written",
+    "arguments": {
+      "key": "string (required)",
+      "maxResults": "integer",
+      "pageToken": "string",
+      "source": "string (required)"
+    }
+  },
+  "get_invoice": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_invoice_pdf": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_label": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_label_assignments": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "get_report_config": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_report_results": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_resource_permissions": {
+    "source": "hand-written",
+    "arguments": {
+      "resourceId": "string (required)",
+      "resourceType": "enum (required)"
+    }
+  },
+  "get_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_service_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)"
+    }
+  },
+  "get_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "get_signup_request": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "Signup-Result-Token": "string",
+      "signupRequestId": "string (required)"
+    }
+  },
+  "get_statussheet_components": {
+    "source": "generated",
+    "arguments": {
+      "attachment": "array<string>",
+      "combiner": "array<string>",
+      "customerContext": "string",
+      "element": "array<string>",
+      "group": "array<string>",
+      "id": "string (required)",
+      "link": "array<string>",
+      "node": "array<string>",
+      "note": "array<string>",
+      "p": "string"
+    }
+  },
+  "get_theme": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string",
+      "name": "string"
+    }
+  },
+  "get_ticket": {
+    "source": "hand-written",
+    "arguments": {
+      "id": "string (required)"
+    }
+  },
+  "get_user_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "get_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "get_widget": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "widgetId": "string (required)"
+    }
+  },
+  "id_of_asset": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "quantity": "number"
+    }
+  },
+  "import_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "bindings": "object",
+      "bindings.connections": "object",
+      "bindings.datastoreTables": "object",
+      "bindings.globalVariables": "object",
+      "bundle": "object (required)",
+      "bundle.exportedAt": "null | string",
+      "bundle.flows": "array<object> (required)",
+      "bundle.flows[].description": "string",
+      "bundle.flows[].firstNode": "string (required)",
+      "bundle.flows[].key": "string (required)",
+      "bundle.flows[].localVariables": "array<object>",
+      "bundle.flows[].localVariables[].description": "string",
+      "bundle.flows[].localVariables[].elementType": "string",
+      "bundle.flows[].localVariables[].key": "string (required)",
+      "bundle.flows[].localVariables[].name": "string (required)",
+      "bundle.flows[].localVariables[].required": "boolean",
+      "bundle.flows[].localVariables[].type": "string (required)",
+      "bundle.flows[].localVariables[].value": "string",
+      "bundle.flows[].name": "string (required)",
+      "bundle.flows[].nodes": "array<object> (required)",
+      "bundle.flows[].nodes[].approval": "object",
+      "bundle.flows[].nodes[].approval.message": "string",
+      "bundle.flows[].nodes[].approval.rejectApprovalAfterTime": "boolean",
+      "bundle.flows[].nodes[].approval.rejectTimeUnit": "string",
+      "bundle.flows[].nodes[].approval.rejectTimeValue": "number",
+      "bundle.flows[].nodes[].approval.required": "boolean",
+      "bundle.flows[].nodes[].description": "string",
+      "bundle.flows[].nodes[].key": "string (required)",
+      "bundle.flows[].nodes[].name": "string (required)",
+      "bundle.flows[].nodes[].parameters": "object",
+      "bundle.flows[].nodes[].transitions": "array<object>",
+      "bundle.flows[].nodes[].transitions[].label": "null | string",
+      "bundle.flows[].nodes[].transitions[].pathId": "null | string",
+      "bundle.flows[].nodes[].transitions[].target": "string (required)",
+      "bundle.flows[].nodes[].type": "string (required)",
+      "bundle.flows[].tags": "object",
+      "bundle.flows[].triggerType": "null | string",
+      "bundle.flows[].unsupportedReferences": "array<object>",
+      "bundle.flows[].unsupportedReferences[].detail": "string",
+      "bundle.flows[].unsupportedReferences[].kind": "enum (required)",
+      "bundle.flows[].unsupportedReferences[].nodeKey": "string (required)",
+      "bundle.kind": "enum (required)",
+      "bundle.requirements": "object",
+      "bundle.requirements.connections": "array<object>",
+      "bundle.requirements.connections[].key": "string (required)",
+      "bundle.requirements.connections[].name": "string (required)",
+      "bundle.requirements.connections[].provider": "string (required)",
+      "bundle.requirements.connections[].usedByNodes": "array<string>",
+      "bundle.requirements.datastoreTables": "array<object>",
+      "bundle.requirements.datastoreTables[].description": "string",
+      "bundle.requirements.datastoreTables[].fields": "array<object> (required)",
+      "bundle.requirements.datastoreTables[].fields[].dataType": "string (required)",
+      "bundle.requirements.datastoreTables[].fields[].description": "string",
+      "bundle.requirements.datastoreTables[].fields[].isUnique": "boolean",
+      "bundle.requirements.datastoreTables[].fields[].name": "string (required)",
+      "bundle.requirements.datastoreTables[].key": "string (required)",
+      "bundle.requirements.datastoreTables[].name": "string (required)",
+      "bundle.requirements.datastoreTables[].usedByNodes": "array<string>",
+      "bundle.requirements.globalVariables": "array<object>",
+      "bundle.requirements.globalVariables[].description": "string",
+      "bundle.requirements.globalVariables[].elementType": "string",
+      "bundle.requirements.globalVariables[].key": "string (required)",
+      "bundle.requirements.globalVariables[].name": "string (required)",
+      "bundle.requirements.globalVariables[].type": "string (required)",
+      "bundle.requirements.globalVariables[].usedByNodes": "array<string>",
+      "bundle.requirements.globalVariables[].value": "string",
+      "bundle.rootFlow": "string (required)",
+      "bundle.schemaVersion": "number (required)",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "Idempotency-Key": "string (required)",
+      "options": "object",
+      "options.createMissingTables": "boolean",
+      "options.namePrefix": "string"
+    }
+  },
+  "invite_user": {
+    "source": "hand-written",
+    "arguments": {
+      "email": "string (required)",
+      "organizationId": "string",
+      "roleId": "string"
+    }
+  },
+  "list_account_team": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_alert_slack_channels": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "nameContains": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_alerts": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_allocations": {
+    "source": "hand-written",
+    "arguments": {
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_annotations": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_assets": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_attribute_attribution_set_versions": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "attributionSetId": "string (required)",
+      "customerContext": "string",
+      "limit": "number"
+    }
+  },
+  "list_attribute_attribution_sets": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "limit": "number"
+    }
+  },
+  "list_attribute_workload_non_network_resource_types": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "from": "string (required)",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "list_attribute_workloads_cloud_providers": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "to": "string (required)",
+      "workloadId": "string"
+    }
+  },
+  "list_attribute_workloads_filter_values": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "search": "string",
+      "to": "string (required)"
+    }
+  },
+  "list_attribute_workloads_resource_tag_keys": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "search": "string",
+      "to": "string (required)"
+    }
+  },
+  "list_attribute_workloads_resource_tag_values": {
+    "source": "generated",
+    "arguments": {
+      "after": "string",
+      "customerContext": "string",
+      "field": "enum (required)",
+      "from": "string (required)",
+      "limit": "number (required)",
+      "search": "string",
+      "tagKey": "string (required)",
+      "to": "string (required)"
+    }
+  },
+  "list_aws_member_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_aws_organizations": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_aws_organizations_settings": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_aws_planned_purchases": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "pageToken": "string",
+      "service": "enum"
+    }
+  },
+  "list_aws_recommendations": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)"
+    }
+  },
+  "list_aws_reserved_instances": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "instanceFamily": "string",
+      "instanceType": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "offeringClass": "enum",
+      "pageToken": "string",
+      "region": "string",
+      "status": "enum"
+    }
+  },
+  "list_aws_savings_plans": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "managementAccountId": "string (required)",
+      "maxResults": "number",
+      "pageToken": "string",
+      "status": "enum",
+      "type": "enum"
+    }
+  },
+  "list_billing_transfer_end_customers": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dpmaId": "string",
+      "includeRevoked": "boolean",
+      "pageToken": "string",
+      "resellerPmaAccountId": "string (required)"
+    }
+  },
+  "list_billing_transfer_end_customers_by_reseller": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "includeRevoked": "boolean",
+      "pageToken": "string",
+      "resellerPmaAccountId": "string (required)"
+    }
+  },
+  "list_billing_transfer_program_management_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_billing_transfer_reseller_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_billing_transfer_reseller_accounts_with_tenants": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "includeRevoked": "boolean",
+      "pageToken": "string"
+    }
+  },
+  "list_budget_suggestions": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_budgets": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxCreationTime": "string",
+      "maxResults": "string",
+      "minCreationTime": "string",
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_cloud_connections": {
+    "source": "hand-written",
+    "arguments": {
+      "featureId": "string",
+      "maxResults": "integer",
+      "pageToken": "string",
+      "provider": "enum",
+      "scope": "object",
+      "scope.accountId": "string",
+      "scope.datasetId": "string",
+      "scope.kind": "enum (required)",
+      "scope.managementGroupId": "string",
+      "scope.organizationId": "string",
+      "scope.projectId": "string",
+      "scope.provider": "enum (required)",
+      "scope.tenantId": "string"
+    }
+  },
+  "list_cloud_diagram_activity_groups": {
+    "source": "hand-written",
+    "arguments": {
+      "limit": "integer",
+      "offset": "integer",
+      "pageToken": "string",
+      "ss_id": "string (required)",
+      "tags": "array<string>"
+    }
+  },
+  "list_cloud_diagram_layer_snapshots": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "id": "string (required)",
+      "limit": "number",
+      "offset": "number",
+      "pageToken": "string",
+      "sort": "string"
+    }
+  },
+  "list_cloud_diagram_node_activities": {
+    "source": "hand-written",
+    "arguments": {
+      "limit": "integer",
+      "nodeId": "string (required)",
+      "offset": "integer",
+      "pageToken": "string",
+      "ss_id": "string (required)"
+    }
+  },
+  "list_cloudflow_connections": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_cloudflow_flow_runs": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)",
+      "maxResults": "number",
+      "mode": "enum",
+      "pageToken": "string"
+    }
+  },
+  "list_cloudflow_templates": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_cloudflows": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_commitment_policies": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_commitments": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_composer_recipe_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "recipeId": "number (required)",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_composer_recipes": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_contract_templates": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_contracts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerID": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_custom_metrics": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filter": "string",
+      "maxResults": "number",
+      "nameContains": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_customer_group_user_groups": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_group_users": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_groups": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_notifications": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_customer_subscriptions": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_dashboard_widget_types": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_dashboards": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "fields": "array<string>",
+      "filter": "string",
+      "maxResults": "number",
+      "nameContains": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_datahub_datasets": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_datahub_invoice_imports": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_datahub_warehouse_integrations": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "fields": "array<string>",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_dimensions": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_extended_metrics": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filter": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_folders": {
+    "source": "hand-written",
+    "arguments": {
+      "maxResults": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_gcp_billing_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_gcp_billing_accounts_settings": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_gcp_planned_purchases": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum",
+      "maxResults": "number",
+      "pageToken": "string",
+      "region": "string"
+    }
+  },
+  "list_gcp_recommendations": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum",
+      "pageToken": "string",
+      "region": "string"
+    }
+  },
+  "list_gcp_resource_cuds": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "status": "enum"
+    }
+  },
+  "list_gcp_spend_cuds": {
+    "source": "generated",
+    "arguments": {
+      "billingAccountId": "string (required)",
+      "customerContext": "string",
+      "gcp_service": "enum",
+      "maxResults": "number",
+      "pageToken": "string",
+      "region": "string",
+      "status": "enum"
+    }
+  },
+  "list_geographic_access_countries": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_geographic_access_custom_regions": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_invoices": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_labels": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "maxResults": "string",
+      "pageToken": "string",
+      "sortBy": "enum",
+      "sortOrder": "enum"
+    }
+  },
+  "list_optimization_recommendations": {
+    "source": "hand-written",
+    "arguments": {
+      "category": "array<enum> | enum",
+      "displayStatus": "array<enum>",
+      "easyWin": "boolean",
+      "maxResults": "integer",
+      "page": "integer",
+      "pageSize": "integer",
+      "pageToken": "string",
+      "priority": "array<enum>",
+      "provider": "string",
+      "searchTerm": "string"
+    }
+  },
+  "list_organizations": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_platforms": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_products": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string",
+      "platform": "string (required)"
+    }
+  },
+  "list_reports": {
+    "source": "hand-written",
+    "arguments": {
+      "filter": "string",
+      "name": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_reseller_invoices": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string",
+      "maxCreationTime": "number",
+      "maxResults": "number",
+      "minCreationTime": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_roles": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_service_account_tokens": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string",
+      "serviceAccountId": "string (required)"
+    }
+  },
+  "list_service_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_service_quotas": {
+    "source": "generated",
+    "arguments": {
+      "cloudProvider": "enum",
+      "customerContext": "string",
+      "maxResults": "number",
+      "minUtilizationPercent": "number",
+      "pageToken": "string"
+    }
+  },
+  "list_shared_payer_account_mappings": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "managementAccount": "string",
+      "pageToken": "string"
+    }
+  },
+  "list_shared_payer_management_accounts": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_shared_payers": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "pageToken": "string"
+    }
+  },
+  "list_themes": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_ticket_comments": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string",
+      "ticketId": "string (required)"
+    }
+  },
+  "list_ticket_tags": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string",
+      "ticketId": "number (required)"
+    }
+  },
+  "list_tickets": {
+    "source": "hand-written",
+    "arguments": {
+      "pageSize": "integer",
+      "pageToken": "string",
+      "subject": "string"
+    }
+  },
+  "list_user_notifications": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string",
+      "userId": "string (required)"
+    }
+  },
+  "list_users": {
+    "source": "hand-written",
+    "arguments": {
+      "pageToken": "string"
+    }
+  },
+  "list_widgets": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "pageToken": "string"
+    }
+  },
+  "patch_anomaly": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerFeedback": "object (required)",
+      "customerFeedback.resolution": "enum",
+      "customerFeedback.resolutionNote": "object",
+      "customerFeedback.resolutionNote.comment": "string",
+      "customerFeedback.resolutionNote.reason": "enum",
+      "customerFeedback.reviewStatus": "enum",
+      "id": "string (required)"
+    }
+  },
+  "pause_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "post_insight_resource_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "insightKey": "string (required)",
+      "maxResults": "number",
+      "resourceResults": "array<object> (required)",
+      "resourceResults[].account": "string (required)",
+      "resourceResults[].cloudProvider": "string (required)",
+      "resourceResults[].externalId": "string",
+      "resourceResults[].externalUrl": "string",
+      "resourceResults[].location": "string",
+      "resourceResults[].metadata": "object",
+      "resourceResults[].resourceId": "string (required)",
+      "resourceResults[].resourceType": "string",
+      "resourceResults[].result": "object",
+      "resourceResults[].result.agentInstalled": "boolean",
+      "resourceResults[].result.critical": "number",
+      "resourceResults[].result.current": "string",
+      "resourceResults[].result.high": "number",
+      "resourceResults[].result.low": "number",
+      "resourceResults[].result.medium": "number",
+      "resourceResults[].result.recommendation": "string",
+      "resourceResults[].result.value": "number",
+      "resourceResults[].resultType": "enum (required)",
+      "sourceID": "enum (required)"
+    }
+  },
+  "post_insight_result": {
+    "source": "hand-written",
+    "arguments": {
+      "categories": "array<enum> (required)",
+      "cloudFlowTemplateId": "string",
+      "cloudProvider": "string (required)",
+      "detailedDescriptionMdx": "string",
+      "dismissalDetails": "object",
+      "dismissalDetails.comment": "string",
+      "dismissalDetails.reason": "enum",
+      "easyWinDescription": "string",
+      "key": "string (required)",
+      "reportUrl": "string",
+      "shortDescription": "string (required)",
+      "source": "enum",
+      "status": "enum",
+      "title": "string (required)"
+    }
+  },
+  "post_insight_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "results": "array<object> (required)",
+      "results[].categories": "array<enum> (required)",
+      "results[].cloudFlowTemplateId": "string",
+      "results[].cloudProvider": "string (required)",
+      "results[].detailedDescriptionMdx": "string",
+      "results[].easyWinDescription": "string",
+      "results[].key": "string (required)",
+      "results[].reportUrl": "string",
+      "results[].resourceResults": "array<object> (required)",
+      "results[].resourceResults[].account": "string (required)",
+      "results[].resourceResults[].cloudProvider": "string (required)",
+      "results[].resourceResults[].externalId": "string",
+      "results[].resourceResults[].externalUrl": "string",
+      "results[].resourceResults[].location": "string",
+      "results[].resourceResults[].metadata": "object",
+      "results[].resourceResults[].resourceId": "string (required)",
+      "results[].resourceResults[].resourceType": "string",
+      "results[].resourceResults[].result": "object",
+      "results[].resourceResults[].result.agentInstalled": "boolean",
+      "results[].resourceResults[].result.critical": "number",
+      "results[].resourceResults[].result.current": "string",
+      "results[].resourceResults[].result.high": "number",
+      "results[].resourceResults[].result.low": "number",
+      "results[].resourceResults[].result.medium": "number",
+      "results[].resourceResults[].result.recommendation": "string",
+      "results[].resourceResults[].result.value": "number",
+      "results[].resourceResults[].resultType": "enum (required)",
+      "results[].shortDescription": "string (required)",
+      "results[].title": "string (required)"
+    }
+  },
+  "query_attribute_workload_resources_over_time": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "forceHourly": "boolean",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "query_attribute_workload_resources_stats": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "from": "string (required)",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "query_attribute_workload_resources_table": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "offset": "number",
+      "sort": "string",
+      "to": "string (required)",
+      "workloadId": "string (required)"
+    }
+  },
+  "query_attribute_workloads_over_time": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dimension": "enum (required)",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "forceHourly": "boolean",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "signal": "enum",
+      "to": "string (required)"
+    }
+  },
+  "query_attribute_workloads_stats": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dimension": "enum (required)",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "from": "string (required)",
+      "signal": "enum",
+      "to": "string (required)"
+    }
+  },
+  "query_attribute_workloads_table": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dimension": "enum (required)",
+      "filterConditions": "object (required)",
+      "filterConditions.and": "array<object>",
+      "filterConditions.and[].and": "array<object>",
+      "filterConditions.and[].and[].operator": "enum (required)",
+      "filterConditions.and[].and[].values": "array<string> (required)",
+      "filterConditions.and[].and[].var": "object (required)",
+      "filterConditions.and[].and[].var.field": "enum (required)",
+      "filterConditions.and[].operator": "enum",
+      "filterConditions.and[].or": "array<object>",
+      "filterConditions.and[].or[].operator": "enum (required)",
+      "filterConditions.and[].or[].values": "array<string> (required)",
+      "filterConditions.and[].or[].var": "object (required)",
+      "filterConditions.and[].or[].var.field": "enum (required)",
+      "filterConditions.and[].values": "array<string>",
+      "filterConditions.and[].var": "object",
+      "filterConditions.and[].var.field": "enum (required)",
+      "filterConditions.or": "array<object>",
+      "filterConditions.or[].and": "array<object>",
+      "filterConditions.or[].and[].operator": "enum (required)",
+      "filterConditions.or[].and[].values": "array<string> (required)",
+      "filterConditions.or[].and[].var": "object (required)",
+      "filterConditions.or[].and[].var.field": "enum (required)",
+      "filterConditions.or[].operator": "enum",
+      "filterConditions.or[].or": "array<object>",
+      "filterConditions.or[].or[].operator": "enum (required)",
+      "filterConditions.or[].or[].values": "array<string> (required)",
+      "filterConditions.or[].or[].var": "object (required)",
+      "filterConditions.or[].or[].var.field": "enum (required)",
+      "filterConditions.or[].values": "array<string>",
+      "filterConditions.or[].var": "object",
+      "filterConditions.or[].var.field": "enum (required)",
+      "from": "string (required)",
+      "granularity": "enum",
+      "limit": "number",
+      "offset": "number",
+      "signal": "enum",
+      "sort": "string",
+      "to": "string (required)"
+    }
+  },
+  "reassign_shared_payer_account": {
+    "source": "generated",
+    "arguments": {
+      "assetId": "string (required)",
+      "customerContext": "string",
+      "customerId": "string (required)"
+    }
+  },
+  "refine_cloudflow": {
+    "source": "hand-written",
+    "arguments": {
+      "conversationId": "string",
+      "flowId": "string (required)",
+      "question": "string (required)"
+    }
+  },
+  "register_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "accountId": "string",
+      "catalogVersion": "string",
+      "datasetId": "string",
+      "featureIds": "array<string> (required)",
+      "featureInputs": "object",
+      "featureInputs.bigqueryFinops": "null | object",
+      "featureInputs.bigqueryFinops.location": "null | string",
+      "featureInputs.realTimeData": "null | object",
+      "featureInputs.realTimeData.bucketName": "string (required)",
+      "featureInputs.realTimeData.bucketRegion": "string (required)",
+      "idempotencyKey": "string",
+      "managementGroupId": "string",
+      "organizationId": "string",
+      "projectId": "string",
+      "provider": "enum (required)",
+      "roleArn": "string",
+      "roleId": "string",
+      "scopeKind": "enum",
+      "serviceAccount": "object",
+      "serviceAccount.email": "string (required)",
+      "serviceAccount.projectId": "string (required)",
+      "serviceAccount.uniqueId": "string (required)",
+      "tenantId": "string"
+    }
+  },
+  "remove_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "cleanupScope": "enum (required)",
+      "connectionId": "string (required)",
+      "expectedEtag": "string (required)",
+      "idempotencyKey": "string",
+      "provider": "enum (required)"
+    }
+  },
+  "remove_ticket_tags": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "tags": "array<string> (required)",
+      "ticketId": "number (required)"
+    }
+  },
+  "resend_invite": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)"
+    }
+  },
+  "resend_signup_verification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  },
+  "resume_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)"
+    }
+  },
+  "run_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)"
+    }
+  },
+  "run_query": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object (required)",
+      "config.advancedAnalysis": "object",
+      "config.advancedAnalysis.forecast": "boolean",
+      "config.advancedAnalysis.notTrending": "boolean",
+      "config.advancedAnalysis.trendingDown": "boolean",
+      "config.advancedAnalysis.trendingUp": "boolean",
+      "config.aggregation": "enum",
+      "config.currency": "enum",
+      "config.customTimeRange": "object",
+      "config.customTimeRange.from": "string (required)",
+      "config.customTimeRange.to": "string (required)",
+      "config.dataSource": "enum",
+      "config.dimensions": "array<object>",
+      "config.dimensions[].id": "string (required)",
+      "config.dimensions[].type": "enum (required)",
+      "config.displaySettings": "object",
+      "config.displaySettings.axisLabelFontSize": "enum",
+      "config.displaySettings.dataLabelFontSize": "enum",
+      "config.displaySettings.decimalPrecision": "integer",
+      "config.displaySettings.logarithmicScale": "boolean",
+      "config.displaySettings.numberScale": "enum",
+      "config.displaySettings.showDataLabels": "boolean",
+      "config.displaySettings.showTotalsPanel": "boolean",
+      "config.displaySettings.themeId": "string",
+      "config.displayValues": "enum",
+      "config.excludePartialIntervals": "boolean",
+      "config.filters": "array<object>",
+      "config.filters[].id": "string (required)",
+      "config.filters[].inverse": "boolean",
+      "config.filters[].mode": "enum",
+      "config.filters[].type": "enum (required)",
+      "config.filters[].values": "array<string>",
+      "config.group": "array<object>",
+      "config.group[].id": "string (required)",
+      "config.group[].limit": "object",
+      "config.group[].limit.metric": "object (required)",
+      "config.group[].limit.metric.type": "enum (required)",
+      "config.group[].limit.metric.value": "string (required)",
+      "config.group[].limit.sort": "enum (required)",
+      "config.group[].limit.value": "integer (required)",
+      "config.group[].type": "enum (required)",
+      "config.includePromotionalCredits": "boolean",
+      "config.includeSubtotals": "boolean",
+      "config.layout": "enum",
+      "config.metric": "object",
+      "config.metric.type": "enum (required)",
+      "config.metric.value": "string (required)",
+      "config.metricFilter": "object",
+      "config.metricFilter.metric": "object (required)",
+      "config.metricFilter.metric.type": "enum (required)",
+      "config.metricFilter.metric.value": "string (required)",
+      "config.metricFilter.operator": "enum (required)",
+      "config.metricFilter.values": "array<number> (required)",
+      "config.metrics": "array<object>",
+      "config.metrics[].type": "enum (required)",
+      "config.metrics[].value": "string (required)",
+      "config.secondaryTimeRange": "object",
+      "config.secondaryTimeRange.amount": "integer",
+      "config.secondaryTimeRange.customTimeRange": "object",
+      "config.secondaryTimeRange.customTimeRange.from": "string (required)",
+      "config.secondaryTimeRange.customTimeRange.to": "string (required)",
+      "config.secondaryTimeRange.includeCurrent": "boolean",
+      "config.secondaryTimeRange.unit": "enum",
+      "config.sortDimensions": "enum",
+      "config.sortGroups": "enum",
+      "config.splits": "array<object>",
+      "config.splits[].id": "string (required)",
+      "config.splits[].includeOrigin": "boolean",
+      "config.splits[].mode": "enum (required)",
+      "config.splits[].origin": "object",
+      "config.splits[].origin.id": "string (required)",
+      "config.splits[].origin.type": "enum (required)",
+      "config.splits[].targets": "array<object>",
+      "config.splits[].targets[].id": "string (required)",
+      "config.splits[].targets[].type": "enum (required)",
+      "config.splits[].targets[].value": "number",
+      "config.splits[].type": "enum (required)",
+      "config.timeInterval": "enum",
+      "config.timeRange": "object",
+      "config.timeRange.amount": "integer",
+      "config.timeRange.includeCurrent": "boolean",
+      "config.timeRange.mode": "enum (required)",
+      "config.timeRange.unit": "enum"
+    }
+  },
+  "search_cloud_diagrams": {
+    "source": "hand-written",
+    "arguments": {
+      "from": "integer",
+      "query": "string (required)",
+      "size": "integer",
+      "ss_id": "string"
+    }
+  },
+  "search_customers": {
+    "source": "hand-written",
+    "arguments": {
+      "assetPlatforms": "array<enum>",
+      "classification": "array<enum>",
+      "contractsActive": "boolean",
+      "domains": "array<string>",
+      "hasFlexsave": "boolean",
+      "invoicedFromMonth": "string",
+      "invoicedMaxTotal": "number",
+      "invoicedMinTotal": "number",
+      "invoicedToMonth": "string",
+      "maxMonthlyCloudSpend": "number",
+      "minMonthlyCloudSpend": "number",
+      "pageSize": "integer",
+      "pageToken": "string",
+      "segment": "array<string>",
+      "standalone": "boolean",
+      "tierPackages": "array<string>",
+      "type": "array<string>"
+    }
+  },
+  "send_datahub_events": {
+    "source": "hand-written",
+    "arguments": {
+      "events": "array<object> (required)",
+      "events[].dimensions": "array<object>",
+      "events[].dimensions[].key": "string (required)",
+      "events[].dimensions[].type": "enum (required)",
+      "events[].dimensions[].value": "boolean | string (required)",
+      "events[].id": "string",
+      "events[].metrics": "array<object>",
+      "events[].metrics[].type": "string (required)",
+      "events[].metrics[].value": "number (required)",
+      "events[].provider": "string (required)",
+      "events[].time": "string (required)"
+    }
+  },
+  "set_active_theme": {
+    "source": "hand-written",
+    "arguments": {
+      "themeId": "string (required)"
+    }
+  },
+  "stop_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)"
+    }
+  },
+  "test_run_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "flowId": "string (required)",
+      "Idempotency-Key": "string (required)"
+    }
+  },
+  "trigger_cloud_flow": {
+    "source": "hand-written",
+    "arguments": {
+      "flowID": "string (required)",
+      "requestBodyJson": "object"
+    }
+  },
+  "trigger_cloudflow_flow": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "flowId": "string (required)"
+    }
+  },
+  "unassign_customer_group_user": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "unassign_customer_group_user_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "userGroupId": "string (required)"
+    }
+  },
+  "update_alert": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object",
+      "config.condition": "enum",
+      "config.currency": "enum",
+      "config.dataSource": "enum",
+      "config.evaluateForEach": "string",
+      "config.metric": "object",
+      "config.metric.type": "string (required)",
+      "config.metric.value": "string (required)",
+      "config.operator": "enum",
+      "config.scopes": "array<object>",
+      "config.scopes[].id": "string (required)",
+      "config.scopes[].inverse": "boolean",
+      "config.scopes[].mode": "enum",
+      "config.scopes[].type": "enum (required)",
+      "config.scopes[].values": "array<string>",
+      "config.timeInterval": "enum",
+      "config.value": "number",
+      "id": "string (required)",
+      "name": "string",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>",
+      "recipientsSlackChannels[].customerId": "string",
+      "recipientsSlackChannels[].id": "string (required)",
+      "recipientsSlackChannels[].shared": "boolean",
+      "recipientsSlackChannels[].workspace": "string"
+    }
+  },
+  "update_allocation": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "id": "string (required)",
+      "name": "string",
+      "rule": "object",
+      "rule.components": "array<object> (required)",
+      "rule.components[].include_null": "boolean",
+      "rule.components[].inverse_selection": "boolean",
+      "rule.components[].key": "string (required)",
+      "rule.components[].mode": "enum (required)",
+      "rule.components[].type": "enum (required)",
+      "rule.components[].values": "array<string> (required)",
+      "rule.formula": "string (required)",
+      "rules": "array<object>",
+      "rules[].action": "enum (required)",
+      "rules[].components": "array<object>",
+      "rules[].components[].include_null": "boolean",
+      "rules[].components[].inverse_selection": "boolean",
+      "rules[].components[].key": "string (required)",
+      "rules[].components[].mode": "enum (required)",
+      "rules[].components[].type": "enum (required)",
+      "rules[].components[].values": "array<string> (required)",
+      "rules[].description": "string",
+      "rules[].formula": "string",
+      "rules[].id": "any | string",
+      "rules[].name": "string",
+      "unallocatedCosts": "null | string"
+    }
+  },
+  "update_annotation": {
+    "source": "hand-written",
+    "arguments": {
+      "content": "string (required)",
+      "id": "string (required)",
+      "labels": "array<string> | null",
+      "reports": "array<string> | null",
+      "timestamp": "null | string"
+    }
+  },
+  "update_aws_feature": {
+    "source": "generated",
+    "arguments": {
+      "accountID": "string (required)",
+      "customerContext": "string",
+      "enabledFeatures": "array<string> (required)",
+      "s3Bucket": "string",
+      "s3BucketRegion": "string"
+    }
+  },
+  "update_budget": {
+    "source": "hand-written",
+    "arguments": {
+      "alerts": "array<object>",
+      "alerts[].percentage": "number (required)",
+      "amount": "number",
+      "collaborators": "array<object>",
+      "collaborators[].email": "string (required)",
+      "collaborators[].role": "enum (required)",
+      "currency": "enum",
+      "description": "string",
+      "endPeriod": "integer",
+      "growthPerPeriod": "number",
+      "id": "string (required)",
+      "metric": "enum",
+      "name": "string",
+      "public": "enum",
+      "recipients": "array<string>",
+      "recipientsSlackChannels": "array<object>",
+      "recipientsSlackChannels[].customerId": "string",
+      "recipientsSlackChannels[].id": "string (required)",
+      "recipientsSlackChannels[].name": "string (required)",
+      "recipientsSlackChannels[].shared": "boolean",
+      "recipientsSlackChannels[].type": "string",
+      "recipientsSlackChannels[].workspace": "string",
+      "scope": "array<string>",
+      "scopes": "array<object>",
+      "scopes[].id": "string (required)",
+      "scopes[].inverse": "boolean",
+      "scopes[].mode": "enum (required)",
+      "scopes[].type": "enum (required)",
+      "scopes[].values": "array<string>",
+      "seasonalAmounts": "array<number>",
+      "startPeriod": "integer",
+      "timeInterval": "enum",
+      "type": "enum",
+      "usePrevSpend": "boolean"
+    }
+  },
+  "update_cloud_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "catalogVersion": "string",
+      "connectionId": "string (required)",
+      "expectedEtag": "string (required)",
+      "featureIds": "array<string>",
+      "featureInputs": "null | object",
+      "featureInputs.bigqueryFinops": "null | object",
+      "featureInputs.bigqueryFinops.location": "null | string",
+      "featureInputs.realTimeData": "null | object",
+      "featureInputs.realTimeData.bucketName": "string (required)",
+      "featureInputs.realTimeData.bucketRegion": "string (required)",
+      "idempotencyKey": "string",
+      "provider": "enum (required)"
+    }
+  },
+  "update_cloudflow_connection": {
+    "source": "hand-written",
+    "arguments": {
+      "awsConfig": "object",
+      "awsConfig.context": "array<object>",
+      "awsConfig.context[].accountId": "string",
+      "awsConfig.context[].regions": "array<string>",
+      "awsConfig.managementAccount": "string",
+      "awsConfig.organizationRootId": "string",
+      "awsConfig.permissions": "object",
+      "awsConfig.roleName": "string",
+      "awsConfig.scopeExcludedAccountIds": "array<string>",
+      "awsConfig.scopeExplicitAccountIds": "array<string>",
+      "awsConfig.scopeManagementAccountExplicitInScope": "boolean",
+      "awsConfig.scopeTargetedOrganizationalUnitIds": "array<string>",
+      "collaborators": "array<object>",
+      "collaborators[].email": "string",
+      "collaborators[].role": "enum",
+      "connectionId": "string (required)",
+      "description": "string",
+      "enabled": "boolean",
+      "gcpConfig": "object",
+      "gcpConfig.customRole": "object",
+      "gcpConfig.customRole.permissions": "array<string>",
+      "gcpConfig.customRole.roleId": "string",
+      "gcpConfig.folderId": "string",
+      "gcpConfig.infraManagerLocation": "string",
+      "gcpConfig.infraManagerProject": "string",
+      "gcpConfig.infraManagerServiceAccount": "string",
+      "gcpConfig.level": "enum",
+      "gcpConfig.organizationId": "string",
+      "gcpConfig.predefinedRoles": "array<string>",
+      "gcpConfig.projectId": "string",
+      "gcpConfig.serviceAccountName": "string",
+      "ifMatch": "string (required)",
+      "name": "string"
+    }
+  },
+  "update_custom_metric": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "decimals": "null | object",
+      "decimals.max": "number (required)",
+      "decimals.min": "number (required)",
+      "description": "string",
+      "dryRun": "boolean",
+      "formula": "string",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "name": "string",
+      "unitType": "enum",
+      "variables": "array<object>",
+      "variables[].allocationId": "string (required)",
+      "variables[].combineAs": "enum",
+      "variables[].countDimension": "object",
+      "variables[].countDimension.key": "string (required)",
+      "variables[].countDimension.type": "enum (required)",
+      "variables[].dataWindow": "enum",
+      "variables[].daysOfWeek": "array<enum>",
+      "variables[].metric": "object (required)",
+      "variables[].metric.type": "enum (required)",
+      "variables[].metric.value": "string (required)",
+      "variables[].windowLength": "number",
+      "variables[].windowUnit": "enum"
+    }
+  },
+  "update_customer": {
+    "source": "generated",
+    "arguments": {
+      "contact": "object",
+      "contact.emails": "array<string>",
+      "customerContext": "string",
+      "customerId": "string (required)",
+      "settings": "object",
+      "settings.allowedInviteDomains": "array<string>",
+      "settings.currency": "enum",
+      "settings.mfaRequired": "boolean",
+      "urlSlug": "string"
+    }
+  },
+  "update_customer_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)"
+    }
+  },
+  "update_customer_group": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "customerGroupId": "string (required)",
+      "memberCustomerIds": "array<string>",
+      "name": "string"
+    }
+  },
+  "update_customer_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "destinations": "object",
+      "destinations.emails": "array<string> (required)",
+      "destinations.slackChannels": "array<string> (required)",
+      "destinations.teamsChannels": "array<string> (required)",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "name": "string",
+      "settings": "object",
+      "settings.awsBillingDataImport": "null | object",
+      "settings.awsBillingDataImport.billingProfileIds": "array<string>",
+      "settings.cloudIncidents": "null | object",
+      "settings.costAnomalies": "null | object",
+      "settings.costAnomalies.allocations": "object",
+      "settings.costAnomalies.allocations.ids": "array<string>",
+      "settings.costAnomalies.allocations.mode": "enum",
+      "settings.costAnomalies.minExcessCost": "object",
+      "settings.costAnomalies.minExcessCost.amount": "string (required)",
+      "settings.costAnomalies.minExcessCost.currency": "string (required)",
+      "settings.costAnomalies.minSeverity": "enum",
+      "settings.costAnomalies.repeat": "null | object",
+      "settings.costAnomalies.repeat.everyHours": "null | number",
+      "settings.costAnomalies.repeat.whenCostGrows": "null | object",
+      "settings.costAnomalies.repeat.whenCostGrows.match": "enum | null",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease": "null | object",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.amount": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.currency": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.percentIncrease": "null | number",
+      "settings.costAnomalies.repeat.whenCostGrows.withinHours": "null | number",
+      "settings.creditUtilization": "null | object",
+      "settings.cudApproval": "null | object",
+      "settings.cudPurchased": "null | object",
+      "settings.dailyDigest": "null | object",
+      "settings.dailyDigest.allocationIds": "array<string>",
+      "settings.dataIntegrationSyncFailure": "null | object",
+      "settings.expertInsights": "null | object",
+      "settings.insights": "null | object",
+      "settings.insights.pillars": "array<enum>",
+      "settings.insights.providers": "array<string>",
+      "settings.insights.severities": "array<enum>",
+      "settings.monthlyDigest": "null | object",
+      "settings.newInvoices": "null | object",
+      "settings.newInvoices.billingProfileIds": "array<string>",
+      "settings.newProformaInvoices": "null | object",
+      "settings.newProformaInvoices.billingProfileIds": "array<string>",
+      "settings.newSkuUsage": "null | object",
+      "settings.paymentReminders": "null | object",
+      "settings.paymentReminders.billingProfileIds": "array<string>",
+      "settings.quotaUtilization": "null | object",
+      "settings.savingsPlanApproval": "null | object",
+      "settings.savingsPlanPurchased": "null | object",
+      "settings.weeklyDigest": "null | object",
+      "settings.weeklyDigest.allocationIds": "array<string>"
+    }
+  },
+  "update_customer_subscription": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "recipients": "object",
+      "recipients.emails": "array<string>",
+      "recipients.slackChannels": "array<string>",
+      "subscriptions": "array<object>",
+      "subscriptions[].attachments": "array<enum>",
+      "subscriptions[].pdfSettings": "object",
+      "subscriptions[].pdfSettings.includeAnnotations": "boolean (required)",
+      "subscriptions[].pdfSettings.includeTable": "boolean (required)",
+      "subscriptions[].pdfSettings.showFilters": "boolean (required)",
+      "subscriptions[].schedule": "object",
+      "subscriptions[].schedule.customPeriodAmount": "number",
+      "subscriptions[].schedule.customPeriodUnit": "enum",
+      "subscriptions[].schedule.frequency": "enum (required)",
+      "subscriptions[].schedule.startDate": "string (required)",
+      "subscriptions[].schedule.time": "string (required)",
+      "subscriptions[].schedule.timeZone": "string (required)",
+      "subscriptions[].source": "object (required)",
+      "subscriptions[].source.id": "string (required)",
+      "subscriptions[].type": "enum (required)"
+    }
+  },
+  "update_dashboard": {
+    "source": "generated",
+    "arguments": {
+      "allowToEdit": "boolean",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "name": "string",
+      "rowHeights": "array<null | number>",
+      "themeId": "null | string",
+      "visibility": "enum",
+      "widgets": "array<object>",
+      "widgets[].description": "string",
+      "widgets[].intervalSeconds": "number",
+      "widgets[].items": "array<object>",
+      "widgets[].items[].reportId": "string",
+      "widgets[].items[].type": "enum (required)",
+      "widgets[].items[].widgetTypeId": "string",
+      "widgets[].name": "string",
+      "widgets[].reportId": "string",
+      "widgets[].title": "string",
+      "widgets[].type": "enum (required)",
+      "widgets[].widgetTypeId": "string",
+      "widgets[].width": "number"
+    }
+  },
+  "update_datahub_dataset": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "string",
+      "displayName": "string",
+      "logoName": "string",
+      "name": "string (required)"
+    }
+  },
+  "update_datahub_warehouse_integration": {
+    "source": "generated",
+    "arguments": {
+      "bigquery": "object",
+      "bigquery.billingProjectId": "null | string",
+      "bigquery.connectionId": "null | string",
+      "bigquery.location": "null | string",
+      "bigquery.maxBytesBilled": "null | number",
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "lookbackDays": "number",
+      "runCadenceHours": "number",
+      "snowflake": "object",
+      "snowflake.warehouse": "null | string"
+    }
+  },
+  "update_folder": {
+    "source": "hand-written",
+    "arguments": {
+      "description": "null | string",
+      "id": "string (required)",
+      "name": "string",
+      "parentFolderId": "string"
+    }
+  },
+  "update_geographic_access_custom_region": {
+    "source": "generated",
+    "arguments": {
+      "countryCodes": "array<string>",
+      "customerContext": "string",
+      "customRegionId": "string (required)",
+      "name": "string"
+    }
+  },
+  "update_insight_status": {
+    "source": "hand-written",
+    "arguments": {
+      "dismissalDetails": "object",
+      "dismissalDetails.comment": "string",
+      "dismissalDetails.reason": "enum",
+      "key": "string (required)",
+      "source": "enum",
+      "status": "enum (required)"
+    }
+  },
+  "update_label": {
+    "source": "hand-written",
+    "arguments": {
+      "color": "enum | null",
+      "id": "string (required)",
+      "name": "null | string"
+    }
+  },
+  "update_report": {
+    "source": "hand-written",
+    "arguments": {
+      "config": "object",
+      "config.advancedAnalysis": "object",
+      "config.advancedAnalysis.forecast": "boolean",
+      "config.advancedAnalysis.notTrending": "boolean",
+      "config.advancedAnalysis.trendingDown": "boolean",
+      "config.advancedAnalysis.trendingUp": "boolean",
+      "config.aggregation": "enum",
+      "config.currency": "enum",
+      "config.customTimeRange": "object",
+      "config.customTimeRange.from": "string (required)",
+      "config.customTimeRange.to": "string (required)",
+      "config.dataSource": "enum",
+      "config.dimensions": "array<object>",
+      "config.dimensions[].id": "string (required)",
+      "config.dimensions[].type": "enum (required)",
+      "config.displaySettings": "object",
+      "config.displaySettings.axisLabelFontSize": "enum",
+      "config.displaySettings.dataLabelFontSize": "enum",
+      "config.displaySettings.decimalPrecision": "integer",
+      "config.displaySettings.logarithmicScale": "boolean",
+      "config.displaySettings.numberScale": "enum",
+      "config.displaySettings.showDataLabels": "boolean",
+      "config.displaySettings.showTotalsPanel": "boolean",
+      "config.displaySettings.themeId": "string",
+      "config.displayValues": "enum",
+      "config.excludePartialIntervals": "boolean",
+      "config.filters": "array<object>",
+      "config.filters[].id": "string (required)",
+      "config.filters[].inverse": "boolean",
+      "config.filters[].mode": "enum",
+      "config.filters[].type": "enum (required)",
+      "config.filters[].values": "array<string>",
+      "config.group": "array<object>",
+      "config.group[].id": "string (required)",
+      "config.group[].limit": "object",
+      "config.group[].limit.metric": "object (required)",
+      "config.group[].limit.metric.type": "enum (required)",
+      "config.group[].limit.metric.value": "string (required)",
+      "config.group[].limit.sort": "enum (required)",
+      "config.group[].limit.value": "integer (required)",
+      "config.group[].type": "enum (required)",
+      "config.includePromotionalCredits": "boolean",
+      "config.includeSubtotals": "boolean",
+      "config.layout": "enum",
+      "config.metric": "object",
+      "config.metric.type": "enum (required)",
+      "config.metric.value": "string (required)",
+      "config.metricFilter": "object",
+      "config.metricFilter.metric": "object (required)",
+      "config.metricFilter.metric.type": "enum (required)",
+      "config.metricFilter.metric.value": "string (required)",
+      "config.metricFilter.operator": "enum (required)",
+      "config.metricFilter.values": "array<number> (required)",
+      "config.metrics": "array<object>",
+      "config.metrics[].type": "enum (required)",
+      "config.metrics[].value": "string (required)",
+      "config.secondaryTimeRange": "object",
+      "config.secondaryTimeRange.amount": "integer",
+      "config.secondaryTimeRange.customTimeRange": "object",
+      "config.secondaryTimeRange.customTimeRange.from": "string (required)",
+      "config.secondaryTimeRange.customTimeRange.to": "string (required)",
+      "config.secondaryTimeRange.includeCurrent": "boolean",
+      "config.secondaryTimeRange.unit": "enum",
+      "config.sortDimensions": "enum",
+      "config.sortGroups": "enum",
+      "config.splits": "array<object>",
+      "config.splits[].id": "string (required)",
+      "config.splits[].includeOrigin": "boolean",
+      "config.splits[].mode": "enum (required)",
+      "config.splits[].origin": "object",
+      "config.splits[].origin.id": "string (required)",
+      "config.splits[].origin.type": "enum (required)",
+      "config.splits[].targets": "array<object>",
+      "config.splits[].targets[].id": "string (required)",
+      "config.splits[].targets[].type": "enum (required)",
+      "config.splits[].targets[].value": "number",
+      "config.splits[].type": "enum (required)",
+      "config.timeInterval": "enum",
+      "config.timeRange": "object",
+      "config.timeRange.amount": "integer",
+      "config.timeRange.includeCurrent": "boolean",
+      "config.timeRange.mode": "enum (required)",
+      "config.timeRange.unit": "enum",
+      "description": "string",
+      "folderId": "string",
+      "id": "string (required)",
+      "labels": "array<string>",
+      "name": "string"
+    }
+  },
+  "update_resource_permissions": {
+    "source": "hand-written",
+    "arguments": {
+      "permissions": "array<object> (required)",
+      "permissions[].role": "enum (required)",
+      "permissions[].user": "string (required)",
+      "public": "enum | null",
+      "resourceId": "string (required)",
+      "resourceType": "enum (required)"
+    }
+  },
+  "update_role": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "description": "string",
+      "id": "string (required)",
+      "name": "string",
+      "permissions": "array<string>"
+    }
+  },
+  "update_service_account": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "description": "null | string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "name": "string",
+      "permissions": "array<string> | null"
+    }
+  },
+  "update_service_account_token": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "serviceAccountId": "string (required)",
+      "state": "enum (required)"
+    }
+  },
+  "update_theme": {
+    "source": "hand-written",
+    "arguments": {
+      "colors": "object",
+      "colors.dark": "array<string> (required)",
+      "colors.light": "array<string> (required)",
+      "id": "string",
+      "name": "string",
+      "newName": "string",
+      "primaryColor": "string"
+    }
+  },
+  "update_ticket": {
+    "source": "generated",
+    "arguments": {
+      "assignee": "string",
+      "customerContext": "string",
+      "status": "enum",
+      "ticketId": "number (required)"
+    }
+  },
+  "update_user": {
+    "source": "hand-written",
+    "arguments": {
+      "firstName": "string",
+      "id": "string (required)",
+      "jobFunction": "enum",
+      "language": "enum",
+      "lastName": "string",
+      "phone": "string",
+      "phoneExtension": "string",
+      "roleId": "string"
+    }
+  },
+  "update_user_geographic_access_scope": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "targetCustomerId": "string (required)",
+      "userId": "string (required)"
+    }
+  },
+  "update_user_notification": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "id": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "If-Match": "string (required)",
+      "name": "string",
+      "settings": "object",
+      "settings.billingTransferAgreementRevoked": "null | object",
+      "settings.billingTransferCurExportMissing": "null | object",
+      "settings.billingTransferNewEndCustomer": "null | object",
+      "settings.billingTransferNewRpma": "null | object",
+      "settings.billingTransferUnassignedEndCustomers": "null | object",
+      "settings.billingTransferUnassignedRpmas": "null | object",
+      "settings.cloudIncidents": "null | object",
+      "settings.costAnomalies": "null | null | object",
+      "settings.costAnomalies.allocations": "object",
+      "settings.costAnomalies.allocations.ids": "array<string>",
+      "settings.costAnomalies.allocations.mode": "enum",
+      "settings.costAnomalies.minExcessCost": "object",
+      "settings.costAnomalies.minExcessCost.amount": "string (required)",
+      "settings.costAnomalies.minExcessCost.currency": "string (required)",
+      "settings.costAnomalies.minSeverity": "enum",
+      "settings.costAnomalies.repeat": "null | object",
+      "settings.costAnomalies.repeat.everyHours": "null | number",
+      "settings.costAnomalies.repeat.whenCostGrows": "null | object",
+      "settings.costAnomalies.repeat.whenCostGrows.match": "enum | null",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease": "null | object",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.amount": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.minIncrease.currency": "string (required)",
+      "settings.costAnomalies.repeat.whenCostGrows.percentIncrease": "null | number",
+      "settings.costAnomalies.repeat.whenCostGrows.withinHours": "null | number",
+      "settings.creditUtilization": "null | object",
+      "settings.cudApproval": "null | object",
+      "settings.cudPurchased": "null | object",
+      "settings.dailyDigest": "null | object",
+      "settings.dailyDigest.allocationIds": "array<string> (required)",
+      "settings.dataIntegrationSyncFailure": "null | object",
+      "settings.expertInsights": "null | object",
+      "settings.insights": "null | object",
+      "settings.insights.pillars": "array<enum>",
+      "settings.insights.providers": "array<string>",
+      "settings.insights.severities": "array<enum>",
+      "settings.monthlyDigest": "null | object",
+      "settings.newInvoices": "null | object",
+      "settings.newInvoices.billingProfileIds": "array<string>",
+      "settings.newProformaInvoices": "null | object",
+      "settings.newProformaInvoices.billingProfileIds": "array<string>",
+      "settings.newSkuUsage": "null | object",
+      "settings.paymentReminders": "null | object",
+      "settings.paymentReminders.billingProfileIds": "array<string>",
+      "settings.quotaUtilization": "null | object",
+      "settings.savingsPlanApproval": "null | object",
+      "settings.savingsPlanPurchased": "null | object",
+      "settings.weeklyDigest": "null | object",
+      "settings.weeklyDigest.allocationIds": "array<string> (required)",
+      "userId": "string (required)"
+    }
+  },
+  "validate_user": {
+    "source": "hand-written",
+    "arguments": {}
+  },
+  "verify_cloud_connect": {
+    "source": "hand-written",
+    "arguments": {
+      "connectionId": "string (required)",
+      "featureIds": "array<string>",
+      "provider": "enum (required)"
+    }
+  },
+  "verify_signup_request": {
+    "source": "generated",
+    "arguments": {
+      "code": "string (required)",
+      "customerContext": "string",
+      "signupRequestId": "string (required)"
+    }
+  }
+}
