@@ -64,7 +64,6 @@ vi.mock(import("../tools/reports.js"), async (importOriginal) => ({
     handleReportsRequest: vi.fn(),
     handleRunQueryRequest: vi.fn(),
     handleGetReportResultsRequest: vi.fn(),
-    handleGetReportConfigRequest: vi.fn(),
     handleCreateReportRequest: vi.fn(),
     handleUpdateReportRequest: vi.fn(),
 }));
@@ -144,7 +143,6 @@ vi.mock(import("../tools/datahubDatasets.js"), async (importOriginal) => ({
     ...(await importOriginal()),
     handleListDatahubDatasetsRequest: vi.fn(),
     handleGetDatahubDatasetRequest: vi.fn(),
-    handleCreateDatahubDatasetRequest: vi.fn(),
     handleUpdateDatahubDatasetRequest: vi.fn(),
 }));
 vi.mock(import("../tools/datahubEvents.js"), async (importOriginal) => ({
@@ -168,11 +166,6 @@ vi.mock(import("../tools/annotations.js"), async (importOriginal) => ({
     handleGetAnnotationRequest: vi.fn(),
     handleCreateAnnotationRequest: vi.fn(),
     handleUpdateAnnotationRequest: vi.fn(),
-}));
-vi.mock(import("../tools/commitmentManager.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-    handleListCommitmentsRequest: vi.fn(),
-    handleGetCommitmentRequest: vi.fn(),
 }));
 vi.mock(import("../utils/util.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -208,7 +201,6 @@ import {
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
     handleCreateAllocationRequest,
-    handleCreateDatahubDatasetRequest,
     handleCreateLabelRequest,
     handleCreateTicketCommentRequest,
     handleCreateTicketRequest,
@@ -218,7 +210,6 @@ import {
     handleGetAlertRequest,
     handleGetAllocationRequest,
     handleGetAssetRequest,
-    handleGetCommitmentRequest,
     handleGetDatahubDatasetRequest,
     handleGetInvoiceRequest,
     handleGetLabelAssignmentsRequest,
@@ -227,7 +218,6 @@ import {
     handleListAlertsRequest,
     handleListAllocationsRequest,
     handleListAssetsRequest,
-    handleListCommitmentsRequest,
     handleListDatahubDatasetsRequest,
     handleListInvoicesRequest,
     handleListTicketCommentsRequest,
@@ -259,7 +249,6 @@ import {
 import { anomaliesTool, anomalyTool } from "../tools/anomalies.js";
 import { getAssetTool, listAssetsTool } from "../tools/assets.js";
 import { askAvaSyncTool } from "../tools/ava.js";
-import { getAwsAccountTool, getCloudConnectSupportedFeaturesTool } from "../tools/awsAccounts.js";
 import { createBudgetTool, getBudgetTool, listBudgetsTool, updateBudgetTool } from "../tools/budgets.js";
 import { changeCustomerTool } from "../tools/changeCustomer.js";
 import {
@@ -275,25 +264,14 @@ import {
 import {
     buildCloudflowTool,
     createCloudFlowConnectionTool,
-    getCloudFlowConnectionTool,
-    getCloudFlowTemplateTool,
     handleRefineCloudflowRequest,
-    listCloudFlowConnectionsTool,
-    listCloudFlowsTool,
-    listCloudFlowTemplatesTool,
     refineCloudflowTool,
     triggerCloudFlowTool,
     updateCloudFlowConnectionTool,
 } from "../tools/cloudflow.js";
 import { cloudIncidentsTool, cloudIncidentTool } from "../tools/cloudIncidents.js";
-import { getCommitmentTool, listCommitmentsTool } from "../tools/commitmentManager.js";
 import { confirmActionTool } from "../tools/confirmAction.js";
-import {
-    createDatahubDatasetTool,
-    getDatahubDatasetTool,
-    listDatahubDatasetsTool,
-    updateDatahubDatasetTool,
-} from "../tools/datahubDatasets.js";
+import { getDatahubDatasetTool, listDatahubDatasetsTool, updateDatahubDatasetTool } from "../tools/datahubDatasets.js";
 import { sendDatahubEventsTool } from "../tools/datahubEvents.js";
 import { dimensionTool } from "../tools/dimension.js";
 import { dimensionsTool } from "../tools/dimensions.js";
@@ -323,7 +301,6 @@ import { listProductsTool } from "../tools/products.js";
 import { compareSpendTool, costBreakdownTool, costTrendTool } from "../tools/queryHelpers.js";
 import {
     createReportTool,
-    getReportConfigTool,
     getReportResultsTool,
     reportsTool,
     runQueryTool,
@@ -506,7 +483,6 @@ describe("tools/list handler", () => {
                 postInsightResultTool,
                 updateInsightStatusTool,
                 getReportResultsTool,
-                getReportConfigTool,
                 createReportTool,
                 updateReportTool,
                 validateUserTool,
@@ -532,13 +508,8 @@ describe("tools/list handler", () => {
                 updateAlertTool,
 
                 triggerCloudFlowTool,
-                listCloudFlowsTool,
-                listCloudFlowConnectionsTool,
-                getCloudFlowConnectionTool,
                 createCloudFlowConnectionTool,
                 updateCloudFlowConnectionTool,
-                listCloudFlowTemplatesTool,
-                getCloudFlowTemplateTool,
                 refineCloudflowTool,
                 buildCloudflowTool,
                 listOrganizationsTool,
@@ -563,11 +534,8 @@ describe("tools/list handler", () => {
                 getActiveThemeTool,
                 setActiveThemeTool,
                 updateThemeTool,
-                getAwsAccountTool,
-                getCloudConnectSupportedFeaturesTool,
                 listDatahubDatasetsTool,
                 getDatahubDatasetTool,
-                createDatahubDatasetTool,
                 updateDatahubDatasetTool,
                 sendDatahubEventsTool,
                 findCloudDiagramsTool,
@@ -586,8 +554,6 @@ describe("tools/list handler", () => {
                 getAnnotationTool,
                 createAnnotationTool,
                 updateAnnotationTool,
-                listCommitmentsTool,
-                getCommitmentTool,
                 listAccountTeamTool,
                 getResourcePermissionsTool,
                 updateResourcePermissionsTool,
@@ -1213,12 +1179,6 @@ describe("tools/call handler", () => {
         ["list_datahub_datasets", "list_datahub_datasets", {}, handleListDatahubDatasetsRequest],
         ["get_datahub_dataset", "get_datahub_dataset", { name: "My Custom Dataset" }, handleGetDatahubDatasetRequest],
         [
-            "create_datahub_dataset",
-            "create_datahub_dataset",
-            { name: "New Dataset", description: "A dataset" },
-            handleCreateDatahubDatasetRequest,
-        ],
-        [
             "update_datahub_dataset",
             "update_datahub_dataset",
             { name: "My Dataset", description: "Updated" },
@@ -1242,8 +1202,6 @@ describe("tools/call handler", () => {
             { flowID: "flow-789" },
             handleTriggerCloudFlowRequest,
         ],
-        ["list_commitments", "list_commitments", {}, handleListCommitmentsRequest],
-        ["get_commitment", "get_commitment", { id: "commitment-1" }, handleGetCommitmentRequest],
         ["ask_ava_sync", "ask_ava_sync", { question: "What is my spend?" }, handleAskAvaSyncRequest],
     ];
 

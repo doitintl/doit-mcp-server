@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { executeToolHandler } from "../../utils/toolsHandler.js";
+import { generatedToolsByName } from "../generated/registry.js";
 
 // Exercise the same dispatch and HTTP helper the hosted core uses, with synthetic tenants.
+// Some of these tools are generated, so dispatch gets the generated registry as both transports do.
 const cases = [
     { name: "list_tickets", args: { pageSize: 2 }, data: { tickets: [], rowCount: 0 }, path: "/support/v1/tickets" },
     { name: "get_ticket", args: { id: "123" }, data: { id: 123 }, path: "/support/v1/tickets/123" },
@@ -26,7 +28,7 @@ const cases = [
     },
     {
         name: "list_commitments",
-        args: { maxResults: "2" },
+        args: { maxResults: 2 },
         data: { commitments: [], rowCount: 0 },
         path: "/analytics/v1/commitment-manager",
     },
@@ -84,7 +86,9 @@ describe("support and account tools customer context", () => {
 
             const results = await Promise.all(
                 ["customer-a", "customer-b"].map((customerContext) =>
-                    executeToolHandler(name, { ...args, customerContext }, "synthetic-token")
+                    executeToolHandler(name, { ...args, customerContext }, "synthetic-token", {
+                        generatedTools: generatedToolsByName,
+                    })
                 )
             );
 

@@ -39,7 +39,6 @@ import {
 import { handleAnomaliesRequest, handleAnomalyRequest } from "./tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "./tools/assets.js";
 import { handleAskAvaSyncRequest } from "./tools/ava.js";
-import { handleGetAwsAccountRequest, handleGetCloudConnectSupportedFeaturesRequest } from "./tools/awsAccounts.js";
 import {
     handleCreateBudgetRequest,
     handleGetBudgetRequest,
@@ -59,18 +58,12 @@ import {
 import {
     handleBuildCloudflowRequest,
     handleCreateCloudFlowConnectionRequest,
-    handleGetCloudFlowConnectionRequest,
-    handleGetCloudFlowTemplateRequest,
-    handleListCloudFlowConnectionsRequest,
-    handleListCloudFlowTemplatesRequest,
     handleRefineCloudflowRequest,
     handleTriggerCloudFlowRequest,
     handleUpdateCloudFlowConnectionRequest,
 } from "./tools/cloudflow.js";
 import { handleCloudIncidentRequest, handleCloudIncidentsRequest } from "./tools/cloudIncidents.js";
-import { handleGetCommitmentRequest, handleListCommitmentsRequest } from "./tools/commitmentManager.js";
 import {
-    handleCreateDatahubDatasetRequest,
     handleGetDatahubDatasetRequest,
     handleListDatahubDatasetsRequest,
     handleUpdateDatahubDatasetRequest,
@@ -101,7 +94,6 @@ import { handleListPlatformsRequest } from "./tools/platforms.js";
 import { handleListProductsRequest } from "./tools/products.js";
 import {
     handleCreateReportRequest,
-    handleGetReportConfigRequest,
     handleGetReportResultsRequest,
     handleReportsRequest,
     handleRunQueryRequest,
@@ -372,7 +364,6 @@ export {
     handleCreateAnnotationRequest,
     handleCreateBudgetRequest,
     handleCreateCloudFlowConnectionRequest,
-    handleCreateDatahubDatasetRequest,
     handleCreateFolderRequest,
     handleCreateLabelRequest,
     handleCreateReportRequest,
@@ -387,22 +378,16 @@ export {
     handleGetAllocationRequest,
     handleGetAnnotationRequest,
     handleGetAssetRequest,
-    handleGetAwsAccountRequest,
     handleGetBudgetRequest,
-    handleGetCloudConnectSupportedFeaturesRequest,
     handleGetCloudDiagramComponentsRequest,
     handleGetCloudDiagramCostSnapshotRequest,
     handleGetCloudDiagramResourceRelationshipsRequest,
     handleGetCloudDiagramsStatsRequest,
-    handleGetCloudFlowConnectionRequest,
-    handleGetCloudFlowTemplateRequest,
-    handleGetCommitmentRequest,
     handleGetDatahubDatasetRequest,
     handleGetFolderRequest,
     handleGetInvoiceRequest,
     handleGetLabelAssignmentsRequest,
     handleGetLabelRequest,
-    handleGetReportConfigRequest,
     handleGetReportResultsRequest,
     handleGetResourcePermissionsRequest,
     handleGetThemeRequest,
@@ -416,9 +401,6 @@ export {
     handleListBudgetsRequest,
     handleListCloudDiagramActivityGroupsRequest,
     handleListCloudDiagramNodeActivitiesRequest,
-    handleListCloudFlowConnectionsRequest,
-    handleListCloudFlowTemplatesRequest,
-    handleListCommitmentsRequest,
     handleListDatahubDatasetsRequest,
     handleListFoldersRequest,
     handleListInvoicesRequest,

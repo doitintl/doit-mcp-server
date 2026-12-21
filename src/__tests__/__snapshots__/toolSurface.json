@@ -596,9 +596,13 @@
     }
   },
   "create_datahub_dataset": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "anomalyDetection": "boolean",
+      "customerContext": "string",
       "description": "string",
+      "displayName": "string",
+      "logoName": "enum",
       "name": "string (required)"
     }
   },
@@ -1326,9 +1330,10 @@
     }
   },
   "get_aws_account": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "accountID": "string (required)"
+      "accountID": "string (required)",
+      "customerContext": "string"
     }
   },
   "get_aws_member_account": {
@@ -1408,9 +1413,10 @@
     }
   },
   "get_cloud_connect_supported_features": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "accountID": "string (required)"
+      "accountID": "string (required)",
+      "customerContext": "string"
     }
   },
   "get_cloud_connection": {
@@ -1485,9 +1491,10 @@
     "arguments": {}
   },
   "get_cloudflow_connection": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "connectionId": "string (required)"
+      "connectionId": "string (required)",
+      "customerContext": "string"
     }
   },
   "get_cloudflow_flow_run": {
@@ -1499,14 +1506,16 @@
     }
   },
   "get_cloudflow_template": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "templateId": "string (required)"
     }
   },
   "get_commitment": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "id": "string (required)"
     }
   },
@@ -1698,8 +1707,9 @@
     }
   },
   "get_report_config": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "id": "string (required)"
     }
   },
@@ -2225,9 +2235,10 @@
     }
   },
   "list_cloudflow_connections": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "maxResults": "string",
+      "customerContext": "string",
+      "maxResults": "number",
       "pageToken": "string"
     }
   },
@@ -2242,16 +2253,18 @@
     }
   },
   "list_cloudflow_templates": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "maxResults": "string",
+      "customerContext": "string",
+      "maxResults": "number",
       "pageToken": "string"
     }
   },
   "list_cloudflows": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "maxResults": "string",
+      "customerContext": "string",
+      "maxResults": "number",
       "pageToken": "string"
     }
   },
@@ -2264,10 +2277,11 @@
     }
   },
   "list_commitments": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "filter": "string",
-      "maxResults": "string",
+      "maxResults": "number",
       "pageToken": "string",
       "sortBy": "enum",
       "sortOrder": "enum"
