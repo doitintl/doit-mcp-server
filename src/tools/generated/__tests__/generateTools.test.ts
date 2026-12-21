@@ -361,6 +361,35 @@ describe("generateTools", () => {
         expect(summary).toContain("... (truncated)");
     });
 
+    it("shows scan and all-customer warnings before a public doit recipe save", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const recipe = { title: "Idle instances", query: {} };
+
+        const summary = createComposerRecipe?.summary?.({
+            recipe,
+            isPublic: true,
+            customerContext: "doit",
+        });
+
+        expect(summary).toContain("General recipes will not scan");
+        expect(summary).toContain("Every DoiT customer will see this recipe");
+    });
+
+    it("omits the all-customer warning for a draft recipe", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createComposerRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const recipe = { title: "Idle instances", query: {} };
+
+        const summary = createComposerRecipe?.summary?.({
+            recipe,
+            isPublic: false,
+            customerContext: "doit",
+        });
+
+        expect(summary).not.toContain("Every DoiT customer will see this recipe");
+    });
+
     it("detects multipart binary fields", () => {
         const document = buildDocument({
             paths: {

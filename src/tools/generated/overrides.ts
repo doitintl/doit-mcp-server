@@ -1,6 +1,15 @@
 import { CLOUDFLOW_CODENODE_HINT, CLOUDFLOW_RETRY_HINT } from "../../docs/cloudflowGuidance.js";
 import type { ApprovalExemptArgs } from "./types.js";
 
+function composerRecipeApprovalWarnings(args: Record<string, unknown>, customerContext: string | undefined): string[] {
+    const warnings = ["General recipes will not scan; other providers scan on the next run."];
+    if (args.isPublic === true && customerContext === "doit") {
+        warnings.push("Every DoiT customer will see this recipe");
+    }
+
+    return warnings;
+}
+
 export type ToolOverride = {
     /** Appended to the description composed from the OpenAPI spec, separated by a space. */
     descriptionSuffix?: string;
@@ -21,6 +30,7 @@ export type ToolOverride = {
     /** Require two-step server-side approval for destructive non-DELETE operations (or opt out). */
     approvalGated?: boolean;
     approvalExemptArgs?: ApprovalExemptArgs;
+    approvalSummaryWarnings?: (args: Record<string, unknown>, customerContext: string | undefined) => string[];
 };
 
 /**
@@ -62,7 +72,11 @@ export const toolOverrides: Record<string, ToolOverride> = {
             "a recipe for create_composer_recipe. The default compact view is sized for " +
             "MCP; full can exceed the result cap.",
     },
-    create_composer_recipe: { approvalGated: true, approvalExemptArgs: { dryRun: true } },
+    create_composer_recipe: {
+        approvalGated: true,
+        approvalExemptArgs: { dryRun: true },
+        approvalSummaryWarnings: composerRecipeApprovalWarnings,
+    },
     import_cloudflow_flow: {
         descriptionSuffix:
             "Idempotency-Key is required even with dryRun. Same key/request replays within 24 hours; different request fails with 422, an in-progress match with 409. Dry-runs validate existing fingerprints without storing a replay. " +

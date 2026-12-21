@@ -492,6 +492,7 @@ describe("create_composer_recipe approval exemption", () => {
 
         const envelope = JSON.parse(response.content[0].text);
         expect(envelope.status).toBe("approval_required");
+        expect(envelope.summary).toContain("General recipes will not scan");
         expect(approvalStore.size()).toBe(1);
         expect(makeDoitRequest).not.toHaveBeenCalled();
     });

@@ -5,7 +5,7 @@ import { APPROVAL_GATED_DESCRIPTION } from "../../utils/approval.js";
 import { RESULT_PAGE_TOKEN_SCHEMA } from "../../utils/resultPaging.js";
 import { resolveCustomerContext, TENANT_ID_HEADER } from "../../utils/util.js";
 import { isExcludedOperation } from "./excludedOperations.js";
-import { toolOverrides } from "./overrides.js";
+import { type ToolOverride, toolOverrides } from "./overrides.js";
 import { buildRequestPath } from "./requestPath.js";
 import { type JsonSchema, schemaToZod } from "./schemaToZod.js";
 import type { ApprovalExemptArgs, GeneratedTool, OperationMetadata } from "./types.js";
@@ -95,7 +95,12 @@ function formatSummaryBody(bodyFields: Record<string, unknown>): string {
  * names the resolved request method, path, query parameters, body targets, and effective customer
  * scope — and throws, minting no approval, for args that would not resolve safely.
  */
-function buildApprovalSummary(operationSummary: string | undefined, metadata: OperationMetadata, zodSchema: z.ZodType) {
+function buildApprovalSummary(
+    operationSummary: string | undefined,
+    metadata: OperationMetadata,
+    zodSchema: z.ZodType,
+    warningLines: ToolOverride["approvalSummaryWarnings"]
+) {
     return (args: Record<string, unknown>) => {
         // Validated the same way the executor will, so no approval is minted for a call
         // that confirm_action could never run.
@@ -139,7 +144,13 @@ function buildApprovalSummary(operationSummary: string | undefined, metadata: Op
         const methodUpper = metadata.method.toUpperCase();
         const label = operationSummary ?? `${methodUpper} ${metadata.pathTemplate}`;
         const bodySuffix = hasBody ? ` with body ${formatSummaryBody(bodyFields)}` : "";
-        return `${label}${target ? ` (${target})` : ""}${scope}. This cannot be undone: ${methodUpper} ${requestTarget}${bodySuffix}.`;
+        const targetSuffix = target ? ` (${target})` : "";
+        const summary =
+            `${label}${targetSuffix}${scope}. This cannot be undone: ` +
+            `${methodUpper} ${requestTarget}${bodySuffix}.`;
+        const warnings = warningLines?.(parsed, customerContext) ?? [];
+
+        return [summary, ...warnings].join("\n");
     };
 }
 
@@ -312,7 +323,16 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                         scopes: isReadOnly ? ["read_data"] : ["read_data", "write_data"],
                     },
                 ],
-                ...(isApprovalGated ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema) } : {}),
+                ...(isApprovalGated
+                    ? {
+                          summary: buildApprovalSummary(
+                              operation.summary,
+                              metadata,
+                              zodSchema,
+                              override?.approvalSummaryWarnings
+                          ),
+                      }
+                    : {}),
                 ...(approvalExemptArgs ? { approvalExemptArgs } : {}),
             });
         }

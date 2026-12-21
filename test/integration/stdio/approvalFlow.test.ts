@@ -211,12 +211,14 @@ describe("Write-gated tool approval flow (stdio)", () => {
 
         const staged = await rawClient.callTool({
             name: "create_composer_recipe",
-            arguments: { recipe, isPublic: true },
+            arguments: { recipe, isPublic: true, customerContext: "doit" },
         });
         const envelope = JSON.parse(getTextContent(staged));
 
         expect(envelope.status).toBe("approval_required");
         expect(envelope.summary).toContain('with body {"isPublic":true,');
+        expect(envelope.summary).toContain("General recipes will not scan");
+        expect(envelope.summary).toContain("Every DoiT customer will see this recipe");
         expect(saveBodies).toEqual([]);
 
         const confirmed = await rawClient.callTool({
