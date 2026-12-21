@@ -77,7 +77,7 @@
       "config.customTimeRange": "null | object",
       "config.customTimeRange.from": "string",
       "config.customTimeRange.to": "string",
-      "config.dataSource": "any",
+      "config.dataSource": "enum",
       "config.dimensions": "array<object>",
       "config.dimensions[].id": "string",
       "config.dimensions[].type": "enum",
