@@ -70,6 +70,11 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: node scripts/report-spec-diff.mjs /tmp/openapi.previous.json src/tools/generated/openapi.json > /tmp/pr-body.md
 
+      # The tool-surface snapshot lists every tool and argument agents can call. Accept the
+      # new spec's version here so the PR diff shows the tools and arguments it adds or removes.
+      - name: Update tool surface snapshot
+        if: steps.diff.outputs.changed == 'true'
+        run: yarn vitest run -u src/__tests__/toolSurface.test.ts
       - name: Validate refreshed snapshot (lint, tests, build)
         if: steps.diff.outputs.changed == 'true'
         run: |
