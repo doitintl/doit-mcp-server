@@ -31,11 +31,6 @@
       "awsConfig.permissions.actions",
       "awsConfig.permissions.awsManagedPolicies"
     ],
-    "create_datahub_dataset": [
-      "anomalyDetection",
-      "displayName",
-      "logoName"
-    ],
     "create_report": [
       "config.count",
       "config.filters[].caseInsensitive",
