@@ -1679,7 +1679,7 @@ describe("MCP Tools Integration", () => {
         it("accepts maxResults and pageToken parameters", async () => {
             const result = await client.callTool({
                 name: "list_cloudflow_connections",
-                arguments: { maxResults: "1", pageToken: "tok" },
+                arguments: { maxResults: 1, pageToken: "tok" },
             });
             const text = getTextContent(result);
             const parsed = JSON.parse(text);
@@ -1804,7 +1804,7 @@ describe("MCP Tools Integration", () => {
         it("accepts maxResults and pageToken parameters", async () => {
             const result = await client.callTool({
                 name: "list_cloudflow_templates",
-                arguments: { maxResults: "1", pageToken: "tok" },
+                arguments: { maxResults: 1, pageToken: "tok" },
             });
             const text = getTextContent(result);
             const parsed = JSON.parse(text);

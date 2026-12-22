@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeDoitRequest } from "../../utils/util.js";
 import {
     DATAHUB_DATASETS_BASE_URL,
-    handleCreateDatahubDatasetRequest,
     handleGetDatahubDatasetRequest,
     handleListDatahubDatasetsRequest,
     handleUpdateDatahubDatasetRequest,
@@ -124,105 +123,6 @@ describe("handleGetDatahubDatasetRequest", () => {
             isError: true,
         });
         expect(makeDoitRequest).not.toHaveBeenCalled();
-    });
-});
-
-describe("handleCreateDatahubDatasetRequest", () => {
-    const validArgs = {
-        name: "New Dataset",
-        description: "A new dataset for tracking metrics",
-    };
-
-    it("should call makeDoitRequest with POST and correct body", async () => {
-        const mockResponse = {
-            name: "New Dataset",
-            description: "A new dataset for tracking metrics",
-            records: null,
-            updatedBy: "user@example.com",
-            lastUpdated: "2024-03-10T23:00:00Z",
-        };
-        (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
-
-        const response = await handleCreateDatahubDatasetRequest(validArgs, mockToken);
-
-        expect(makeDoitRequest).toHaveBeenCalledWith(DATAHUB_DATASETS_BASE_URL, mockToken, {
-            method: "POST",
-            body: { name: "New Dataset", description: "A new dataset for tracking metrics" },
-            customerContext: undefined,
-        });
-        const parsed = JSON.parse(response.content[0].text);
-        expect(parsed.name).toBe("New Dataset");
-    });
-
-    it("should pass customerContext to makeDoitRequest", async () => {
-        (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue({ name: "New Dataset" });
-        await handleCreateDatahubDatasetRequest({ ...validArgs, customerContext: "customer-123" }, mockToken);
-        expect(makeDoitRequest).toHaveBeenCalledWith(
-            expect.any(String),
-            mockToken,
-            expect.objectContaining({ customerContext: "customer-123" })
-        );
-    });
-
-    it("should return error response when API returns null", async () => {
-        (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(null);
-        const response = await handleCreateDatahubDatasetRequest(validArgs, mockToken);
-        expect(response).toEqual({
-            content: [{ type: "text", text: expect.stringContaining("Failed to create DataHub dataset") }],
-            isError: true,
-        });
-    });
-
-    it("should return error response when makeDoitRequest throws", async () => {
-        (makeDoitRequest as ReturnType<typeof vi.fn>).mockRejectedValue(new Error("Network error"));
-        const response = await handleCreateDatahubDatasetRequest(validArgs, mockToken);
-        expect(response).toEqual({
-            content: [{ type: "text", text: expect.stringContaining("Network error") }],
-            isError: true,
-        });
-    });
-
-    it("should create dataset with only name (no description)", async () => {
-        (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue({ name: "Minimal-Dataset" });
-        await handleCreateDatahubDatasetRequest({ name: "Minimal-Dataset" }, mockToken);
-        expect(makeDoitRequest).toHaveBeenCalledWith(
-            DATAHUB_DATASETS_BASE_URL,
-            mockToken,
-            expect.objectContaining({
-                method: "POST",
-                body: { name: "Minimal-Dataset" },
-            })
-        );
-    });
-
-    it("should reject whitespace-only name", async () => {
-        const response = await handleCreateDatahubDatasetRequest({ name: "   " }, mockToken);
-        expect(response).toEqual({
-            content: [{ type: "text", text: expect.stringContaining("Invalid arguments") }],
-            isError: true,
-        });
-        expect(makeDoitRequest).not.toHaveBeenCalled();
-    });
-
-    it("should reject name with invalid characters", async () => {
-        const response = await handleCreateDatahubDatasetRequest({ name: "My @Dataset!" }, mockToken);
-        expect(response).toEqual({
-            content: [{ type: "text", text: expect.stringContaining("Invalid arguments") }],
-            isError: true,
-        });
-        expect(makeDoitRequest).not.toHaveBeenCalled();
-    });
-
-    it("should trim whitespace from name before validation", async () => {
-        (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue({ name: "Trimmed" });
-        await handleCreateDatahubDatasetRequest({ name: "  Trimmed  ", description: "test" }, mockToken);
-        expect(makeDoitRequest).toHaveBeenCalledWith(
-            DATAHUB_DATASETS_BASE_URL,
-            mockToken,
-            expect.objectContaining({
-                body: { name: "Trimmed", description: "test" },
-            })
-        );
     });
 });
 

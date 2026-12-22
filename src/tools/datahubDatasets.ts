@@ -20,20 +20,6 @@ const DatasetNameLookupSchema = z
     .transform((val) => val.trim())
     .pipe(z.string().min(1, "Dataset name is required and cannot be empty."));
 
-// Strict name schema for create — enforces the API's naming pattern.
-const DatasetNameCreateSchema = z
-    .string()
-    .transform((val) => val.trim())
-    .pipe(
-        z
-            .string()
-            .min(1, "Dataset name is required and cannot be empty.")
-            .regex(
-                DATASET_NAME_PATTERN,
-                "Dataset name may only contain alphanumeric characters (0-9,a-z,A-Z), underscores (_), dashes (-), and spaces between words."
-            )
-    );
-
 // Schema and metadata for list datahub datasets
 export const ListDatahubDatasetsArgumentsSchema = z.object({});
 
@@ -118,56 +104,6 @@ export async function handleGetDatahubDatasetRequest(args: any, token: string) {
     } catch (error) {
         if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
         return handleGeneralError(error, "handling get datahub dataset request");
-    }
-}
-
-// Schema and metadata for create datahub dataset
-export const CreateDatahubDatasetArgumentsSchema = z.object({
-    name: DatasetNameCreateSchema.describe(
-        "The name of the dataset (required). Allowed characters: alphanumeric (0-9,a-z,A-Z), underscore (_), dash (-), and spaces between words."
-    ),
-    description: z.string().optional().describe("An optional description for the dataset."),
-});
-
-export const createDatahubDatasetTool = {
-    name: "create_datahub_dataset",
-    title: "Create DataHub dataset",
-    coversEndpoint: "post:/datahub/v1/datasets",
-    description:
-        "Use this when the user wants to create a new DataHub dataset. Changes apply immediately. Do NOT use this for viewing datasets (use list_datahub_datasets) or sending events (use send_datahub_events).",
-    inputSchema: zodToMcpInputSchema(CreateDatahubDatasetArgumentsSchema),
-    annotations: {
-        readOnlyHint: false,
-        destructiveHint: true,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Creating DataHub dataset...",
-        "openai/toolInvocation/invoked": "DataHub dataset created",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data", "write_data"] }],
-};
-
-export async function handleCreateDatahubDatasetRequest(args: any, token: string) {
-    try {
-        const parsed = CreateDatahubDatasetArgumentsSchema.parse(args);
-        const { customerContext } = args;
-        const body = { ...parsed };
-
-        const data = await makeDoitRequest(DATAHUB_DATASETS_BASE_URL, token, {
-            method: "POST",
-            body,
-            customerContext,
-        });
-
-        if (!data) {
-            return createErrorResponse("Failed to create DataHub dataset");
-        }
-
-        return createSuccessResponse(JSON.stringify(data, null, 2));
-    } catch (error) {
-        if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
-        return handleGeneralError(error, "handling create datahub dataset request");
     }
 }
 
