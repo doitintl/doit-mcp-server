@@ -204,6 +204,18 @@ const AlertScopeSchema = z.object({
         ),
     inverse: z.boolean().optional().describe("Set to true to exclude the values."),
     values: z.array(z.string()).optional().describe("Values to filter on."),
+    caseInsensitive: z
+        .boolean()
+        .optional()
+        .describe(
+            "Case-insensitive string matching. Applies only to starts_with, ends_with and contains modes. Defaults to false."
+        ),
+    includeNull: z.boolean().optional().describe("Also match rows where this dimension is null. Defaults to false."),
+});
+
+const IgnoreValuesRangeSchema = z.object({
+    lowerBound: z.number().describe("Lowest metric value to ignore, inclusive."),
+    upperBound: z.number().describe("Highest metric value to ignore, inclusive; must be at least lowerBound."),
 });
 
 const AlertConfigSchema = z.object({
@@ -220,6 +232,11 @@ const AlertConfigSchema = z.object({
         .enum(["value", "percentage-change", "forecast"])
         .optional()
         .describe("Condition type; defaults to percentage-change on create. Omitted on update means unchanged."),
+    ignoreValuesRange: IgnoreValuesRangeSchema.nullable()
+        .optional()
+        .describe(
+            "For percentage-change alerts only: metric values within these bounds, in metric units rather than percent, do not trigger the alert. The API rejects a range with any other condition, and changing the condition away from percentage-change clears it. On update, omission keeps the stored range and null clears it."
+        ),
     currency: z
         .enum(CURRENCY_VALUES)
         .optional()

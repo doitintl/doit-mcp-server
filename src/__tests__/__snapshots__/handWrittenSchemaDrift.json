@@ -1,10 +1,5 @@
 {
   "missingFields": {
-    "create_alert": [
-      "config.ignoreValuesRange",
-      "config.scopes[].caseInsensitive",
-      "config.scopes[].includeNull"
-    ],
     "create_allocation": [
       "anomalyDetection",
       "folderId",
@@ -141,11 +136,6 @@
       "config.limitAggregation",
       "config.limitByChange",
       "config.metricFilter.operand"
-    ],
-    "update_alert": [
-      "config.ignoreValuesRange",
-      "config.scopes[].caseInsensitive",
-      "config.scopes[].includeNull"
     ],
     "update_allocation": [
       "anomalyDetection",

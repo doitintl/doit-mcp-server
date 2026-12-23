@@ -263,6 +263,36 @@ describe("create_alert", () => {
             expect(createSuccessResponse).toHaveBeenCalledWith(expect.stringContaining("alert-new-1"));
         });
 
+        it("should forward ignoreValuesRange and scope matching options", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue(mockCreateAlertResponse);
+            const args = {
+                ...minimalCreateAlertArgs,
+                config: {
+                    ...minimalCreateAlertArgs.config,
+                    condition: "percentage-change",
+                    ignoreValuesRange: { lowerBound: 0, upperBound: 100 },
+                    scopes: [
+                        {
+                            id: "project_name",
+                            type: "fixed",
+                            mode: "contains",
+                            values: ["prod"],
+                            caseInsensitive: true,
+                            includeNull: true,
+                        },
+                    ],
+                },
+            };
+
+            await handleCreateAlertRequest(args, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(ALERTS_BASE_URL, mockToken, {
+                method: "POST",
+                body: args,
+                customerContext: undefined,
+            });
+        });
+
         it("should create an alert with only required fields", async () => {
             (makeDoitRequest as vi.Mock).mockResolvedValue(mockCreateAlertResponse);
 
@@ -621,6 +651,42 @@ describe("update_alert", () => {
                 customerContext: undefined,
             });
             expect(createSuccessResponse).toHaveBeenCalled();
+        });
+        it("should forward ignoreValuesRange and scope matching options", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue(mockUpdateAlertResponse);
+            const config = {
+                ignoreValuesRange: { lowerBound: 10, upperBound: 50 },
+                scopes: [
+                    {
+                        id: "service_description",
+                        type: "fixed",
+                        mode: "starts_with",
+                        values: ["Cloud"],
+                        caseInsensitive: true,
+                        includeNull: false,
+                    },
+                ],
+            };
+
+            await handleUpdateAlertRequest({ id: alertId, config }, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(`${ALERTS_BASE_URL}/${alertId}`, mockToken, {
+                method: "PATCH",
+                body: { config },
+                customerContext: undefined,
+            });
+        });
+
+        it("should send null to clear ignoreValuesRange", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue(mockUpdateAlertResponse);
+
+            await handleUpdateAlertRequest({ id: alertId, config: { ignoreValuesRange: null } }, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(`${ALERTS_BASE_URL}/${alertId}`, mockToken, {
+                method: "PATCH",
+                body: { config: { ignoreValuesRange: null } },
+                customerContext: undefined,
+            });
         });
     });
 
