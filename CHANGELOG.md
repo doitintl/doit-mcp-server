@@ -1,5 +1,26 @@
 # Changelog
 
+## v7.0.0 (2026-12-23)
+
+**Full diff:** [`v6.6.0...v7.0.0`](../../compare/v6.6.0...v7.0.0)
+
+### Features
+
+- feat: refresh generated OpenAPI spec snapshot (`a53fd1e`)
+
+### Chores
+
+- chore(deps): bump hono from 4.13.18 to 4.13.27 in /test/integration (`1036b65`)
+- chore(deps): bump vite from 8.3.5 to 8.4.5 (`6dce371`)
+- chore(deps): bump semver from 5.7.2 to 5.7.3 (`9910f61`)
+
+### Other Changes
+
+- test: drop create_datahub_dataset from the schema drift baseline (`b7f06c4`)
+- refactor(tools)!: serve 11 tools from the generated OpenAPI flow (`79f452d`)
+- test: fail on spec fields hand-written tools do not accept (`1cf0bf0`)
+- test: read allOf schemas and merge union variants in the tool surface walker (`08978fe`)
+- test: snapshot every tool and argument agents can call (`a5c5e51`)
 ## v6.6.0 (2026-12-17)
 
 **Full diff:** [`v6.5.0...v6.6.0`](../../compare/v6.5.0...v6.6.0)
