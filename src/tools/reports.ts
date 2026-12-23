@@ -1,12 +1,18 @@
 import { z } from "zod";
 import {
     AGGREGATION_VALUES,
+    COUNT_FIELD_TYPE_VALUES,
     DATA_SOURCE_VALUES,
     DIMENSION_TYPE_VALUES,
     DISPLAY_VALUES,
     FILTER_MODE_VALUES,
+    FORECAST_MODE_VALUES,
     LABEL_FONT_SIZE_VALUES,
     LAYOUT_VALUES,
+    LIMIT_AGGREGATION_VALUES,
+    LIMIT_BY_CHANGE_OPERATOR_VALUES,
+    LIMIT_BY_CHANGE_TYPE_VALUES,
+    METRIC_FILTER_OPERAND_VALUES,
     METRIC_FILTER_OPERATOR_VALUES,
     METRIC_TYPE_VALUES,
     NUMBER_SCALE_VALUES,
@@ -276,6 +282,13 @@ const ExternalConfigFilterSchema = z.object({
         .describe(
             "Stored dimension values to match exactly in 'is' mode (case-sensitive): provider IDs for cloud_provider, service names for service_description. get_dimension returns available values."
         ),
+    caseInsensitive: z
+        .boolean()
+        .optional()
+        .describe(
+            "Case-insensitive string matching. Applies only to starts_with, ends_with and contains modes. Defaults to false."
+        ),
+    includeNull: z.boolean().optional().describe("Also match rows where this dimension is null. Defaults to false."),
 });
 
 const ExternalConfigMetricFilterSchema = z.object({
@@ -286,6 +299,73 @@ const ExternalConfigMetricFilterSchema = z.object({
             `Comparison operator. Accepted values: ${formatEnumValues(METRIC_FILTER_OPERATOR_VALUES)}. gt (>), lt (<), lte (<=), gte (>=), b (between), nb (not between), e (equals), ne (not equals).`
         ),
     values: z.array(z.number()).describe("Values to compare against."),
+    operand: z
+        .enum(METRIC_FILTER_OPERAND_VALUES)
+        .optional()
+        .describe(
+            `Whether the threshold applies to each value or to the series total. Defaults to single_value. Accepted values: ${formatEnumValues(METRIC_FILTER_OPERAND_VALUES)}.`
+        ),
+});
+
+const CountFieldSchema = z.object({
+    id: z.string().describe("ID of the field whose distinct values are counted."),
+    type: z
+        .enum(COUNT_FIELD_TYPE_VALUES)
+        .describe(`Field type. Accepted values: ${formatEnumValues(COUNT_FIELD_TYPE_VALUES)}.`),
+});
+
+const LimitByChangeSchema = z.object({
+    metric: ExternalMetricSchema.describe(
+        "Metric the change is measured on. It must also be in config.metrics, or the API rejects the request with 400."
+    ),
+    changeType: z
+        .enum(LIMIT_BY_CHANGE_TYPE_VALUES)
+        .describe(
+            `Measure the change as a percentage or an absolute amount. Accepted values: ${formatEnumValues(LIMIT_BY_CHANGE_TYPE_VALUES)}.`
+        ),
+    operator: z
+        .enum(LIMIT_BY_CHANGE_OPERATOR_VALUES)
+        .describe(
+            `Comparison operator. Accepted values: ${formatEnumValues(LIMIT_BY_CHANGE_OPERATOR_VALUES)}. gt (>), gte (>=), lt (<), lte (<=), b (between), nb (not between).`
+        ),
+    values: z
+        .array(z.number())
+        .describe("Thresholds: one value for gt, gte, lt and lte; two ordered values for b and nb."),
+    includeIncompleteData: z.boolean().describe("Keep rows whose change could not be computed."),
+});
+
+const ForecastDateRangeSchema = z.object({
+    from: z.string().optional().describe("Start timestamp in RFC3339 format."),
+    to: z.string().optional().describe("End timestamp in RFC3339 format."),
+});
+
+const ForecastSettingsSchema = z.object({
+    mode: z
+        .enum(FORECAST_MODE_VALUES)
+        .optional()
+        .describe(
+            `Forecast the report total or each group separately. Defaults to totals. Accepted values: ${formatEnumValues(FORECAST_MODE_VALUES)}.`
+        ),
+    historicalTimeIntervals: z
+        .number()
+        .int()
+        .optional()
+        .describe(
+            "Number of past timeInterval periods the model learns from. Allowed: hour 2-1000, day 2-500, week 2-100, month 2-36, quarter 2-12, year 2-6."
+        ),
+    futureTimeIntervals: z
+        .number()
+        .int()
+        .optional()
+        .describe(
+            "Number of future timeInterval periods to forecast. Allowed: hour 1-1000, day 1-100, week 1-52, month 1-12, quarter 1-4, year 1-3."
+        ),
+    historicalCustomDateRange: ForecastDateRangeSchema.optional().describe(
+        "Past date range the model learns from. Takes precedence over historicalTimeIntervals."
+    ),
+    futureCustomDateRange: ForecastDateRangeSchema.optional().describe(
+        "Date range to forecast. Takes precedence over futureTimeIntervals and must fall within its allowed range."
+    ),
 });
 
 const LimitSchema = z.object({
@@ -432,10 +512,33 @@ const ReportConfigPatchSchema = z
         metricFilter: ExternalConfigMetricFilterSchema.optional().describe(
             "Filter to limit report rows by metric value."
         ),
+        limitByChange: LimitByChangeSchema.nullable()
+            .optional()
+            .describe(
+                "Keep only rows whose change between periods passes a threshold. Without secondaryTimeRange the change is between adjacent time buckets; with it, each row's primary-range total is compared with its secondary-range total. A report can set at most two of metricFilter, limitByChange and group limits. On update, omission keeps the stored value and null removes it."
+            ),
+        limitAggregation: z
+            .enum(LIMIT_AGGREGATION_VALUES)
+            .optional()
+            .describe(
+                `How rows excluded by metricFilter, limitByChange or group limits are shown. Must be none (the default) unless displayValues is actuals_only. Accepted values: ${formatEnumValues(LIMIT_AGGREGATION_VALUES)}.`
+            ),
         aggregation: z
             .enum(AGGREGATION_VALUES)
             .optional()
-            .describe(`How to aggregate data values. Accepted values: ${formatEnumValues(AGGREGATION_VALUES)}.`),
+            .describe(
+                `How to aggregate data values. count needs config.count. Accepted values: ${formatEnumValues(AGGREGATION_VALUES)}.`
+            ),
+        count: CountFieldSchema.nullable()
+            .optional()
+            .describe(
+                "Field whose distinct values are counted; applies only when aggregation is count. On update, omission keeps the stored field, null removes it, and setting another aggregation without count removes it."
+            ),
+        forecastSettings: ForecastSettingsSchema.nullable()
+            .optional()
+            .describe(
+                "Forecast settings. Supplying them turns on advancedAnalysis.forecast; {} uses the defaults. On update, omission keeps the stored settings and null turns forecasting off."
+            ),
         advancedAnalysis: AdvancedAnalysisSchema.optional().describe("Advanced analysis options."),
         timeInterval: z
             .enum(TIME_INTERVAL_VALUES)
