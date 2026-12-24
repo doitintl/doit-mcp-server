@@ -21,7 +21,6 @@ import {
 import { handleAnomaliesRequest, handleAnomalyRequest } from "../tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "../tools/assets.js";
 import { handleAskAvaSyncRequest } from "../tools/ava.js";
-import { handleGetAwsAccountRequest, handleGetCloudConnectSupportedFeaturesRequest } from "../tools/awsAccounts.js";
 import {
     handleCreateBudgetRequest,
     handleGetBudgetRequest,
@@ -46,20 +45,13 @@ import {
 import {
     handleBuildCloudflowRequest,
     handleCreateCloudFlowConnectionRequest,
-    handleGetCloudFlowConnectionRequest,
-    handleGetCloudFlowTemplateRequest,
-    handleListCloudFlowConnectionsRequest,
-    handleListCloudFlowsRequest,
-    handleListCloudFlowTemplatesRequest,
     handleRefineCloudflowRequest,
     handleTriggerCloudFlowRequest,
     handleUpdateCloudFlowConnectionRequest,
 } from "../tools/cloudflow.js";
 import { handleCloudIncidentRequest, handleCloudIncidentsRequest } from "../tools/cloudIncidents.js";
-import { handleGetCommitmentRequest, handleListCommitmentsRequest } from "../tools/commitmentManager.js";
 import { handleConfirmActionRequest } from "../tools/confirmAction.js";
 import {
-    handleCreateDatahubDatasetRequest,
     handleGetDatahubDatasetRequest,
     handleListDatahubDatasetsRequest,
     handleUpdateDatahubDatasetRequest,
@@ -104,7 +96,6 @@ import {
 } from "../tools/queryHelpers.js";
 import {
     handleCreateReportRequest,
-    handleGetReportConfigRequest,
     handleGetReportResultsRequest,
     handleReportsRequest,
     handleRunQueryRequest,
@@ -476,9 +467,6 @@ async function runOriginalDispatch(
         case "get_report_results":
             result = await handleGetReportResultsRequest(args, token);
             break;
-        case "get_report_config":
-            result = await handleGetReportConfigRequest(args, token);
-            break;
         case "create_report":
             result = await handleCreateReportRequest(args, token);
             break;
@@ -542,32 +530,17 @@ async function runOriginalDispatch(
         case "trigger_cloud_flow":
             result = await handleTriggerCloudFlowRequest(args, token);
             break;
-        case "list_cloudflow_connections":
-            result = await handleListCloudFlowConnectionsRequest(args, token);
-            break;
-        case "get_cloudflow_connection":
-            result = await handleGetCloudFlowConnectionRequest(args, token);
-            break;
         case "create_cloudflow_connection":
             result = await handleCreateCloudFlowConnectionRequest(args, token);
             break;
         case "update_cloudflow_connection":
             result = await handleUpdateCloudFlowConnectionRequest(args, token);
             break;
-        case "list_cloudflow_templates":
-            result = await handleListCloudFlowTemplatesRequest(args, token);
-            break;
-        case "get_cloudflow_template":
-            result = await handleGetCloudFlowTemplateRequest(args, token);
-            break;
         case "build_cloud_flow":
             result = await handleBuildCloudflowRequest(args, token, options?.onProgress);
             break;
         case "refine_cloudflow":
             result = await handleRefineCloudflowRequest(args, token, options?.onProgress);
-            break;
-        case "list_cloudflows":
-            result = await handleListCloudFlowsRequest(args, token);
             break;
         case "list_alerts":
             result = await handleListAlertsRequest(args, token);
@@ -633,12 +606,6 @@ async function runOriginalDispatch(
         case "update_folder":
             result = await handleUpdateFolderRequest(args, token);
             break;
-        case "get_aws_account":
-            result = await handleGetAwsAccountRequest(args, token);
-            break;
-        case "get_cloud_connect_supported_features":
-            result = await handleGetCloudConnectSupportedFeaturesRequest(args, token);
-            break;
         case "list_themes":
             result = await handleListThemesRequest(args, token);
             break;
@@ -659,9 +626,6 @@ async function runOriginalDispatch(
             break;
         case "get_datahub_dataset":
             result = await handleGetDatahubDatasetRequest(args, token);
-            break;
-        case "create_datahub_dataset":
-            result = await handleCreateDatahubDatasetRequest(args, token);
             break;
         case "update_datahub_dataset":
             result = await handleUpdateDatahubDatasetRequest(args, token);
@@ -716,12 +680,6 @@ async function runOriginalDispatch(
             break;
         case "update_annotation":
             result = await handleUpdateAnnotationRequest(args, token);
-            break;
-        case "list_commitments":
-            result = await handleListCommitmentsRequest(args, token);
-            break;
-        case "get_commitment":
-            result = await handleGetCommitmentRequest(args, token);
             break;
         case "ask_ava_sync":
             result = await handleAskAvaSyncRequest(args, token);

@@ -100113,7 +100113,7 @@
           "Insights"
         ],
         "summary": "List insights",
-        "description": "Returns a paginated list of insights with their aggregate summaries (savings, risk counts).\nUse query parameters to filter by status, category, provider, or priority.\nDoes not include individual resource-level results — use the resource-results endpoint for those.\n",
+        "description": "Returns a paginated list of insights with their aggregate summaries (savings, risk counts).\nUse query parameters to filter by status, category, provider, or priority.\nDoes not include individual resource-level results — use the resource-results endpoint for those.\nRequires the Insights Read Only, Insights Manager, or Cloud Analytics User permission.\nUser API tokens must include Insights Read Only or Insights Manager in their scope.\n",
         "operationId": "getInsightResults",
         "x-cli-name": "list-insights",
         "x-cli-aliases": [
@@ -100561,7 +100561,7 @@
           "Insights"
         ],
         "summary": "Create insights (batch)",
-        "description": "Creates or updates multiple insights in a single batch request.\nEach insight in the batch includes its metadata and resource results inline.\nFor granular control over insight metadata and resource results independently,\nuse the single-insight and resource-results endpoints instead.\n",
+        "description": "Creates or updates multiple insights in a single batch request.\nEach insight in the batch includes its metadata and resource results inline.\nFor granular control over insight metadata and resource results independently,\nuse the single-insight and resource-results endpoints instead.\nRequires the Insights Manager permission.\n",
         "operationId": "postInsightResults",
         "x-cli-name": "create-insights",
         "x-cli-aliases": [
@@ -100888,7 +100888,7 @@
           "Insights"
         ],
         "summary": "Delete insights (batch)",
-        "description": "Deletes all insights matching the specified key from the batch source.\nThis removes the insight and all its associated resource results.\nFor single-insight deletion, use `DELETE /source/{sourceID}/insight/{insightKey}` instead.\n",
+        "description": "Deletes all insights matching the specified key from the batch source.\nThis removes the insight and all its associated resource results.\nFor single-insight deletion, use `DELETE /source/{sourceID}/insight/{insightKey}` instead.\nRequires the Insights Manager permission.\n",
         "operationId": "deleteInsightResults",
         "x-cli-name": "delete-insights",
         "x-cli-aliases": [
@@ -100978,7 +100978,7 @@
           "Insights"
         ],
         "summary": "Retrieve an insight",
-        "description": "Returns the metadata and aggregate summary for a single insight identified by source and key.\nDoes not include individual resource-level results — use the resource-results endpoint for those.\n",
+        "description": "Returns the metadata and aggregate summary for a single insight identified by source and key.\nDoes not include individual resource-level results — use the resource-results endpoint for those.\nRequires the Insights Read Only, Insights Manager, or Cloud Analytics User permission.\nUser API tokens must include Insights Read Only or Insights Manager in their scope.\n",
         "operationId": "getInsightResult",
         "x-cli-name": "get-insight",
         "x-cli-aliases": [
@@ -101279,7 +101279,7 @@
           "Insights"
         ],
         "summary": "Create or update an insight",
-        "description": "Creates or updates a single insight for the given source and key.\nIf an insight with the same key already exists for the source, it will be updated.\nResource results are managed separately via the resource-results endpoint.\n",
+        "description": "Creates or updates a single insight for the given source and key.\nIf an insight with the same key already exists for the source, it will be updated.\nResource results are managed separately via the resource-results endpoint.\nRequires the Insights Manager permission.\n",
         "operationId": "postInsightResult",
         "x-cli-name": "create-insight",
         "x-cli-aliases": [
@@ -101663,7 +101663,7 @@
           "Insights"
         ],
         "summary": "Delete an insight",
-        "description": "Permanently deletes a single insight and all its associated resource results.\nOnly insights created via the public API can be deleted.\n",
+        "description": "Permanently deletes a single insight and all its associated resource results.\nOnly insights created via the public API can be deleted.\nRequires the Insights Manager permission.\n",
         "operationId": "deleteInsightResult",
         "x-cli-name": "delete-insight",
         "x-cli-aliases": [
@@ -101765,7 +101765,7 @@
           "Insights"
         ],
         "summary": "Update Insight Status",
-        "description": "Updates the display status (e.g. actionable, acknowledged, dismissed) of a single insight.\nOnly insights created via the public API can have their status changed.\nDeprecated: use the status field on the create/update insight endpoint instead.\n",
+        "description": "Updates the display status (e.g. actionable, acknowledged, dismissed) of a single insight.\nOnly insights created via the public API can have their status changed.\nDeprecated: use the status field on the create/update insight endpoint instead.\nRequires the Insights Manager permission.\n",
         "deprecated": true,
         "operationId": "updateInsightStatus",
         "parameters": [
@@ -101953,7 +101953,7 @@
           "Insights"
         ],
         "summary": "List resource results for an insight",
-        "description": "Returns a paginated list of individual resource-level results for a specific insight.\nEach resource result represents a single cloud resource (e.g. an EC2 instance, a GCS bucket)\naffected by the insight, along with its risk scores or potential savings.\n",
+        "description": "Returns a paginated list of individual resource-level results for a specific insight.\nEach resource result represents a single cloud resource (e.g. an EC2 instance, a GCS bucket)\naffected by the insight, along with its risk scores or potential savings.\nRequires the Insights Read Only, Insights Manager, or Cloud Analytics User permission.\nUser API tokens must include Insights Read Only or Insights Manager in their scope.\n",
         "operationId": "getInsightResourceResults",
         "x-cli-name": "list-insight-resource-results",
         "x-cli-aliases": [
@@ -102260,7 +102260,7 @@
           "Insights"
         ],
         "summary": "Replace resource results for an insight",
-        "description": "Replaces all resource results for the specified insight. Any existing unresolved resource results not present in the new set will be removed. The response includes server-computed fields (severity, resolved, enhancement) for each resource result. To delete all resource results, send an empty array.\n",
+        "description": "Replaces all resource results for the specified insight. Any existing unresolved resource results not present in the new set will be removed. The response includes server-computed fields (severity, resolved, enhancement) for each resource result. To delete all resource results, send an empty array. Requires the Insights Manager permission.\n",
         "operationId": "postInsightResourceResults",
         "x-cli-name": "replace-insight-resource-results",
         "x-cli-aliases": [

@@ -68,3 +68,44 @@ tool declaring `coversEndpoint` and that there are no duplicate `method:path` pa
 hand-written tools. It does **not** check that every hand-written tool that *should* declare
 `coversEndpoint` actually does — that's a judgment call made when the tool is written. When in
 doubt, grep `openapi.json` for the resource path before deciding whether to add the field.
+
+## The tool surface snapshot
+
+`src/__tests__/__snapshots__/toolSurface.json` lists every tool (hand-written and generated) with
+its arguments, their types and whether they are required. Nested fields appear as paths
+(`filters[].caseInsensitive`). `src/__tests__/toolSurface.test.ts` fails when the real tool list
+differs from it, so any added, removed or renamed tool or argument shows up as a reviewed diff.
+After an intended change, regenerate it with:
+
+```sh
+yarn vitest run -u src/__tests__/toolSurface.test.ts
+```
+
+The spec refresh workflow regenerates it before validating, so its PR shows what the new spec
+adds or removes.
+
+## Schema drift in hand-written tools
+
+A hand-written tool keeps its own input schema, so a field the API adds to its `coversEndpoint`
+operation is silently unavailable to agents until someone updates the tool.
+`src/__tests__/handWrittenSchemaDrift.test.ts` builds each covered operation's arguments the way
+the generator would and compares them with the tool's, nested fields included.
+
+The baseline `src/__tests__/__snapshots__/handWrittenSchemaDrift.json` lists the known gaps:
+
+- `missingFields`: per tool, spec request fields its input schema lacks. A missing object is
+  listed once, without its fields.
+- `uncheckedEndpoints`: covered endpoints the bundled spec does not expose as a generatable
+  operation, so the check cannot see them.
+
+The test fails on new drift and on a closed gap, so the baseline only changes in a reviewed
+diff. After adding the field to the tool, or to accept a gap on purpose, run:
+
+```sh
+yarn vitest run -u src/__tests__/handWrittenSchemaDrift.test.ts
+```
+
+A tool that exposes a spec field under another name on purpose (for example `key` for the
+`insightKey` path parameter) declares it in `ARGUMENT_RENAMES` in the test. The spec refresh
+workflow updates the baseline and lists new gaps in its PR body.
+

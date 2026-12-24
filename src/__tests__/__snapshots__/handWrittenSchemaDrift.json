@@ -1,0 +1,235 @@
+{
+  "missingFields": {
+    "create_alert": [
+      "config.ignoreValuesRange",
+      "config.scopes[].caseInsensitive",
+      "config.scopes[].includeNull"
+    ],
+    "create_allocation": [
+      "anomalyDetection",
+      "folderId",
+      "rule.components[].caseInsensitive",
+      "rule.components[].includeNull",
+      "rule.components[].inverse",
+      "rule.validityPeriods",
+      "rule.valueExtraction",
+      "rules[].components[].caseInsensitive",
+      "rules[].components[].includeNull",
+      "rules[].components[].inverse",
+      "rules[].validityPeriods",
+      "rules[].valueExtraction",
+      "splits"
+    ],
+    "create_budget": [
+      "allowGrowth",
+      "dataSource",
+      "rollover",
+      "scopes[].caseInsensitive",
+      "scopes[].includeNull"
+    ],
+    "create_cloudflow_connection": [
+      "awsConfig.permissions.actions",
+      "awsConfig.permissions.awsManagedPolicies"
+    ],
+    "create_report": [
+      "config.count",
+      "config.filters[].caseInsensitive",
+      "config.filters[].includeNull",
+      "config.forecastSettings",
+      "config.limitAggregation",
+      "config.limitByChange",
+      "config.metricFilter.operand"
+    ],
+    "create_ticket": [
+      "ticket.requester"
+    ],
+    "get_anomalies": [
+      "filter",
+      "includeNotifications",
+      "maxCreationTime",
+      "maxResults",
+      "minCreationTime",
+      "sortBy",
+      "sortOrder"
+    ],
+    "get_cloud_diagram_components": [
+      "alarms_count",
+      "combiner",
+      "components",
+      "element",
+      "exclude_default_vpc",
+      "exclude_empty_subnets",
+      "external",
+      "group",
+      "issues_count",
+      "link",
+      "node_type",
+      "note",
+      "scheme",
+      "statussheet",
+      "template",
+      "type"
+    ],
+    "get_cloud_incidents": [
+      "maxCreationTime",
+      "maxResults",
+      "minCreationTime"
+    ],
+    "get_report_results": [
+      "endDate",
+      "startDate",
+      "timeRange"
+    ],
+    "invite_user": [
+      "firstName",
+      "jobTitle",
+      "lastName"
+    ],
+    "list_alerts": [
+      "nameContains"
+    ],
+    "list_allocations": [
+      "filter",
+      "maxResults",
+      "nameContains",
+      "sortBy",
+      "sortOrder"
+    ],
+    "list_budgets": [
+      "nameContains"
+    ],
+    "list_dimensions": [
+      "maxResults",
+      "sortBy",
+      "sortOrder"
+    ],
+    "list_invoices": [
+      "filter",
+      "maxCreationTime",
+      "maxResults",
+      "minCreationTime"
+    ],
+    "list_labels": [
+      "nameContains"
+    ],
+    "list_optimization_recommendations": [
+      "cloudFlows",
+      "cloudProvider",
+      "source",
+      "tag"
+    ],
+    "list_reports": [
+      "maxCreationTime",
+      "maxResults",
+      "minCreationTime",
+      "nameContains"
+    ],
+    "list_tickets": [
+      "filter",
+      "maxCreationTime",
+      "maxResults",
+      "minCreationTime"
+    ],
+    "list_users": [
+      "email"
+    ],
+    "run_query": [
+      "config.count",
+      "config.filters[].caseInsensitive",
+      "config.filters[].includeNull",
+      "config.forecastSettings",
+      "config.limitAggregation",
+      "config.limitByChange",
+      "config.metricFilter.operand"
+    ],
+    "update_alert": [
+      "config.ignoreValuesRange",
+      "config.scopes[].caseInsensitive",
+      "config.scopes[].includeNull"
+    ],
+    "update_allocation": [
+      "anomalyDetection",
+      "folderId",
+      "rule.components[].caseInsensitive",
+      "rule.components[].includeNull",
+      "rule.components[].inverse",
+      "rule.validityPeriods",
+      "rule.valueExtraction",
+      "rules[].components[].caseInsensitive",
+      "rules[].components[].includeNull",
+      "rules[].components[].inverse",
+      "rules[].validityPeriods",
+      "rules[].valueExtraction",
+      "splits"
+    ],
+    "update_budget": [
+      "allowGrowth",
+      "dataSource",
+      "rollover",
+      "scopes[].caseInsensitive",
+      "scopes[].includeNull"
+    ],
+    "update_cloudflow_connection": [
+      "awsConfig.permissions.actions",
+      "awsConfig.permissions.awsManagedPolicies"
+    ],
+    "update_datahub_dataset": [
+      "anomalyDetection"
+    ],
+    "update_report": [
+      "config.count",
+      "config.filters[].caseInsensitive",
+      "config.filters[].includeNull",
+      "config.forecastSettings",
+      "config.limitAggregation",
+      "config.limitByChange",
+      "config.metricFilter.operand"
+    ],
+    "update_user": [
+      "jobTitle"
+    ]
+  },
+  "uncheckedEndpoints": {
+    "build_cloud_flow": [
+      "post:/cloudflow/v1/flows/actions/build"
+    ],
+    "get_cloud_connect_requirements": [
+      "post:/onboarding/v2/cloud-connect/aws/requirements",
+      "post:/onboarding/v2/cloud-connect/azure/requirements",
+      "post:/onboarding/v2/cloud-connect/gcp/requirements"
+    ],
+    "get_cloud_connection": [
+      "get:/onboarding/v2/cloud-connect/aws/accounts/{id}",
+      "get:/onboarding/v2/cloud-connect/azure/management-groups/{id}",
+      "get:/onboarding/v2/cloud-connect/gcp/connections/{id}"
+    ],
+    "list_cloud_connections": [
+      "get:/onboarding/v2/cloud-connect/aws/accounts",
+      "get:/onboarding/v2/cloud-connect/azure/management-groups",
+      "get:/onboarding/v2/cloud-connect/gcp/connections"
+    ],
+    "refine_cloudflow": [
+      "post:/cloudflow/v1/flows/{flowId}/actions/refine"
+    ],
+    "register_cloud_connection": [
+      "post:/onboarding/v2/cloud-connect/aws/accounts",
+      "post:/onboarding/v2/cloud-connect/azure/management-groups",
+      "post:/onboarding/v2/cloud-connect/gcp/connections"
+    ],
+    "remove_cloud_connection": [
+      "delete:/onboarding/v2/cloud-connect/aws/accounts/{id}",
+      "delete:/onboarding/v2/cloud-connect/azure/management-groups/{id}",
+      "delete:/onboarding/v2/cloud-connect/gcp/connections/{id}"
+    ],
+    "update_cloud_connection": [
+      "patch:/onboarding/v2/cloud-connect/aws/accounts/{id}",
+      "patch:/onboarding/v2/cloud-connect/azure/management-groups/{id}",
+      "patch:/onboarding/v2/cloud-connect/gcp/connections/{id}"
+    ],
+    "verify_cloud_connect": [
+      "post:/onboarding/v2/cloud-connect/aws/accounts/{id}/actions/verify",
+      "post:/onboarding/v2/cloud-connect/azure/management-groups/{id}/actions/verify",
+      "post:/onboarding/v2/cloud-connect/gcp/connections/{id}/actions/verify"
+    ]
+  }
+}
