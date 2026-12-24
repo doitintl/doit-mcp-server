@@ -99,6 +99,39 @@ describe("request failures", () => {
         });
     });
 
+    it.each([
+        {
+            name: "makeConsoleRequest",
+            body: "{}",
+            request: (util: typeof import("../util.js")) =>
+                util.makeConsoleRequest("/api/test?customerContext=private-customer", TOKEN),
+        },
+        {
+            name: "makeDoitSSERequest",
+            body: "data: {}\n\n",
+            request: async (util: typeof import("../util.js")) => {
+                for await (const _event of util.makeDoitSSERequest(
+                    `${URL}?customerContext=private-customer`,
+                    {},
+                    TOKEN
+                )) {
+                    // consume the stream so the request completes
+                }
+            },
+        },
+    ])("$name does not log the request URL at trace level", async ({ body, request }) => {
+        vi.stubEnv("DOIT_DEBUG_LEVEL", "3");
+        vi.resetModules();
+        const util = await import("../util.js");
+        const log = vi.spyOn(console, "error").mockImplementation(() => {});
+        respond(body, 200);
+
+        await request(util);
+
+        expect(log).toHaveBeenCalled();
+        expect(JSON.stringify(log.mock.calls)).not.toContain("private-customer");
+    });
+
     it("does not wait for a diagnostic stream's cancellation to settle", async () => {
         const cancel = vi.fn(() => new Promise<void>(() => {}));
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 502, body: { cancel } }));
