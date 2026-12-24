@@ -236,6 +236,35 @@ describe("Write-gated tool approval flow (stdio)", () => {
         expect(getTextContent(replayed)).toContain("Approval token unknown or expired");
     });
 
+    it("reports a duplicate create_composer_recipe save as an error that names its code", async () => {
+        const recipe = { title: "Idle instances", query: {} };
+        const duplicateProblem = {
+            title: "Duplicate recipe save",
+            status: 409,
+            detail: "This actor saved an identical recipe within the last five minutes.",
+            code: "composer-api.duplicate_recipe_save",
+            retryable: false,
+            recipeId: 321,
+        };
+        let saveCount = 0;
+        mswServer.use(
+            http.post("https://api.doit.com/insights/v2/recipes", () => {
+                saveCount += 1;
+                return HttpResponse.json(duplicateProblem, { status: 409 });
+            })
+        );
+
+        const staged = await rawClient.callTool({ name: "create_composer_recipe", arguments: { recipe } });
+        const { approvalToken } = JSON.parse(getTextContent(staged));
+        const confirmed = await rawClient.callTool({ name: "confirm_action", arguments: { approvalToken } });
+
+        const errorText = getTextContent(confirmed);
+        expect(confirmed.isError).toBe(true);
+        expect(errorText).toContain("HTTP 409");
+        expect(errorText).toContain("composer-api.duplicate_recipe_save");
+        expect(saveCount).toBe(1);
+    });
+
     it("the auto-confirm test helper transparently completes a gated DELETE", async () => {
         const { client, cleanup: cleanupWrapped } = await createTestClient();
         try {

@@ -43,10 +43,16 @@ no separate model or service writes it.
    completed `provider` is `general`: that recipe is saved, but the scanner skips it.
    `list_composer_recipes` shows a recipe only after a scan reports results for it.
 
-Save is not idempotent and takes no `Idempotency-Key`. A `502` with code
-`composer-api.save_outcome_unknown` means the recipe may have been saved, and the API can't
-confirm it: there is no lookup by recipe ID, and `list_composer_recipes` doesn't show the recipe
-until a scan reports results. Don't save again automatically; ask the user to look for the recipe
+For five minutes after a save, saving the same recipe again as the same user returns `409` with
+code `composer-api.duplicate_recipe_save` and creates nothing. Treat it as already saved. The tool
+error doesn't include the existing recipe's ID, so point the user to the Console's Composer recipe
+list, and don't change the recipe just to get past it. Changing only `isPublic`, property order or
+string escaping still counts as the same recipe. After five minutes the same save creates another
+recipe; there is no `Idempotency-Key`.
+
+A `502` on a save means the recipe may have been saved, and the API can't confirm it: there is no
+lookup by recipe ID, and `list_composer_recipes` doesn't show the recipe until a scan reports
+results. Don't save again automatically; ask the user to look for the recipe
 in the Console's Composer recipe list first. A `503` means nothing was saved and the request is
 safe to retry; treat any other `5xx` on a save as an unknown outcome. A `429` includes
 `Retry-After`.
@@ -108,7 +114,7 @@ A save sends the same `recipe`, omits `dryRun`, and adds top-level visibility:
 
 A body-level `id` next to `recipe`, or a `recipe` that isn't an object, returns `400` in both
 modes. An `id` inside `recipe` is reported as `recipe.id_not_allowed` in a dry run and returns
-`400` on save. `subscribed` is accepted and ignored.
+`400` on save. `subscribed` is accepted and ignored. An unknown query parameter returns `400`.
 
 Caller-authored recipe fields:
 
@@ -120,11 +126,13 @@ Caller-authored recipe fields:
 | `pillar` | Required by validation: at least one of `Security`, `Cost`, `Operations`, `Performance`. A missing one is `/pillar`, `recipe.pillar_required`. Duplicates are dropped. |
 | `standard` | Optional compliance standard strings. Duplicates are dropped. |
 | `query` | Required: one to 20 nodes, keyed by node ID. |
-| `issuedResource` | Optional query-node key for the findings. Defaults to the first key of `query`; a value that isn't a key of `query` is replaced by it. |
+| `issuedResource` | Optional query-node key for the findings. Defaults to the first key of `query`; a value that isn't a key of `query` is replaced by it. At most 255 characters. |
 | `issuedResourceClass` | Ignored; the class comes from the `issuedResource` node. A non-string value is `recipe.field_invalid`. |
 | `remediationSteps` | Optional manual remediation instructions. |
 | `impactExplanation` | Optional explanation of the impact. |
-| `referenceUrl` | Optional remediation reference URL string. |
+| `referenceUrl` | Optional remediation link. Must start with `http://` or `https://` and contain no spaces, or it is `recipe.reference_url_invalid`. A blank value counts as missing. |
+
+Text can't contain a NUL character or an incomplete Unicode character, such as half an emoji.
 
 Defaults for `severity`, `description`, and `issuedResource` are applied without an error or
 warning; check the completed recipe to see them.
@@ -163,7 +171,9 @@ the Console sends them empty when unused:
 }
 ```
 
-The node's key in `query` must equal `id`. `resourceClass` comes from the index. Filter group
+The node's key in `query` must equal `id` and can't contain `~` (`node.id_invalid`). A node field
+the scanner doesn't use, such as a misspelled `propertiez`, is only a `node.field_unknown`
+warning, so fix it before saving: the scanner ignores that filter. `resourceClass` comes from the index. Filter group
 `id`s are integers, `operator` is `and` or `or`, and each property filter's `group` is the `id` of
 its filter group. `childrenGroups` can contain nested groups with the same `id`, `operator`, and
 `childrenGroups` shape.
@@ -201,7 +211,9 @@ isn't accepted there.
 A property condition's fields depend on the property's `type` in the class schema:
 
 - `number`: `negate`, `operator` (`=`, `>=`, or `<=`), and a number `value`.
-- `string`: `negate`, `operator` (`=` or `RegEx`), and a string or integer `value`.
+- `string`: `negate`, `operator` (`=` or `RegEx`), and a string or integer `value`. A `RegEx`
+  value is a Python regular expression, not a glob: use `prod`, not `*prod*`. Avoid nested
+  repeats such as `(a+)+$`: they pass validation but can be very slow to scan.
 - `boolean`: a boolean `value` and no `operator`.
 - `datetime` and `timestamp`: `negate`, plus `relation`, `unit`, and an integer `value` as in a
   timespan.
@@ -213,6 +225,16 @@ condition; the other fields are then ignored. Conditions also accept the schema'
 Relations are keyed by a relation `key` from the class schema. Set every relation filter's `negate`
 to `false`; `true` is a validation error. Relation property filters use the same property-filter
 shape. Omit `groupBy` from every query node; it returns `query.group_by_unsupported`.
+
+Comparisons are keyed by this node's property `key`, then by the other node's key in `query`, then
+by that node's property `key`. Each one holds an `operator`:
+
+- Both properties must have the same `type`; `datetime` and `timestamp` count as the same
+  (`comparison.types_mismatch`).
+- `string` and `boolean` properties take only `=` and `!=`. `number`, `datetime` and `timestamp`
+  also take `>`, `<`, `>=`, and `<=`.
+- Two query nodes can have only one comparison between the same node classes
+  (`comparison.duplicate`). The node class is the part of a property `key` before the last `/`.
 
 ## Worked example: unfiltered EC2 findings
 
@@ -307,7 +329,9 @@ from the current schema response when validating.
 
 ## Multiple nodes and providers
 
-Use unique node keys, node IDs, and filter group IDs. Set `issuedResource` to the node whose
+Use unique node keys, node IDs, and filter group IDs. Link every node to the others, directly or
+through another node, with a relation or a comparison. An unlinked node is `query.disconnected`,
+reported only once the rest of the query is valid, so run the dry run again after other fixes. Set `issuedResource` to the node whose
 findings the recipe should produce; otherwise it defaults to the first key of `query`. Completion
 derives the provider shared by the query's resource classes, or `general` when they differ or none
 is known. A `general` recipe is valid and can be saved, but the scanner skips it, so it never
@@ -320,16 +344,18 @@ doesn't, so check the dry-run warnings before saving. The provider is derived ag
 - Completed recipe: also at most 64 KiB. It is larger than the request because completion adds
   `visualizationState`; one over the limit is reported as `recipe.body_too_large` at the path
   `""`.
-- Query: 1 to 20 nodes.
+- Query: 1 to 20 nodes, nested at most 32 levels deep (`query.too_deep`).
+- Regular expressions: at most 1,000 characters each, and 4,000 in total for a recipe's different
+  ones (`property.pattern_too_long`). One Python can't compile is `property.pattern_invalid`.
 - Resource-class index: 50 classes per page by default, 100 maximum.
 - Resource-class detail: use the default `compact` view; `full` can exceed the MCP result cap.
 - MCP tool result: keep each response below 140,000 characters.
-- Rate limits: dry runs and saves have separate per-user limits, by default 30 dry runs and 10
+- Rate limits: dry runs and saves have separate per-user limits, currently 15 dry runs and 5
   saves per minute. Exceeding one returns `429` with `Retry-After`.
 - Approval token: one use, one caller, five minutes.
 
 Validation errors are returned together with JSON Pointer `path` (relative to `recipe`; `/isPublic`
 points to the top-level field), stable `code`, and readable `message` fields. An invalid recipe on
-save returns `400 validation_failed` with the same `errors[]` and saves nothing; fix the paths and
-validate again instead of retrying. Other save refusals return `400 validation_failed` with an
+save returns `400 validation_failed` and saves nothing. That tool error has only the first five
+messages, without paths, so run a dry run to see every path instead of retrying the save. Other save refusals return `400 validation_failed` with an
 empty or missing `errors` list, or `403`.

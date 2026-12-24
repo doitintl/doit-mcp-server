@@ -437,6 +437,27 @@
       "name": "string (required)"
     }
   },
+  "create_composer_recipe": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "dryRun": "boolean",
+      "isPublic": "boolean",
+      "recipe": "object (required)",
+      "recipe.description": "string",
+      "recipe.impactExplanation": "string",
+      "recipe.issuedResource": "string",
+      "recipe.issuedResourceClass": "string",
+      "recipe.pillar": "array<enum>",
+      "recipe.query": "object (required)",
+      "recipe.referenceUrl": "string",
+      "recipe.remediationSteps": "string",
+      "recipe.severity": "enum",
+      "recipe.standard": "array<string>",
+      "recipe.title": "string",
+      "subscribed": "boolean"
+    }
+  },
   "create_custom_metric": {
     "source": "generated",
     "arguments": {
@@ -1526,6 +1547,14 @@
       "policyId": "string (required)"
     }
   },
+  "get_composer_resource_class_schema": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "resourceClass": "string (required)",
+      "view": "enum"
+    }
+  },
   "get_contract": {
     "source": "generated",
     "arguments": {
@@ -2308,6 +2337,15 @@
       "pageToken": "string",
       "sortBy": "enum",
       "sortOrder": "enum"
+    }
+  },
+  "list_composer_resource_classes": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "maxResults": "number",
+      "pageToken": "string",
+      "provider": "string"
     }
   },
   "list_contract_templates": {
