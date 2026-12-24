@@ -40323,8 +40323,48 @@
                         "description": "Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
                       },
                       "billingProfile": {
-                        "type": "object",
-                        "description": "The billing profile (name, country, state, city, address, zip). Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "properties": {
+                              "currency": {
+                                "allOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                    "enum": [
+                                      "USD",
+                                      "ILS",
+                                      "EUR",
+                                      "AUD",
+                                      "CAD",
+                                      "GBP",
+                                      "DKK",
+                                      "NOK",
+                                      "SEK",
+                                      "BRL",
+                                      "SGD",
+                                      "CHF",
+                                      "MYR",
+                                      "TWD",
+                                      "EGP",
+                                      "ZAR",
+                                      "JPY",
+                                      "IDR",
+                                      "AED",
+                                      "MXN",
+                                      "THB",
+                                      "COP"
+                                    ]
+                                  }
+                                ],
+                                "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+                              }
+                            }
+                          }
+                        ],
+                        "description": "The billing profile (name, country, state, city, address, zip) and the invoicing currency. The address fields are required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
                       },
                       "managementAccounts": {
                         "type": "array",
@@ -40357,54 +40397,97 @@
                               "type": "array",
                               "nullable": true,
                               "items": {
-                                "type": "object",
-                                "properties": {
-                                  "name": {
-                                    "type": "string"
-                                  },
-                                  "percentageChange": {
-                                    "type": "number",
-                                    "format": "double",
-                                    "nullable": true
-                                  },
-                                  "unitPrice": {
-                                    "type": "number",
-                                    "format": "double",
-                                    "nullable": true
-                                  },
-                                  "filters": {
-                                    "type": "array",
-                                    "nullable": true,
-                                    "items": {
-                                      "type": "object",
-                                      "additionalProperties": true
+                                "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+                                "allOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "percentageChange": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "nullable": true
+                                      },
+                                      "unitPrice": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "nullable": true
+                                      },
+                                      "filters": {
+                                        "type": "array",
+                                        "nullable": true,
+                                        "items": {
+                                          "type": "object",
+                                          "additionalProperties": true
+                                        }
+                                      },
+                                      "formula": {
+                                        "type": "string"
+                                      },
+                                      "cloud": {
+                                        "type": "string"
+                                      },
+                                      "lineItemDescription": {
+                                        "type": "string",
+                                        "nullable": true
+                                      },
+                                      "applyInLine": {
+                                        "type": "boolean"
+                                      },
+                                      "includeCredits": {
+                                        "type": "boolean"
+                                      },
+                                      "applyAWSEligibleDiscount": {
+                                        "type": "boolean"
+                                      },
+                                      "isEDPDiscount": {
+                                        "type": "boolean",
+                                        "default": false,
+                                        "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                      }
                                     }
                                   },
-                                  "formula": {
-                                    "type": "string"
-                                  },
-                                  "cloud": {
-                                    "type": "string"
-                                  },
-                                  "lineItemDescription": {
-                                    "type": "string",
-                                    "nullable": true
-                                  },
-                                  "applyInLine": {
-                                    "type": "boolean"
-                                  },
-                                  "includeCredits": {
-                                    "type": "boolean"
-                                  },
-                                  "applyAWSEligibleDiscount": {
-                                    "type": "boolean"
-                                  },
-                                  "isEDPDiscount": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "currency": {
+                                        "allOf": [
+                                          {
+                                            "type": "string",
+                                            "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                            "enum": [
+                                              "USD",
+                                              "ILS",
+                                              "EUR",
+                                              "AUD",
+                                              "CAD",
+                                              "GBP",
+                                              "DKK",
+                                              "NOK",
+                                              "SEK",
+                                              "BRL",
+                                              "SGD",
+                                              "CHF",
+                                              "MYR",
+                                              "TWD",
+                                              "EGP",
+                                              "ZAR",
+                                              "JPY",
+                                              "IDR",
+                                              "AED",
+                                              "MXN",
+                                              "THB",
+                                              "COP"
+                                            ]
+                                          }
+                                        ],
+                                        "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                                      }
+                                    }
                                   }
-                                }
+                                ]
                               }
                             }
                           }
@@ -40413,7 +40496,44 @@
                       "customLineItems": {
                         "type": "array",
                         "items": {
-                          "type": "object"
+                          "type": "object",
+                          "description": "A custom line item.",
+                          "additionalProperties": true,
+                          "properties": {
+                            "currency": {
+                              "allOf": [
+                                {
+                                  "type": "string",
+                                  "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                  "enum": [
+                                    "USD",
+                                    "ILS",
+                                    "EUR",
+                                    "AUD",
+                                    "CAD",
+                                    "GBP",
+                                    "DKK",
+                                    "NOK",
+                                    "SEK",
+                                    "BRL",
+                                    "SGD",
+                                    "CHF",
+                                    "MYR",
+                                    "TWD",
+                                    "EGP",
+                                    "ZAR",
+                                    "JPY",
+                                    "IDR",
+                                    "AED",
+                                    "MXN",
+                                    "THB",
+                                    "COP"
+                                  ]
+                                }
+                              ],
+                              "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+                            }
+                          }
                         }
                       }
                     }
@@ -40674,7 +40794,43 @@
                                 "nullable": true
                               },
                               "billingProfile": {
-                                "type": "object"
+                                "type": "object",
+                                "additionalProperties": true,
+                                "properties": {
+                                  "currency": {
+                                    "allOf": [
+                                      {
+                                        "type": "string",
+                                        "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                        "enum": [
+                                          "USD",
+                                          "ILS",
+                                          "EUR",
+                                          "AUD",
+                                          "CAD",
+                                          "GBP",
+                                          "DKK",
+                                          "NOK",
+                                          "SEK",
+                                          "BRL",
+                                          "SGD",
+                                          "CHF",
+                                          "MYR",
+                                          "TWD",
+                                          "EGP",
+                                          "ZAR",
+                                          "JPY",
+                                          "IDR",
+                                          "AED",
+                                          "MXN",
+                                          "THB",
+                                          "COP"
+                                        ]
+                                      }
+                                    ],
+                                    "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+                                  }
+                                }
                               },
                               "invoicesEmail": {
                                 "type": "string",
@@ -40719,54 +40875,97 @@
                                       "type": "array",
                                       "nullable": true,
                                       "items": {
-                                        "type": "object",
-                                        "properties": {
-                                          "name": {
-                                            "type": "string"
-                                          },
-                                          "percentageChange": {
-                                            "type": "number",
-                                            "format": "double",
-                                            "nullable": true
-                                          },
-                                          "unitPrice": {
-                                            "type": "number",
-                                            "format": "double",
-                                            "nullable": true
-                                          },
-                                          "filters": {
-                                            "type": "array",
-                                            "nullable": true,
-                                            "items": {
-                                              "type": "object",
-                                              "additionalProperties": true
+                                        "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+                                        "allOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "name": {
+                                                "type": "string"
+                                              },
+                                              "percentageChange": {
+                                                "type": "number",
+                                                "format": "double",
+                                                "nullable": true
+                                              },
+                                              "unitPrice": {
+                                                "type": "number",
+                                                "format": "double",
+                                                "nullable": true
+                                              },
+                                              "filters": {
+                                                "type": "array",
+                                                "nullable": true,
+                                                "items": {
+                                                  "type": "object",
+                                                  "additionalProperties": true
+                                                }
+                                              },
+                                              "formula": {
+                                                "type": "string"
+                                              },
+                                              "cloud": {
+                                                "type": "string"
+                                              },
+                                              "lineItemDescription": {
+                                                "type": "string",
+                                                "nullable": true
+                                              },
+                                              "applyInLine": {
+                                                "type": "boolean"
+                                              },
+                                              "includeCredits": {
+                                                "type": "boolean"
+                                              },
+                                              "applyAWSEligibleDiscount": {
+                                                "type": "boolean"
+                                              },
+                                              "isEDPDiscount": {
+                                                "type": "boolean",
+                                                "default": false,
+                                                "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                              }
                                             }
                                           },
-                                          "formula": {
-                                            "type": "string"
-                                          },
-                                          "cloud": {
-                                            "type": "string"
-                                          },
-                                          "lineItemDescription": {
-                                            "type": "string",
-                                            "nullable": true
-                                          },
-                                          "applyInLine": {
-                                            "type": "boolean"
-                                          },
-                                          "includeCredits": {
-                                            "type": "boolean"
-                                          },
-                                          "applyAWSEligibleDiscount": {
-                                            "type": "boolean"
-                                          },
-                                          "isEDPDiscount": {
-                                            "type": "boolean",
-                                            "default": false,
-                                            "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "currency": {
+                                                "allOf": [
+                                                  {
+                                                    "type": "string",
+                                                    "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                                    "enum": [
+                                                      "USD",
+                                                      "ILS",
+                                                      "EUR",
+                                                      "AUD",
+                                                      "CAD",
+                                                      "GBP",
+                                                      "DKK",
+                                                      "NOK",
+                                                      "SEK",
+                                                      "BRL",
+                                                      "SGD",
+                                                      "CHF",
+                                                      "MYR",
+                                                      "TWD",
+                                                      "EGP",
+                                                      "ZAR",
+                                                      "JPY",
+                                                      "IDR",
+                                                      "AED",
+                                                      "MXN",
+                                                      "THB",
+                                                      "COP"
+                                                    ]
+                                                  }
+                                                ],
+                                                "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                                              }
+                                            }
                                           }
-                                        }
+                                        ]
                                       }
                                     }
                                   }
@@ -40775,7 +40974,44 @@
                               "customLineItems": {
                                 "type": "array",
                                 "items": {
-                                  "type": "object"
+                                  "type": "object",
+                                  "description": "A custom line item.",
+                                  "additionalProperties": true,
+                                  "properties": {
+                                    "currency": {
+                                      "allOf": [
+                                        {
+                                          "type": "string",
+                                          "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                          "enum": [
+                                            "USD",
+                                            "ILS",
+                                            "EUR",
+                                            "AUD",
+                                            "CAD",
+                                            "GBP",
+                                            "DKK",
+                                            "NOK",
+                                            "SEK",
+                                            "BRL",
+                                            "SGD",
+                                            "CHF",
+                                            "MYR",
+                                            "TWD",
+                                            "EGP",
+                                            "ZAR",
+                                            "JPY",
+                                            "IDR",
+                                            "AED",
+                                            "MXN",
+                                            "THB",
+                                            "COP"
+                                          ]
+                                        }
+                                      ],
+                                      "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+                                    }
+                                  }
                                 }
                               }
                             }
@@ -40924,8 +41160,48 @@
                     "description": "Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
                   },
                   "billingProfile": {
-                    "type": "object",
-                    "description": "The billing profile (name, country, state, city, address, zip). Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "currency": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                "enum": [
+                                  "USD",
+                                  "ILS",
+                                  "EUR",
+                                  "AUD",
+                                  "CAD",
+                                  "GBP",
+                                  "DKK",
+                                  "NOK",
+                                  "SEK",
+                                  "BRL",
+                                  "SGD",
+                                  "CHF",
+                                  "MYR",
+                                  "TWD",
+                                  "EGP",
+                                  "ZAR",
+                                  "JPY",
+                                  "IDR",
+                                  "AED",
+                                  "MXN",
+                                  "THB",
+                                  "COP"
+                                ]
+                              }
+                            ],
+                            "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+                          }
+                        }
+                      }
+                    ],
+                    "description": "The billing profile (name, country, state, city, address, zip) and the invoicing currency. The address fields are required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
                   },
                   "managementAccounts": {
                     "type": "array",
@@ -40958,54 +41234,97 @@
                           "type": "array",
                           "nullable": true,
                           "items": {
-                            "type": "object",
-                            "properties": {
-                              "name": {
-                                "type": "string"
-                              },
-                              "percentageChange": {
-                                "type": "number",
-                                "format": "double",
-                                "nullable": true
-                              },
-                              "unitPrice": {
-                                "type": "number",
-                                "format": "double",
-                                "nullable": true
-                              },
-                              "filters": {
-                                "type": "array",
-                                "nullable": true,
-                                "items": {
-                                  "type": "object",
-                                  "additionalProperties": true
+                            "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "percentageChange": {
+                                    "type": "number",
+                                    "format": "double",
+                                    "nullable": true
+                                  },
+                                  "unitPrice": {
+                                    "type": "number",
+                                    "format": "double",
+                                    "nullable": true
+                                  },
+                                  "filters": {
+                                    "type": "array",
+                                    "nullable": true,
+                                    "items": {
+                                      "type": "object",
+                                      "additionalProperties": true
+                                    }
+                                  },
+                                  "formula": {
+                                    "type": "string"
+                                  },
+                                  "cloud": {
+                                    "type": "string"
+                                  },
+                                  "lineItemDescription": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "applyInLine": {
+                                    "type": "boolean"
+                                  },
+                                  "includeCredits": {
+                                    "type": "boolean"
+                                  },
+                                  "applyAWSEligibleDiscount": {
+                                    "type": "boolean"
+                                  },
+                                  "isEDPDiscount": {
+                                    "type": "boolean",
+                                    "default": false,
+                                    "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                  }
                                 }
                               },
-                              "formula": {
-                                "type": "string"
-                              },
-                              "cloud": {
-                                "type": "string"
-                              },
-                              "lineItemDescription": {
-                                "type": "string",
-                                "nullable": true
-                              },
-                              "applyInLine": {
-                                "type": "boolean"
-                              },
-                              "includeCredits": {
-                                "type": "boolean"
-                              },
-                              "applyAWSEligibleDiscount": {
-                                "type": "boolean"
-                              },
-                              "isEDPDiscount": {
-                                "type": "boolean",
-                                "default": false,
-                                "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "allOf": [
+                                      {
+                                        "type": "string",
+                                        "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                        "enum": [
+                                          "USD",
+                                          "ILS",
+                                          "EUR",
+                                          "AUD",
+                                          "CAD",
+                                          "GBP",
+                                          "DKK",
+                                          "NOK",
+                                          "SEK",
+                                          "BRL",
+                                          "SGD",
+                                          "CHF",
+                                          "MYR",
+                                          "TWD",
+                                          "EGP",
+                                          "ZAR",
+                                          "JPY",
+                                          "IDR",
+                                          "AED",
+                                          "MXN",
+                                          "THB",
+                                          "COP"
+                                        ]
+                                      }
+                                    ],
+                                    "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                                  }
+                                }
                               }
-                            }
+                            ]
                           }
                         }
                       }
@@ -41014,7 +41333,44 @@
                   "customLineItems": {
                     "type": "array",
                     "items": {
-                      "type": "object"
+                      "type": "object",
+                      "description": "A custom line item.",
+                      "additionalProperties": true,
+                      "properties": {
+                        "currency": {
+                          "allOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                              "enum": [
+                                "USD",
+                                "ILS",
+                                "EUR",
+                                "AUD",
+                                "CAD",
+                                "GBP",
+                                "DKK",
+                                "NOK",
+                                "SEK",
+                                "BRL",
+                                "SGD",
+                                "CHF",
+                                "MYR",
+                                "TWD",
+                                "EGP",
+                                "ZAR",
+                                "JPY",
+                                "IDR",
+                                "AED",
+                                "MXN",
+                                "THB",
+                                "COP"
+                              ]
+                            }
+                          ],
+                          "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+                        }
+                      }
                     }
                   }
                 }
@@ -203150,6 +203506,318 @@
           }
         }
       },
+      "MTSContractCurrency": {
+        "type": "string",
+        "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+        "enum": [
+          "USD",
+          "ILS",
+          "EUR",
+          "AUD",
+          "CAD",
+          "GBP",
+          "DKK",
+          "NOK",
+          "SEK",
+          "BRL",
+          "SGD",
+          "CHF",
+          "MYR",
+          "TWD",
+          "EGP",
+          "ZAR",
+          "JPY",
+          "IDR",
+          "AED",
+          "MXN",
+          "THB",
+          "COP"
+        ]
+      },
+      "MTSContractPriceBookRule": {
+        "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "percentageChange": {
+                "type": "number",
+                "format": "double",
+                "nullable": true
+              },
+              "unitPrice": {
+                "type": "number",
+                "format": "double",
+                "nullable": true
+              },
+              "filters": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "formula": {
+                "type": "string"
+              },
+              "cloud": {
+                "type": "string"
+              },
+              "lineItemDescription": {
+                "type": "string",
+                "nullable": true
+              },
+              "applyInLine": {
+                "type": "boolean"
+              },
+              "includeCredits": {
+                "type": "boolean"
+              },
+              "applyAWSEligibleDiscount": {
+                "type": "boolean"
+              },
+              "isEDPDiscount": {
+                "type": "boolean",
+                "default": false,
+                "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "allOf": [
+                  {
+                    "type": "string",
+                    "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                    "enum": [
+                      "USD",
+                      "ILS",
+                      "EUR",
+                      "AUD",
+                      "CAD",
+                      "GBP",
+                      "DKK",
+                      "NOK",
+                      "SEK",
+                      "BRL",
+                      "SGD",
+                      "CHF",
+                      "MYR",
+                      "TWD",
+                      "EGP",
+                      "ZAR",
+                      "JPY",
+                      "IDR",
+                      "AED",
+                      "MXN",
+                      "THB",
+                      "COP"
+                    ]
+                  }
+                ],
+                "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+              }
+            }
+          }
+        ]
+      },
+      "MTSContractPriceBook": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "managementAccounts": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "percentageChange": {
+                      "type": "number",
+                      "format": "double",
+                      "nullable": true
+                    },
+                    "unitPrice": {
+                      "type": "number",
+                      "format": "double",
+                      "nullable": true
+                    },
+                    "filters": {
+                      "type": "array",
+                      "nullable": true,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "formula": {
+                      "type": "string"
+                    },
+                    "cloud": {
+                      "type": "string"
+                    },
+                    "lineItemDescription": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "applyInLine": {
+                      "type": "boolean"
+                    },
+                    "includeCredits": {
+                      "type": "boolean"
+                    },
+                    "applyAWSEligibleDiscount": {
+                      "type": "boolean"
+                    },
+                    "isEDPDiscount": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                          "enum": [
+                            "USD",
+                            "ILS",
+                            "EUR",
+                            "AUD",
+                            "CAD",
+                            "GBP",
+                            "DKK",
+                            "NOK",
+                            "SEK",
+                            "BRL",
+                            "SGD",
+                            "CHF",
+                            "MYR",
+                            "TWD",
+                            "EGP",
+                            "ZAR",
+                            "JPY",
+                            "IDR",
+                            "AED",
+                            "MXN",
+                            "THB",
+                            "COP"
+                          ]
+                        }
+                      ],
+                      "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "MTSContractCustomLineItem": {
+        "type": "object",
+        "description": "A custom line item.",
+        "additionalProperties": true,
+        "properties": {
+          "currency": {
+            "allOf": [
+              {
+                "type": "string",
+                "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                "enum": [
+                  "USD",
+                  "ILS",
+                  "EUR",
+                  "AUD",
+                  "CAD",
+                  "GBP",
+                  "DKK",
+                  "NOK",
+                  "SEK",
+                  "BRL",
+                  "SGD",
+                  "CHF",
+                  "MYR",
+                  "TWD",
+                  "EGP",
+                  "ZAR",
+                  "JPY",
+                  "IDR",
+                  "AED",
+                  "MXN",
+                  "THB",
+                  "COP"
+                ]
+              }
+            ],
+            "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+          }
+        }
+      },
+      "MTSContractBillingProfile": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "currency": {
+            "allOf": [
+              {
+                "type": "string",
+                "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                "enum": [
+                  "USD",
+                  "ILS",
+                  "EUR",
+                  "AUD",
+                  "CAD",
+                  "GBP",
+                  "DKK",
+                  "NOK",
+                  "SEK",
+                  "BRL",
+                  "SGD",
+                  "CHF",
+                  "MYR",
+                  "TWD",
+                  "EGP",
+                  "ZAR",
+                  "JPY",
+                  "IDR",
+                  "AED",
+                  "MXN",
+                  "THB",
+                  "COP"
+                ]
+              }
+            ],
+            "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+          }
+        }
+      },
       "AssignContractTemplateInput": {
         "type": "object",
         "description": "The customers a contract template is applied to.",
@@ -225502,7 +226170,43 @@
                       "nullable": true
                     },
                     "billingProfile": {
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": true,
+                      "properties": {
+                        "currency": {
+                          "allOf": [
+                            {
+                              "type": "string",
+                              "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                              "enum": [
+                                "USD",
+                                "ILS",
+                                "EUR",
+                                "AUD",
+                                "CAD",
+                                "GBP",
+                                "DKK",
+                                "NOK",
+                                "SEK",
+                                "BRL",
+                                "SGD",
+                                "CHF",
+                                "MYR",
+                                "TWD",
+                                "EGP",
+                                "ZAR",
+                                "JPY",
+                                "IDR",
+                                "AED",
+                                "MXN",
+                                "THB",
+                                "COP"
+                              ]
+                            }
+                          ],
+                          "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+                        }
+                      }
                     },
                     "invoicesEmail": {
                       "type": "string",
@@ -225547,54 +226251,97 @@
                             "type": "array",
                             "nullable": true,
                             "items": {
-                              "type": "object",
-                              "properties": {
-                                "name": {
-                                  "type": "string"
-                                },
-                                "percentageChange": {
-                                  "type": "number",
-                                  "format": "double",
-                                  "nullable": true
-                                },
-                                "unitPrice": {
-                                  "type": "number",
-                                  "format": "double",
-                                  "nullable": true
-                                },
-                                "filters": {
-                                  "type": "array",
-                                  "nullable": true,
-                                  "items": {
-                                    "type": "object",
-                                    "additionalProperties": true
+                              "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "percentageChange": {
+                                      "type": "number",
+                                      "format": "double",
+                                      "nullable": true
+                                    },
+                                    "unitPrice": {
+                                      "type": "number",
+                                      "format": "double",
+                                      "nullable": true
+                                    },
+                                    "filters": {
+                                      "type": "array",
+                                      "nullable": true,
+                                      "items": {
+                                        "type": "object",
+                                        "additionalProperties": true
+                                      }
+                                    },
+                                    "formula": {
+                                      "type": "string"
+                                    },
+                                    "cloud": {
+                                      "type": "string"
+                                    },
+                                    "lineItemDescription": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "applyInLine": {
+                                      "type": "boolean"
+                                    },
+                                    "includeCredits": {
+                                      "type": "boolean"
+                                    },
+                                    "applyAWSEligibleDiscount": {
+                                      "type": "boolean"
+                                    },
+                                    "isEDPDiscount": {
+                                      "type": "boolean",
+                                      "default": false,
+                                      "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                    }
                                   }
                                 },
-                                "formula": {
-                                  "type": "string"
-                                },
-                                "cloud": {
-                                  "type": "string"
-                                },
-                                "lineItemDescription": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "applyInLine": {
-                                  "type": "boolean"
-                                },
-                                "includeCredits": {
-                                  "type": "boolean"
-                                },
-                                "applyAWSEligibleDiscount": {
-                                  "type": "boolean"
-                                },
-                                "isEDPDiscount": {
-                                  "type": "boolean",
-                                  "default": false,
-                                  "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "currency": {
+                                      "allOf": [
+                                        {
+                                          "type": "string",
+                                          "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                          "enum": [
+                                            "USD",
+                                            "ILS",
+                                            "EUR",
+                                            "AUD",
+                                            "CAD",
+                                            "GBP",
+                                            "DKK",
+                                            "NOK",
+                                            "SEK",
+                                            "BRL",
+                                            "SGD",
+                                            "CHF",
+                                            "MYR",
+                                            "TWD",
+                                            "EGP",
+                                            "ZAR",
+                                            "JPY",
+                                            "IDR",
+                                            "AED",
+                                            "MXN",
+                                            "THB",
+                                            "COP"
+                                          ]
+                                        }
+                                      ],
+                                      "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                                    }
+                                  }
                                 }
-                              }
+                              ]
                             }
                           }
                         }
@@ -225603,7 +226350,44 @@
                     "customLineItems": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "description": "A custom line item.",
+                        "additionalProperties": true,
+                        "properties": {
+                          "currency": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                "enum": [
+                                  "USD",
+                                  "ILS",
+                                  "EUR",
+                                  "AUD",
+                                  "CAD",
+                                  "GBP",
+                                  "DKK",
+                                  "NOK",
+                                  "SEK",
+                                  "BRL",
+                                  "SGD",
+                                  "CHF",
+                                  "MYR",
+                                  "TWD",
+                                  "EGP",
+                                  "ZAR",
+                                  "JPY",
+                                  "IDR",
+                                  "AED",
+                                  "MXN",
+                                  "THB",
+                                  "COP"
+                                ]
+                              }
+                            ],
+                            "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+                          }
+                        }
                       }
                     }
                   }
@@ -225658,8 +226442,48 @@
             "description": "Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
           },
           "billingProfile": {
-            "type": "object",
-            "description": "The billing profile (name, country, state, city, address, zip). Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
+            "allOf": [
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "currency": {
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                        "enum": [
+                          "USD",
+                          "ILS",
+                          "EUR",
+                          "AUD",
+                          "CAD",
+                          "GBP",
+                          "DKK",
+                          "NOK",
+                          "SEK",
+                          "BRL",
+                          "SGD",
+                          "CHF",
+                          "MYR",
+                          "TWD",
+                          "EGP",
+                          "ZAR",
+                          "JPY",
+                          "IDR",
+                          "AED",
+                          "MXN",
+                          "THB",
+                          "COP"
+                        ]
+                      }
+                    ],
+                    "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+                  }
+                }
+              }
+            ],
+            "description": "The billing profile (name, country, state, city, address, zip) and the invoicing currency. The address fields are required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
           },
           "managementAccounts": {
             "type": "array",
@@ -225692,54 +226516,97 @@
                   "type": "array",
                   "nullable": true,
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string"
-                      },
-                      "percentageChange": {
-                        "type": "number",
-                        "format": "double",
-                        "nullable": true
-                      },
-                      "unitPrice": {
-                        "type": "number",
-                        "format": "double",
-                        "nullable": true
-                      },
-                      "filters": {
-                        "type": "array",
-                        "nullable": true,
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": true
+                    "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "percentageChange": {
+                            "type": "number",
+                            "format": "double",
+                            "nullable": true
+                          },
+                          "unitPrice": {
+                            "type": "number",
+                            "format": "double",
+                            "nullable": true
+                          },
+                          "filters": {
+                            "type": "array",
+                            "nullable": true,
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          },
+                          "formula": {
+                            "type": "string"
+                          },
+                          "cloud": {
+                            "type": "string"
+                          },
+                          "lineItemDescription": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "applyInLine": {
+                            "type": "boolean"
+                          },
+                          "includeCredits": {
+                            "type": "boolean"
+                          },
+                          "applyAWSEligibleDiscount": {
+                            "type": "boolean"
+                          },
+                          "isEDPDiscount": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                          }
                         }
                       },
-                      "formula": {
-                        "type": "string"
-                      },
-                      "cloud": {
-                        "type": "string"
-                      },
-                      "lineItemDescription": {
-                        "type": "string",
-                        "nullable": true
-                      },
-                      "applyInLine": {
-                        "type": "boolean"
-                      },
-                      "includeCredits": {
-                        "type": "boolean"
-                      },
-                      "applyAWSEligibleDiscount": {
-                        "type": "boolean"
-                      },
-                      "isEDPDiscount": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                      {
+                        "type": "object",
+                        "properties": {
+                          "currency": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                "enum": [
+                                  "USD",
+                                  "ILS",
+                                  "EUR",
+                                  "AUD",
+                                  "CAD",
+                                  "GBP",
+                                  "DKK",
+                                  "NOK",
+                                  "SEK",
+                                  "BRL",
+                                  "SGD",
+                                  "CHF",
+                                  "MYR",
+                                  "TWD",
+                                  "EGP",
+                                  "ZAR",
+                                  "JPY",
+                                  "IDR",
+                                  "AED",
+                                  "MXN",
+                                  "THB",
+                                  "COP"
+                                ]
+                              }
+                            ],
+                            "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 }
               }
@@ -225748,7 +226615,44 @@
           "customLineItems": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "description": "A custom line item.",
+              "additionalProperties": true,
+              "properties": {
+                "currency": {
+                  "allOf": [
+                    {
+                      "type": "string",
+                      "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                      "enum": [
+                        "USD",
+                        "ILS",
+                        "EUR",
+                        "AUD",
+                        "CAD",
+                        "GBP",
+                        "DKK",
+                        "NOK",
+                        "SEK",
+                        "BRL",
+                        "SGD",
+                        "CHF",
+                        "MYR",
+                        "TWD",
+                        "EGP",
+                        "ZAR",
+                        "JPY",
+                        "IDR",
+                        "AED",
+                        "MXN",
+                        "THB",
+                        "COP"
+                      ]
+                    }
+                  ],
+                  "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+                }
+              }
             }
           }
         }
@@ -225800,8 +226704,48 @@
                 "description": "Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
               },
               "billingProfile": {
-                "type": "object",
-                "description": "The billing profile (name, country, state, city, address, zip). Required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
+                "allOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "currency": {
+                        "allOf": [
+                          {
+                            "type": "string",
+                            "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                            "enum": [
+                              "USD",
+                              "ILS",
+                              "EUR",
+                              "AUD",
+                              "CAD",
+                              "GBP",
+                              "DKK",
+                              "NOK",
+                              "SEK",
+                              "BRL",
+                              "SGD",
+                              "CHF",
+                              "MYR",
+                              "TWD",
+                              "EGP",
+                              "ZAR",
+                              "JPY",
+                              "IDR",
+                              "AED",
+                              "MXN",
+                              "THB",
+                              "COP"
+                            ]
+                          }
+                        ],
+                        "description": "The currency the contract is invoiced in. When omitted on a new contract it defaults to the customer's default currency."
+                      }
+                    }
+                  }
+                ],
+                "description": "The billing profile (name, country, state, city, address, zip) and the invoicing currency. The address fields are required for an end-customer contract with doitInvoicingEnabled set to true; optional otherwise."
               },
               "managementAccounts": {
                 "type": "array",
@@ -225834,54 +226778,97 @@
                       "type": "array",
                       "nullable": true,
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string"
-                          },
-                          "percentageChange": {
-                            "type": "number",
-                            "format": "double",
-                            "nullable": true
-                          },
-                          "unitPrice": {
-                            "type": "number",
-                            "format": "double",
-                            "nullable": true
-                          },
-                          "filters": {
-                            "type": "array",
-                            "nullable": true,
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": true
+                        "description": "A contract price book rule. A rule with a unitPrice carries the currency of that price.",
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "percentageChange": {
+                                "type": "number",
+                                "format": "double",
+                                "nullable": true
+                              },
+                              "unitPrice": {
+                                "type": "number",
+                                "format": "double",
+                                "nullable": true
+                              },
+                              "filters": {
+                                "type": "array",
+                                "nullable": true,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                }
+                              },
+                              "formula": {
+                                "type": "string"
+                              },
+                              "cloud": {
+                                "type": "string"
+                              },
+                              "lineItemDescription": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "applyInLine": {
+                                "type": "boolean"
+                              },
+                              "includeCredits": {
+                                "type": "boolean"
+                              },
+                              "applyAWSEligibleDiscount": {
+                                "type": "boolean"
+                              },
+                              "isEDPDiscount": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                              }
                             }
                           },
-                          "formula": {
-                            "type": "string"
-                          },
-                          "cloud": {
-                            "type": "string"
-                          },
-                          "lineItemDescription": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "applyInLine": {
-                            "type": "boolean"
-                          },
-                          "includeCredits": {
-                            "type": "boolean"
-                          },
-                          "applyAWSEligibleDiscount": {
-                            "type": "boolean"
-                          },
-                          "isEDPDiscount": {
-                            "type": "boolean",
-                            "default": false,
-                            "description": "Mark this discount as an AWS EDP or PPA so AWS Support uses the eligible cost before the discount. Only available on AWS end-customer contracts and reseller templates. Requires a negative percentageChange and no unitPrice. Applies with either value of applyInLine."
+                          {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "allOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                                    "enum": [
+                                      "USD",
+                                      "ILS",
+                                      "EUR",
+                                      "AUD",
+                                      "CAD",
+                                      "GBP",
+                                      "DKK",
+                                      "NOK",
+                                      "SEK",
+                                      "BRL",
+                                      "SGD",
+                                      "CHF",
+                                      "MYR",
+                                      "TWD",
+                                      "EGP",
+                                      "ZAR",
+                                      "JPY",
+                                      "IDR",
+                                      "AED",
+                                      "MXN",
+                                      "THB",
+                                      "COP"
+                                    ]
+                                  }
+                                ],
+                                "description": "The currency of unitPrice. Accepted only on a rule that sets a unitPrice; a rule that sets only percentageChange takes none. When omitted on a new contract it defaults to the customer's default currency."
+                              }
+                            }
                           }
-                        }
+                        ]
                       }
                     }
                   }
@@ -225890,7 +226877,44 @@
               "customLineItems": {
                 "type": "array",
                 "items": {
-                  "type": "object"
+                  "type": "object",
+                  "description": "A custom line item.",
+                  "additionalProperties": true,
+                  "properties": {
+                    "currency": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 4217 currency code. An unset currency on a contract created before currencies existed reads as USD. Currencies other than USD are rejected with a 400 until they are enabled for the authenticated tenant.",
+                          "enum": [
+                            "USD",
+                            "ILS",
+                            "EUR",
+                            "AUD",
+                            "CAD",
+                            "GBP",
+                            "DKK",
+                            "NOK",
+                            "SEK",
+                            "BRL",
+                            "SGD",
+                            "CHF",
+                            "MYR",
+                            "TWD",
+                            "EGP",
+                            "ZAR",
+                            "JPY",
+                            "IDR",
+                            "AED",
+                            "MXN",
+                            "THB",
+                            "COP"
+                          ]
+                        }
+                      ],
+                      "description": "The currency of value. Accepted only on a fixed-rate-discount or fixed-rate-charge item; percentage items take none. When omitted on a new contract it defaults to the customer's default currency."
+                    }
+                  }
                 }
               }
             }
