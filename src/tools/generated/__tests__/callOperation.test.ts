@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { DOIT_API_BASE, makeDoitRequest } from "../../../utils/util.js";
+import { COVERED_ENDPOINTS } from "../../handWrittenTools.js";
 import { handleGeneratedOperationRequest } from "../callOperation.js";
+import { generateTools } from "../generateTools.js";
+import { loadGeneratedToolsSpec } from "../loadSpec.js";
 import type { GeneratedTool } from "../types.js";
 
 vi.mock("../../../utils/util.js", async (importOriginal) => {
@@ -293,5 +296,82 @@ describe("query defaults from overrides", () => {
             mockToken,
             expect.any(Object)
         );
+    });
+});
+
+describe("create_composer_recipe request body", () => {
+    const resourceClass = "awsEC2Instance";
+    const instanceKey = "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId";
+    const numberConditions = [[{ negate: false, operator: ">=", value: 100 }]];
+    const timespan = { relation: "last", value: 7, unit: "day" };
+
+    function createComposerRecipeTool(): GeneratedTool {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const tool = tools.find((candidate) => candidate.name === "create_composer_recipe");
+        if (!tool) throw new Error("create_composer_recipe was not generated");
+
+        return tool;
+    }
+
+    function buildRecipe(nodeFields: Record<string, unknown> = {}, recipeFields: Record<string, unknown> = {}) {
+        const queryNode = {
+            id: "node-1",
+            title: "Node",
+            resourceClass,
+            filtersGroups: { id: 0, operator: "and", childrenGroups: [] },
+            ...nodeFields,
+        };
+
+        return {
+            title: "Example recipe",
+            pillar: ["Cost"],
+            query: { "node-1": queryNode },
+            ...recipeFields,
+        };
+    }
+
+    function buildFilterRecipe(key: string, filter: Record<string, unknown>, nodeFields: Record<string, unknown> = {}) {
+        return buildRecipe({ ...nodeFields, properties: { [key]: { group: 0, ...filter } } });
+    }
+
+    const costFilter = {
+        timespan,
+        aggregation: "Sum",
+        blended: true,
+        costTypes: ["Compute"],
+        conditions: numberConditions,
+    };
+    const networkCondition = { negate: false, address: "192.0.2.0", netmask: 24 };
+    const rangeCondition = { negate: false, fromAddress: "192.0.2.1", toAddress: "192.0.2.9" };
+    const packageCondition = { installed: true, nameCondition: { negate: false, operator: "=", value: "openssl" } };
+    const externalIp = { resourceClass: "externalIP" };
+
+    it.each([
+        ["an undeclared recipe id", buildRecipe({}, { id: 42 })],
+        ["an undeclared query node field", buildRecipe({ propertiez: {} })],
+        ["a cost filter's blended and costTypes", buildFilterRecipe(`${instanceKey}~cost`, costFilter)],
+        [
+            "an IP condition's address and netmask",
+            buildFilterRecipe("ipAddress", { conditions: [[networkCondition]] }, externalIp),
+        ],
+        [
+            "an IP condition's address range",
+            buildFilterRecipe("ipAddress", { conditions: [[rangeCondition]] }, externalIp),
+        ],
+        [
+            "undeclared property filter fields",
+            buildFilterRecipe(`${instanceKey}~dataSecurity`, { conditions: [], severities: ["high"] }),
+        ],
+        [
+            "undeclared condition fields",
+            buildFilterRecipe(`${instanceKey}~installedPackage`, { conditions: [[packageCondition]] }),
+        ],
+    ])("sends %s to the API unchanged", async (_description, recipe) => {
+        (makeDoitRequest as vi.Mock).mockResolvedValue("{}");
+
+        await handleGeneratedOperationRequest(createComposerRecipeTool(), { recipe, dryRun: true }, "fake-token");
+
+        const [, , options] = (makeDoitRequest as vi.Mock).mock.calls[0];
+        expect(options.body).toEqual({ recipe });
     });
 });

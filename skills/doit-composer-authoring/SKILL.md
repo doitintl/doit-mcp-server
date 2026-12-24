@@ -146,7 +146,9 @@ ownership fields inside `recipe` are ignored, so recipe fields can't select a te
 
 `isPublic` is a top-level save argument, not a recipe-owned setting. It defaults to `false`, shown
 as Draft in the Console. `true` is shown as Published. Only this top-level field controls
-publication.
+publication. For DoiT's own public catalog account, a Published recipe is visible to every customer
+whose Composer entitlement covers it; a dry run reports this as `publication.all_customers`, a save
+doesn't.
 
 ## Query nodes
 
@@ -219,12 +221,23 @@ A property condition's fields depend on the property's `type` in the class schem
   timespan.
 
 `negate` must be a boolean where it applies. A boolean `isNull` alone is enough in a property
-condition; the other fields are then ignored. Conditions also accept the schema's `exist`,
-`keyCondition`, and `valueCondition` fields.
+condition; the other fields are then ignored.
+
+Some filters take other fields:
+
+- A tag filter's key ends in `~tag`. Its conditions need `exist` and `keyCondition`;
+  `valueCondition` is optional and can't be null. Both are `string` conditions.
+- A cost filter's key ends in `~cost`. It needs `timespan`, `aggregation`, `blended` (a boolean),
+  and `costTypes` (a list of strings). Its conditions are `number` conditions.
+- The `ipAddress` filter of an `externalIP` node takes `negate` with `address` and `netmask`, or
+  with `fromAddress` and `toAddress`.
 
 Relations are keyed by a relation `key` from the class schema. Set every relation filter's `negate`
-to `false`; `true` is a validation error. Relation property filters use the same property-filter
-shape. Omit `groupBy` from every query node; it returns `query.group_by_unsupported`.
+to `false`; `true` is a validation error. To filter on the other node's properties, set them in
+that node's own `properties`: the scanner ignores property filters set on a relation, and validation
+doesn't report them. Only a network-access relation reads `properties`, and only its `access`.
+
+Omit `groupBy` from every query node; it returns `query.group_by_unsupported`.
 
 Comparisons are keyed by this node's property `key`, then by the other node's key in `query`, then
 by that node's property `key`. Each one holds an `operator`:
@@ -275,8 +288,8 @@ the save. Run the dry run again if anything changes after that review.
 ## Worked example: low CPU utilization
 
 This recipe finds EC2 instances whose average CPU utilization is at most 25 percent over seven
-days. The metric key illustrates the exact key form supplied by the EC2 class schema; use the key
-from the current schema response when validating.
+days. The metric key is copied from the EC2 class schema; use the key from the current schema
+response when validating.
 
 ```json
 {
@@ -298,7 +311,7 @@ from the current schema response when validating.
           "childrenGroups": []
         },
         "properties": {
-          "awsEC2/InstanceId~metric~AWS/EC2.CPUUtilization": {
+          "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId~metric~AWS/EC2.CPUUtilization": {
             "group": 1,
             "timespan": {
               "relation": "last",

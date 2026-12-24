@@ -104102,7 +104102,7 @@
           "Composer Insights (Beta)"
         ],
         "summary": "Validate or save a Composer recipe",
-        "description": "Validates a Composer recipe and, unless `dryRun` is `true`, saves it for your customer. To\nwrite the recipe's `query`, get resource classes from\n`GET /insights/v2/recipes/schema/resource-classes` and the property, relation and metric\nkeys of one class from `GET /insights/v2/recipes/schema/resource-classes/{resourceClass}`.\n\nSet `dryRun=true` to validate without saving. The response is `200` with `valid`, the\ncompleted recipe, and every error and warning with its JSON Pointer `path`. An invalid\nrecipe still returns `200`, with `valid: false`.\n\nOmit `dryRun` or set it to `false` to validate again and create one recipe. The response is\n`201` with the new `recipeId`. An invalid recipe returns `400 validation_failed` with the\nsame `errors` list, and nothing is saved. Other refusals return `400 validation_failed`\nwith an empty or missing `errors` list, or `403`.\n\nThe request schema requires only `query`. Validation also requires a `title` and at least\none `pillar`, and reports each one that's missing in `errors`. Other fields get defaults\nthat aren't reported: `severity` defaults to `medium`, `description` to an empty string\nand `issuedResource` to the first key of `query`. Send values with the types and allowed\nvalues this schema declares. A body that breaks them, for example an unknown `severity`,\nis also reported in `errors` if it reaches the API, but generated clients may reject it\nbefore sending.\n\nA `recipe` that isn't an object, or a request body with an `id` next to `recipe`, returns\n`400` in both modes. So does an unknown or malformed query parameter, so spell `dryRun`\nexactly: `DryRun=true` is refused, not saved. An `id` inside `recipe` is reported as\n`recipe.id_not_allowed` in a dry run and returns `400` on save. Top-level `isPublic` defaults to `false` and controls\nwhether the recipe is published; visibility and ownership fields inside `recipe` are\nignored. `subscribed` is accepted and ignored. A saved recipe runs on the next scan,\nunless its completed `provider` is `general`: that recipe is saved, but the scanner skips\nit. A dry run reports this as the `provider.general_skipped` warning; a save doesn't.\n\nValidation also refuses recipes the scanner can't run:\n- Every query node must be linked to the others by a relation or a comparison\n  (`query.disconnected`). This is reported only when the rest of the query is valid.\n- `query` can be nested at most 32 levels deep (`query.too_deep`).\n- A `RegEx` value must be a valid Python regular expression (`property.pattern_invalid`)\n  of at most 1,000 characters, and a recipe's different ones can total at most 4,000\n  (`property.pattern_too_long`). A save checks them only when it finds no other error.\n- Text in the recipe can't contain a NUL character or an incomplete Unicode character.\n\nA query node field the scanner doesn't use is only a dry-run warning,\n`node.field_unknown`.\n\nA dry run needs the Cloud Insights entitlement, the Cloud Insights Read-only or Manager\npermission and a Composer entitlement. Saving needs the Cloud Insights entitlement, the\nCloud Insights Manager permission, a Composer entitlement and an API token with a\nverified email; a token without an email, such as a service account's, gets `403`. A\nread-only token gets `403` for both dry runs and saves.\n\nFor five minutes after a save, saving the same recipe again as the same user returns\n`409 composer-api.duplicate_recipe_save`, with the existing `recipeId` when it's known,\nand creates nothing. Changing only `isPublic`, the order of properties or how strings are\nescaped still counts as the same recipe. After that, saving again creates another recipe:\nthis operation doesn't accept an `Idempotency-Key` header.\n\nWhen the recipe may have been saved but the save couldn't be confirmed, for example after\na timeout, the response is `502 composer-api.save_outcome_unknown` with\n`retryable: false`. The API can't confirm that save: there is no lookup by recipe ID, and\n`GET /insights/v2/recipes` lists a recipe only after a scan reports results for it. Don't\nsave again automatically; ask a person to look for the recipe in the Console's Composer\nrecipe list first. `503` means nothing was saved and the request is safe to retry.\n\nRequest bodies are limited to 64 KiB, and so is the completed recipe, which is larger than\nthe request because it adds `visualizationState`. A completed recipe over the limit is\nreported as `recipe.body_too_large` at the path `\"\"`. Dry runs and saves have separate\nper-user rate limits; exceeding one returns `429` with `Retry-After`.\n\nRequests are always served for the customer your API token belongs to.",
+        "description": "Validates a Composer recipe and, unless `dryRun` is `true`, saves it for your customer. To\nwrite the recipe's `query`, get resource classes from\n`GET /insights/v2/recipes/schema/resource-classes` and the property, relation and metric\nkeys of one class from `GET /insights/v2/recipes/schema/resource-classes/{resourceClass}`.\n\nSet `dryRun=true` to validate without saving. The response is `200` with `valid`, the\ncompleted recipe, and every error and warning with its JSON Pointer `path`. An invalid\nrecipe still returns `200`, with `valid: false`.\n\nOmit `dryRun` or set it to `false` to validate again and create one recipe. The response is\n`201` with the new `recipeId`. An invalid recipe returns `400 validation_failed` with the\nsame `errors` list, and nothing is saved. Other refusals return `400 validation_failed`\nwith an empty or missing `errors` list, or `403`.\n\nThe request schema requires only `query`. Validation also requires a `title` and at least\none `pillar`, and reports each one that's missing in `errors`. Other fields get defaults\nthat aren't reported: `severity` defaults to `medium`, `description` to an empty string\nand `issuedResource` to the first key of `query`. Send values with the types and allowed\nvalues this schema declares. A body that breaks them, for example an unknown `severity`,\nis also reported in `errors` if it reaches the API, but generated clients may reject it\nbefore sending.\n\nA `recipe` that isn't an object, or a request body with an `id` next to `recipe`, returns\n`400` in both modes. So does an unknown or malformed query parameter, so spell `dryRun`\nexactly: `DryRun=true` is refused, not saved. An `id` inside `recipe` is reported as\n`recipe.id_not_allowed` in a dry run and returns `400` on save. Top-level `isPublic` defaults to `false` and controls\nwhether the recipe is published; visibility and ownership fields inside `recipe` are\nignored. For DoiT's own public catalog account, a published recipe is visible to every\ncustomer whose Composer entitlement covers it. A dry run reports this as the\n`publication.all_customers` warning; a save doesn't. `subscribed` is accepted and ignored.\nA saved recipe runs on the next scan, unless its completed `provider` is `general`: that\nrecipe is saved, but the scanner skips it. A dry run reports this as the\n`provider.general_skipped` warning; a save doesn't.\n\nValidation also refuses recipes the scanner can't run:\n- Every query node must be linked to the others by a relation or a comparison\n  (`query.disconnected`). This is reported only when the rest of the query is valid.\n- `query` can be nested at most 32 levels deep (`query.too_deep`).\n- A `RegEx` value must be a valid Python regular expression (`property.pattern_invalid`)\n  of at most 1,000 characters, and a recipe's different ones can total at most 4,000\n  (`property.pattern_too_long`). A save checks them only when it finds no other error.\n- Text in the recipe can't contain a NUL character or an incomplete Unicode character.\n\nA query node field the scanner doesn't use is only a dry-run warning,\n`node.field_unknown`.\n\nA dry run needs the Cloud Insights entitlement, the Cloud Insights Read-only or Manager\npermission and a Composer entitlement. Saving needs the Cloud Insights entitlement, the\nCloud Insights Manager permission, a Composer entitlement and an API token with a\nverified email; a token without an email, such as a service account's, gets `403`. A\ntemporary (ephemeral) token gets `403` for both dry runs and saves.\n\nFor five minutes after a save, saving the same recipe again as the same user returns\n`409 composer-api.duplicate_recipe_save`, with the existing `recipeId` when it's known,\nand creates nothing. Changing only `isPublic`, the order of properties or how strings are\nescaped still counts as the same recipe. The order of `query` nodes matters when\n`issuedResource` is missing, because it defaults to the first one: a different first node\nmakes a different recipe. After five minutes, saving again creates another recipe: this\noperation doesn't accept an `Idempotency-Key` header.\n\nWhen the recipe may have been saved but the save couldn't be confirmed, for example after\na timeout, the response is `502 composer-api.save_outcome_unknown` with\n`retryable: false`. The API can't confirm that save: there is no lookup by recipe ID, and\n`GET /insights/v2/recipes` lists a recipe only after a scan reports results for it. Don't\nsave again automatically; ask a person to look for the recipe in the Console's Composer\nrecipe list first. `503` means nothing was saved and the request is safe to retry.\n\nRequest bodies are limited to 64 KiB, and so is the completed recipe, which is larger than\nthe request because it adds `visualizationState`. A completed recipe over the limit is\nreported as `recipe.body_too_large` at the path `\"\"`. Dry runs and saves have separate\nper-user rate limits; exceeding one returns `429` with `Retry-After`.\n\nRequests are always served for the customer your API token belongs to.",
         "operationId": "createComposerRecipe",
         "parameters": [
           {
@@ -104133,7 +104133,7 @@
                   "recipe": {
                     "type": "object",
                     "description": "The recipe as you write it. Validation reports invalid fields, and a missing `title` or\n`pillar`, in `errors`, so only `query` is required by this schema.",
-                    "additionalProperties": true,
+                    "additionalProperties": {},
                     "required": [
                       "query"
                     ],
@@ -104146,7 +104146,7 @@
                         "additionalProperties": {
                           "type": "object",
                           "description": "One node of a recipe query, matching resources of one resource class.",
-                          "additionalProperties": true,
+                          "additionalProperties": {},
                           "required": [
                             "id",
                             "title",
@@ -104177,7 +104177,8 @@
                               ],
                               "properties": {
                                 "id": {
-                                  "type": "integer"
+                                  "type": "integer",
+                                  "description": "Must be unique among the node's filters groups, nested ones included."
                                 },
                                 "operator": {
                                   "type": "string",
@@ -104205,8 +104206,8 @@
                               "description": "Property and metric filters, keyed by a property or metric `key` from the resource class schema.",
                               "additionalProperties": {
                                 "type": "object",
-                                "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                                "additionalProperties": true,
+                                "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null. A cost filter, whose key ends in `~cost`, needs `timespan`, `aggregation`, `blended` and `costTypes`, and its conditions are `number` conditions.",
+                                "additionalProperties": {},
                                 "required": [
                                   "group",
                                   "conditions"
@@ -104218,12 +104219,13 @@
                                   },
                                   "conditions": {
                                     "type": "array",
+                                    "description": "Lists of conditions. A value matches when every condition in at least one inner list is true: `[[A, B], [C]]` means (A and B) or C. An empty array matches every value.",
                                     "items": {
                                       "type": "array",
                                       "items": {
                                         "type": "object",
                                         "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                                        "additionalProperties": true,
+                                        "additionalProperties": {},
                                         "properties": {
                                           "isNull": {
                                             "type": "boolean",
@@ -104246,7 +104248,7 @@
                                             "x-enumDescriptions": {
                                               "last": "The past `value` units, up to now.",
                                               "next": "The coming `value` units, from now.",
-                                              "this": "The current `unit`, such as this month."
+                                              "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                             }
                                           },
                                           "unit": {
@@ -104287,17 +104289,36 @@
                                             "description": "String, number, boolean or null value to compare with."
                                           },
                                           "exist": {
-                                            "type": "boolean"
+                                            "type": "boolean",
+                                            "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
                                           },
                                           "keyCondition": {
                                             "type": "object",
                                             "additionalProperties": true,
-                                            "description": "A nested condition with the same shape as this one."
+                                            "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
                                           },
                                           "valueCondition": {
                                             "type": "object",
-                                            "nullable": true,
-                                            "additionalProperties": true
+                                            "additionalProperties": true,
+                                            "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+                                          },
+                                          "address": {
+                                            "type": "string",
+                                            "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+                                          },
+                                          "netmask": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 32,
+                                            "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+                                          },
+                                          "fromAddress": {
+                                            "type": "string",
+                                            "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+                                          },
+                                          "toAddress": {
+                                            "type": "string",
+                                            "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
                                           }
                                         }
                                       }
@@ -104306,7 +104327,7 @@
                                   "timespan": {
                                     "type": "object",
                                     "nullable": true,
-                                    "description": "A relative time window, such as the last 7 days.",
+                                    "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
                                     "additionalProperties": true,
                                     "required": [
                                       "relation",
@@ -104324,7 +104345,7 @@
                                         "x-enumDescriptions": {
                                           "last": "The past `value` units, up to now.",
                                           "next": "The coming `value` units, from now.",
-                                          "this": "The current `unit`, such as this month."
+                                          "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                         }
                                       },
                                       "value": {
@@ -104365,6 +104386,17 @@
                                       "Sum": "Sum of the metric's data points.",
                                       "Min": "Lowest of the metric's data points.",
                                       "Max": "Highest of the metric's data points."
+                                    }
+                                  },
+                                  "blended": {
+                                    "type": "boolean",
+                                    "description": "Only for a cost filter, and required there. The scanner doesn't apply it."
+                                  },
+                                  "costTypes": {
+                                    "type": "array",
+                                    "description": "Only for a cost filter, and required there. The cost types to count.",
+                                    "items": {
+                                      "type": "string"
                                     }
                                   }
                                 }
@@ -104411,12 +104443,12 @@
                             },
                             "relations": {
                               "type": "object",
-                              "description": "Relation filters, keyed by a relation `key` from the resource class schema.",
+                              "description": "Links to other query nodes, keyed by a relation `key` from the resource class schema,\nthen by the target node's key in `query`.\n\nFor a network-access relation, the first key is `<property key>~networkAccess`, with\none of this node's properties whose `networkAccess` is `true`. When this node's\n`resourceClass` is `externalIP`, it is `externalIP~networkAccess`.",
                               "additionalProperties": {
                                 "type": "object",
                                 "additionalProperties": {
                                   "type": "object",
-                                  "description": "A filter that follows one relation to another query node.",
+                                  "description": "A link that follows one relation to another query node. To filter on that node's\nproperties, set them in its own `properties`: the scanner ignores property filters set\nhere, and validation doesn't report them.",
                                   "additionalProperties": true,
                                   "required": [
                                     "negate"
@@ -104428,168 +104460,64 @@
                                     },
                                     "properties": {
                                       "type": "object",
-                                      "additionalProperties": {
-                                        "type": "object",
-                                        "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                                        "additionalProperties": true,
-                                        "required": [
-                                          "group",
-                                          "conditions"
-                                        ],
-                                        "properties": {
-                                          "group": {
-                                            "type": "integer",
-                                            "description": "`id` of the filters group this filter belongs to."
-                                          },
-                                          "conditions": {
-                                            "type": "array",
-                                            "items": {
+                                      "description": "Used only by a network-access relation, which reads only `access`.",
+                                      "additionalProperties": true,
+                                      "properties": {
+                                        "access": {
+                                          "type": "object",
+                                          "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+                                          "additionalProperties": true,
+                                          "required": [
+                                            "conditions"
+                                          ],
+                                          "properties": {
+                                            "conditions": {
                                               "type": "array",
+                                              "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
                                               "items": {
-                                                "type": "object",
-                                                "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                                                "additionalProperties": true,
-                                                "properties": {
-                                                  "isNull": {
-                                                    "type": "boolean",
-                                                    "nullable": true
-                                                  },
-                                                  "negate": {
-                                                    "type": "boolean",
-                                                    "nullable": true
-                                                  },
-                                                  "relation": {
-                                                    "type": "string",
-                                                    "nullable": true,
-                                                    "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                                    "enum": [
-                                                      "last",
-                                                      "next",
-                                                      "this",
-                                                      null
-                                                    ],
-                                                    "x-enumDescriptions": {
-                                                      "last": "The past `value` units, up to now.",
-                                                      "next": "The coming `value` units, from now.",
-                                                      "this": "The current `unit`, such as this month."
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                                                  "additionalProperties": true,
+                                                  "required": [
+                                                    "negate",
+                                                    "protocol",
+                                                    "fromPort",
+                                                    "toPort"
+                                                  ],
+                                                  "properties": {
+                                                    "negate": {
+                                                      "type": "boolean",
+                                                      "description": "Required, but the scanner doesn't apply it. Use `false`."
+                                                    },
+                                                    "protocol": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "tcp",
+                                                        "udp",
+                                                        "icmp"
+                                                      ],
+                                                      "x-enumDescriptions": {
+                                                        "tcp": "TCP traffic.",
+                                                        "udp": "UDP traffic.",
+                                                        "icmp": "ICMP traffic."
+                                                      }
+                                                    },
+                                                    "fromPort": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 65535
+                                                    },
+                                                    "toPort": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 65535,
+                                                      "description": "Must be at least `fromPort`."
                                                     }
-                                                  },
-                                                  "unit": {
-                                                    "type": "string",
-                                                    "nullable": true,
-                                                    "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                                    "enum": [
-                                                      "day",
-                                                      "week",
-                                                      "month",
-                                                      null
-                                                    ],
-                                                    "x-enumDescriptions": {
-                                                      "day": "Days.",
-                                                      "week": "Weeks.",
-                                                      "month": "Months."
-                                                    }
-                                                  },
-                                                  "operator": {
-                                                    "type": "string",
-                                                    "nullable": true,
-                                                    "description": "Use one of the property's `operators` from the resource class schema. Numbers take `=`, `>=` and `<=`; strings take `=` and `RegEx`.",
-                                                    "enum": [
-                                                      "=",
-                                                      ">=",
-                                                      "<=",
-                                                      "RegEx",
-                                                      null
-                                                    ],
-                                                    "x-enumDescriptions": {
-                                                      "=": "Equal to `value`.",
-                                                      ">=": "Greater than or equal to `value`.",
-                                                      "<=": "Less than or equal to `value`.",
-                                                      "RegEx": "Matches the Python regular expression in `value`."
-                                                    }
-                                                  },
-                                                  "value": {
-                                                    "description": "String, number, boolean or null value to compare with."
-                                                  },
-                                                  "exist": {
-                                                    "type": "boolean"
-                                                  },
-                                                  "keyCondition": {
-                                                    "type": "object",
-                                                    "additionalProperties": true,
-                                                    "description": "A nested condition with the same shape as this one."
-                                                  },
-                                                  "valueCondition": {
-                                                    "type": "object",
-                                                    "nullable": true,
-                                                    "additionalProperties": true
                                                   }
                                                 }
                                               }
-                                            }
-                                          },
-                                          "timespan": {
-                                            "type": "object",
-                                            "nullable": true,
-                                            "description": "A relative time window, such as the last 7 days.",
-                                            "additionalProperties": true,
-                                            "required": [
-                                              "relation",
-                                              "value",
-                                              "unit"
-                                            ],
-                                            "properties": {
-                                              "relation": {
-                                                "type": "string",
-                                                "enum": [
-                                                  "last",
-                                                  "next",
-                                                  "this"
-                                                ],
-                                                "x-enumDescriptions": {
-                                                  "last": "The past `value` units, up to now.",
-                                                  "next": "The coming `value` units, from now.",
-                                                  "this": "The current `unit`, such as this month."
-                                                }
-                                              },
-                                              "value": {
-                                                "type": "integer"
-                                              },
-                                              "unit": {
-                                                "type": "string",
-                                                "enum": [
-                                                  "day",
-                                                  "week",
-                                                  "month"
-                                                ],
-                                                "x-enumDescriptions": {
-                                                  "day": "Days.",
-                                                  "week": "Weeks.",
-                                                  "month": "Months."
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "aggregation": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "description": "One of the metric's `aggregations` from the resource class schema."
-                                          },
-                                          "pointsAggregation": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "enum": [
-                                              "Avg",
-                                              "Sum",
-                                              "Min",
-                                              "Max",
-                                              null
-                                            ],
-                                            "x-enumDescriptions": {
-                                              "Avg": "Average of the metric's data points.",
-                                              "Sum": "Sum of the metric's data points.",
-                                              "Min": "Lowest of the metric's data points.",
-                                              "Max": "Highest of the metric's data points."
                                             }
                                           }
                                         }
@@ -104685,7 +104613,7 @@
                   "isPublic": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Whether the saved recipe is Published (`true`) or a Draft (`false`), as in the Console. Only this top-level field controls publication."
+                    "description": "Whether the saved recipe is Published (`true`) or a Draft (`false`), as in the Console. Only this top-level field controls publication. For DoiT's own public catalog account, a Published recipe is visible to every customer whose Composer entitlement covers it."
                   },
                   "subscribed": {
                     "type": "boolean",
@@ -104693,30 +104621,96 @@
                   }
                 }
               },
-              "example": {
-                "isPublic": false,
-                "recipe": {
-                  "title": "EC2 instances without required controls",
-                  "description": "Reports instances missing the required security controls.",
-                  "severity": "high",
-                  "pillar": [
-                    "Security"
-                  ],
-                  "standard": [],
-                  "query": {
-                    "node-1": {
-                      "id": "node-1",
-                      "title": "EC2 instance",
-                      "resourceClass": "awsEC2Instance",
-                      "filtersGroups": {
-                        "id": 0,
-                        "operator": "and",
-                        "childrenGroups": []
-                      },
-                      "properties": {},
-                      "comparisons": {},
-                      "relations": {},
-                      "arrayParentToContainsCondition": {}
+              "examples": {
+                "oneNode": {
+                  "summary": "One node without filters",
+                  "value": {
+                    "isPublic": false,
+                    "recipe": {
+                      "title": "EC2 instances without required controls",
+                      "description": "Reports instances missing the required security controls.",
+                      "severity": "high",
+                      "pillar": [
+                        "Security"
+                      ],
+                      "standard": [],
+                      "query": {
+                        "node-1": {
+                          "id": "node-1",
+                          "title": "EC2 instance",
+                          "resourceClass": "awsEC2Instance",
+                          "filtersGroups": {
+                            "id": 0,
+                            "operator": "and",
+                            "childrenGroups": []
+                          },
+                          "properties": {},
+                          "comparisons": {},
+                          "relations": {},
+                          "arrayParentToContainsCondition": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "relatedNodes": {
+                  "summary": "Virtual machines with a disk that a filter matches",
+                  "value": {
+                    "isPublic": false,
+                    "recipe": {
+                      "title": "Virtual machines with disks not using platform-key encryption",
+                      "description": "Reports virtual machines with a disk that uses another encryption type.",
+                      "severity": "medium",
+                      "pillar": [
+                        "Security"
+                      ],
+                      "issuedResource": "vm",
+                      "query": {
+                        "vm": {
+                          "id": "vm",
+                          "title": "Virtual machine",
+                          "resourceClass": "azureVirtualMachine",
+                          "filtersGroups": {
+                            "id": 1,
+                            "operator": "and",
+                            "childrenGroups": []
+                          },
+                          "relations": {
+                            "compute-virtualMachines.value[item]~compute-virtualMachines.value[item]-compute-disks.value[item]": {
+                              "disk": {
+                                "negate": false
+                              }
+                            }
+                          }
+                        },
+                        "disk": {
+                          "id": "disk",
+                          "title": "Disk",
+                          "resourceClass": "azureComputeDisk",
+                          "filtersGroups": {
+                            "id": 1,
+                            "operator": "and",
+                            "childrenGroups": []
+                          },
+                          "properties": {
+                            "compute-disks.value[item]/properties.encryption.type": {
+                              "group": 1,
+                              "conditions": [
+                                [
+                                  {
+                                    "isNull": false
+                                  },
+                                  {
+                                    "negate": true,
+                                    "operator": "=",
+                                    "value": "EncryptionAtRestWithPlatformKey"
+                                  }
+                                ]
+                              ]
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -104746,8 +104740,22 @@
                     },
                     "recipe": {
                       "type": "object",
-                      "description": "The recipe as a save would store it, completed from the request whether or not it's\nvalid. Every field below is always present, except `issuedResource`, which is missing\nwhen `query` is empty or isn't an object, and `issuedResourceClass`, which is missing when\nthat node's resource class isn't known. `query` and `severity` are returned as sent, so\nwhen `valid` is `false` they can have a different type; they have no declared type here.",
+                      "description": "The recipe as a save would store it, completed from the request whether or not it's\nvalid. Every field below is always present, except `query`, which is missing when the\nrequest has none, `issuedResource`, which is missing when `query` is empty or isn't an\nobject, and `issuedResourceClass`, which is missing when that node's resource class isn't\nknown. `query` and `severity` are returned as sent, so when `valid` is `false` they can\nhave a different type; they have no declared type here.",
                       "additionalProperties": true,
+                      "required": [
+                        "title",
+                        "description",
+                        "severity",
+                        "provider",
+                        "pillars",
+                        "visualizationState",
+                        "manualRemediation",
+                        "remediationMetadata",
+                        "customer",
+                        "author",
+                        "lastUpdatedBy",
+                        "isPublic"
+                      ],
                       "properties": {
                         "query": {
                           "description": "The request's `recipe.query`, as sent."
@@ -104765,7 +104773,7 @@
                         },
                         "provider": {
                           "type": "string",
-                          "description": "The provider shared by the query's resource classes, or `general` when they differ or none is known."
+                          "description": "The provider shared by the query's resource classes, or `general` when they differ or none is known. Spelled with hyphens, such as `azure-ad`, where `GET /insights/v2/recipes` returns `azure_ad`."
                         },
                         "pillars": {
                           "type": "object",
@@ -104871,7 +104879,7 @@
                 },
                 "examples": {
                   "valid": {
-                    "summary": "The request example, valid",
+                    "summary": "The `oneNode` request example, valid",
                     "value": {
                       "valid": true,
                       "recipe": {
@@ -104951,7 +104959,7 @@
                     }
                   },
                   "missingTitle": {
-                    "summary": "The request example without a title",
+                    "summary": "The `oneNode` request example without a title",
                     "value": {
                       "valid": false,
                       "recipe": {
@@ -108129,7 +108137,7 @@
                               "key": {
                                 "type": "string",
                                 "description": "Key to use under a query node's `properties`.",
-                                "example": "awsEC2/state"
+                                "example": "EC2-describeInstances.Reservations[item].Instances[item]/State.Name"
                               },
                               "nodeClass": {
                                 "type": "string",
@@ -108141,7 +108149,7 @@
                               },
                               "title": {
                                 "type": "string",
-                                "example": "State"
+                                "example": "Name"
                               },
                               "description": {
                                 "type": "string",
@@ -108188,7 +108196,7 @@
                                   "x-enumDescriptions": {
                                     "last": "The past `value` units, up to now.",
                                     "next": "The coming `value` units, from now.",
-                                    "this": "The current `unit`, such as this month."
+                                    "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                   }
                                 }
                               },
@@ -108229,7 +108237,7 @@
                               "key": {
                                 "type": "string",
                                 "description": "Key to use under a query node's `relations`.",
-                                "example": "awsEC2~vpc"
+                                "example": "EC2-describeInstances.Reservations[item].Instances[item]~EC2-describeInstances.Reservations[item].Instances[item]-EC2-describeVolumes.Volumes[item].Attachments[item]"
                               },
                               "sourceNodeClass": {
                                 "type": "string",
@@ -108241,7 +108249,7 @@
                               },
                               "title": {
                                 "type": "string",
-                                "example": "EC2 VPC"
+                                "example": "EC2 Instance <-> EBS Volume"
                               },
                               "description": {
                                 "type": "string",
@@ -108250,7 +108258,7 @@
                               "targetNodeClass": {
                                 "type": "string",
                                 "description": "Node class the relation's target query node must have.",
-                                "example": "awsVPC"
+                                "example": "EC2-describeVolumes.Volumes[item].Attachments[item]"
                               },
                               "targetResourceClasses": {
                                 "type": "array",
@@ -108294,7 +108302,7 @@
                               "key": {
                                 "type": "string",
                                 "description": "Key to use under a query node's `properties`.",
-                                "example": "awsEC2/InstanceId~metric~AWS/EC2.CPUUtilization"
+                                "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId~metric~AWS/EC2.CPUUtilization"
                               },
                               "id": {
                                 "type": "string",
@@ -108303,11 +108311,11 @@
                               "property": {
                                 "type": "string",
                                 "description": "Key of the property the metric is attached to.",
-                                "example": "awsEC2/InstanceId"
+                                "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId"
                               },
                               "title": {
                                 "type": "string",
-                                "example": "CPU utilization"
+                                "example": "CPUUtilization"
                               },
                               "unit": {
                                 "type": "string",
@@ -108359,7 +108367,7 @@
                                   "x-enumDescriptions": {
                                     "last": "The past `value` units, up to now.",
                                     "next": "The coming `value` units, from now.",
-                                    "this": "The current `unit`, such as this month."
+                                    "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                   }
                                 }
                               },
@@ -108398,8 +108406,8 @@
                     ],
                     "properties": [
                       {
-                        "key": "awsEC2/state",
-                        "title": "State",
+                        "key": "EC2-describeInstances.Reservations[item].Instances[item]/State.Name",
+                        "title": "Name",
                         "type": "string",
                         "operators": [
                           "=",
@@ -108410,21 +108418,21 @@
                     ],
                     "relations": [
                       {
-                        "key": "awsEC2~vpc",
-                        "title": "EC2 VPC",
-                        "targetNodeClass": "awsVPC",
+                        "key": "EC2-describeInstances.Reservations[item].Instances[item]~EC2-describeInstances.Reservations[item].Instances[item]-EC2-describeVolumes.Volumes[item].Attachments[item]",
+                        "title": "EC2 Instance <-> EBS Volume",
+                        "targetNodeClass": "EC2-describeVolumes.Volumes[item].Attachments[item]",
                         "targetResourceClasses": [
-                          "awsVPC"
+                          "awsEBSVolume"
                         ],
                         "allowNegation": false
                       }
                     ],
                     "metrics": [
                       {
-                        "key": "awsEC2/InstanceId~metric~AWS/EC2.CPUUtilization",
+                        "key": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId~metric~AWS/EC2.CPUUtilization",
                         "id": "AWS/EC2.CPUUtilization",
-                        "property": "awsEC2/InstanceId",
-                        "title": "CPU utilization",
+                        "property": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId",
+                        "title": "CPUUtilization",
                         "unit": "Percent",
                         "operators": [
                           "=",
@@ -108432,8 +108440,9 @@
                           "<="
                         ],
                         "aggregations": [
-                          "Average",
-                          "Maximum"
+                          "Maximum",
+                          "Minimum",
+                          "Average"
                         ],
                         "pointsAggregations": [
                           "Avg",
@@ -204385,7 +204394,7 @@
           "recipe": {
             "type": "object",
             "description": "The recipe as you write it. Validation reports invalid fields, and a missing `title` or\n`pillar`, in `errors`, so only `query` is required by this schema.",
-            "additionalProperties": true,
+            "additionalProperties": {},
             "required": [
               "query"
             ],
@@ -204398,7 +204407,7 @@
                 "additionalProperties": {
                   "type": "object",
                   "description": "One node of a recipe query, matching resources of one resource class.",
-                  "additionalProperties": true,
+                  "additionalProperties": {},
                   "required": [
                     "id",
                     "title",
@@ -204429,7 +204438,8 @@
                       ],
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Must be unique among the node's filters groups, nested ones included."
                         },
                         "operator": {
                           "type": "string",
@@ -204457,8 +204467,8 @@
                       "description": "Property and metric filters, keyed by a property or metric `key` from the resource class schema.",
                       "additionalProperties": {
                         "type": "object",
-                        "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                        "additionalProperties": true,
+                        "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null. A cost filter, whose key ends in `~cost`, needs `timespan`, `aggregation`, `blended` and `costTypes`, and its conditions are `number` conditions.",
+                        "additionalProperties": {},
                         "required": [
                           "group",
                           "conditions"
@@ -204470,12 +204480,13 @@
                           },
                           "conditions": {
                             "type": "array",
+                            "description": "Lists of conditions. A value matches when every condition in at least one inner list is true: `[[A, B], [C]]` means (A and B) or C. An empty array matches every value.",
                             "items": {
                               "type": "array",
                               "items": {
                                 "type": "object",
                                 "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                                "additionalProperties": true,
+                                "additionalProperties": {},
                                 "properties": {
                                   "isNull": {
                                     "type": "boolean",
@@ -204498,7 +204509,7 @@
                                     "x-enumDescriptions": {
                                       "last": "The past `value` units, up to now.",
                                       "next": "The coming `value` units, from now.",
-                                      "this": "The current `unit`, such as this month."
+                                      "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                     }
                                   },
                                   "unit": {
@@ -204539,17 +204550,36 @@
                                     "description": "String, number, boolean or null value to compare with."
                                   },
                                   "exist": {
-                                    "type": "boolean"
+                                    "type": "boolean",
+                                    "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
                                   },
                                   "keyCondition": {
                                     "type": "object",
                                     "additionalProperties": true,
-                                    "description": "A nested condition with the same shape as this one."
+                                    "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
                                   },
                                   "valueCondition": {
                                     "type": "object",
-                                    "nullable": true,
-                                    "additionalProperties": true
+                                    "additionalProperties": true,
+                                    "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+                                  },
+                                  "address": {
+                                    "type": "string",
+                                    "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+                                  },
+                                  "netmask": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 32,
+                                    "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+                                  },
+                                  "fromAddress": {
+                                    "type": "string",
+                                    "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+                                  },
+                                  "toAddress": {
+                                    "type": "string",
+                                    "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
                                   }
                                 }
                               }
@@ -204558,7 +204588,7 @@
                           "timespan": {
                             "type": "object",
                             "nullable": true,
-                            "description": "A relative time window, such as the last 7 days.",
+                            "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
                             "additionalProperties": true,
                             "required": [
                               "relation",
@@ -204576,7 +204606,7 @@
                                 "x-enumDescriptions": {
                                   "last": "The past `value` units, up to now.",
                                   "next": "The coming `value` units, from now.",
-                                  "this": "The current `unit`, such as this month."
+                                  "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                 }
                               },
                               "value": {
@@ -204617,6 +204647,17 @@
                               "Sum": "Sum of the metric's data points.",
                               "Min": "Lowest of the metric's data points.",
                               "Max": "Highest of the metric's data points."
+                            }
+                          },
+                          "blended": {
+                            "type": "boolean",
+                            "description": "Only for a cost filter, and required there. The scanner doesn't apply it."
+                          },
+                          "costTypes": {
+                            "type": "array",
+                            "description": "Only for a cost filter, and required there. The cost types to count.",
+                            "items": {
+                              "type": "string"
                             }
                           }
                         }
@@ -204663,12 +204704,12 @@
                     },
                     "relations": {
                       "type": "object",
-                      "description": "Relation filters, keyed by a relation `key` from the resource class schema.",
+                      "description": "Links to other query nodes, keyed by a relation `key` from the resource class schema,\nthen by the target node's key in `query`.\n\nFor a network-access relation, the first key is `<property key>~networkAccess`, with\none of this node's properties whose `networkAccess` is `true`. When this node's\n`resourceClass` is `externalIP`, it is `externalIP~networkAccess`.",
                       "additionalProperties": {
                         "type": "object",
                         "additionalProperties": {
                           "type": "object",
-                          "description": "A filter that follows one relation to another query node.",
+                          "description": "A link that follows one relation to another query node. To filter on that node's\nproperties, set them in its own `properties`: the scanner ignores property filters set\nhere, and validation doesn't report them.",
                           "additionalProperties": true,
                           "required": [
                             "negate"
@@ -204680,168 +204721,64 @@
                             },
                             "properties": {
                               "type": "object",
-                              "additionalProperties": {
-                                "type": "object",
-                                "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                                "additionalProperties": true,
-                                "required": [
-                                  "group",
-                                  "conditions"
-                                ],
-                                "properties": {
-                                  "group": {
-                                    "type": "integer",
-                                    "description": "`id` of the filters group this filter belongs to."
-                                  },
-                                  "conditions": {
-                                    "type": "array",
-                                    "items": {
+                              "description": "Used only by a network-access relation, which reads only `access`.",
+                              "additionalProperties": true,
+                              "properties": {
+                                "access": {
+                                  "type": "object",
+                                  "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+                                  "additionalProperties": true,
+                                  "required": [
+                                    "conditions"
+                                  ],
+                                  "properties": {
+                                    "conditions": {
                                       "type": "array",
+                                      "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
                                       "items": {
-                                        "type": "object",
-                                        "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                                        "additionalProperties": true,
-                                        "properties": {
-                                          "isNull": {
-                                            "type": "boolean",
-                                            "nullable": true
-                                          },
-                                          "negate": {
-                                            "type": "boolean",
-                                            "nullable": true
-                                          },
-                                          "relation": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                            "enum": [
-                                              "last",
-                                              "next",
-                                              "this",
-                                              null
-                                            ],
-                                            "x-enumDescriptions": {
-                                              "last": "The past `value` units, up to now.",
-                                              "next": "The coming `value` units, from now.",
-                                              "this": "The current `unit`, such as this month."
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                                          "additionalProperties": true,
+                                          "required": [
+                                            "negate",
+                                            "protocol",
+                                            "fromPort",
+                                            "toPort"
+                                          ],
+                                          "properties": {
+                                            "negate": {
+                                              "type": "boolean",
+                                              "description": "Required, but the scanner doesn't apply it. Use `false`."
+                                            },
+                                            "protocol": {
+                                              "type": "string",
+                                              "enum": [
+                                                "tcp",
+                                                "udp",
+                                                "icmp"
+                                              ],
+                                              "x-enumDescriptions": {
+                                                "tcp": "TCP traffic.",
+                                                "udp": "UDP traffic.",
+                                                "icmp": "ICMP traffic."
+                                              }
+                                            },
+                                            "fromPort": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 65535
+                                            },
+                                            "toPort": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 65535,
+                                              "description": "Must be at least `fromPort`."
                                             }
-                                          },
-                                          "unit": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                            "enum": [
-                                              "day",
-                                              "week",
-                                              "month",
-                                              null
-                                            ],
-                                            "x-enumDescriptions": {
-                                              "day": "Days.",
-                                              "week": "Weeks.",
-                                              "month": "Months."
-                                            }
-                                          },
-                                          "operator": {
-                                            "type": "string",
-                                            "nullable": true,
-                                            "description": "Use one of the property's `operators` from the resource class schema. Numbers take `=`, `>=` and `<=`; strings take `=` and `RegEx`.",
-                                            "enum": [
-                                              "=",
-                                              ">=",
-                                              "<=",
-                                              "RegEx",
-                                              null
-                                            ],
-                                            "x-enumDescriptions": {
-                                              "=": "Equal to `value`.",
-                                              ">=": "Greater than or equal to `value`.",
-                                              "<=": "Less than or equal to `value`.",
-                                              "RegEx": "Matches the Python regular expression in `value`."
-                                            }
-                                          },
-                                          "value": {
-                                            "description": "String, number, boolean or null value to compare with."
-                                          },
-                                          "exist": {
-                                            "type": "boolean"
-                                          },
-                                          "keyCondition": {
-                                            "type": "object",
-                                            "additionalProperties": true,
-                                            "description": "A nested condition with the same shape as this one."
-                                          },
-                                          "valueCondition": {
-                                            "type": "object",
-                                            "nullable": true,
-                                            "additionalProperties": true
                                           }
                                         }
                                       }
-                                    }
-                                  },
-                                  "timespan": {
-                                    "type": "object",
-                                    "nullable": true,
-                                    "description": "A relative time window, such as the last 7 days.",
-                                    "additionalProperties": true,
-                                    "required": [
-                                      "relation",
-                                      "value",
-                                      "unit"
-                                    ],
-                                    "properties": {
-                                      "relation": {
-                                        "type": "string",
-                                        "enum": [
-                                          "last",
-                                          "next",
-                                          "this"
-                                        ],
-                                        "x-enumDescriptions": {
-                                          "last": "The past `value` units, up to now.",
-                                          "next": "The coming `value` units, from now.",
-                                          "this": "The current `unit`, such as this month."
-                                        }
-                                      },
-                                      "value": {
-                                        "type": "integer"
-                                      },
-                                      "unit": {
-                                        "type": "string",
-                                        "enum": [
-                                          "day",
-                                          "week",
-                                          "month"
-                                        ],
-                                        "x-enumDescriptions": {
-                                          "day": "Days.",
-                                          "week": "Weeks.",
-                                          "month": "Months."
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "aggregation": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "description": "One of the metric's `aggregations` from the resource class schema."
-                                  },
-                                  "pointsAggregation": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "enum": [
-                                      "Avg",
-                                      "Sum",
-                                      "Min",
-                                      "Max",
-                                      null
-                                    ],
-                                    "x-enumDescriptions": {
-                                      "Avg": "Average of the metric's data points.",
-                                      "Sum": "Sum of the metric's data points.",
-                                      "Min": "Lowest of the metric's data points.",
-                                      "Max": "Highest of the metric's data points."
                                     }
                                   }
                                 }
@@ -204937,7 +204874,7 @@
           "isPublic": {
             "type": "boolean",
             "default": false,
-            "description": "Whether the saved recipe is Published (`true`) or a Draft (`false`), as in the Console. Only this top-level field controls publication."
+            "description": "Whether the saved recipe is Published (`true`) or a Draft (`false`), as in the Console. Only this top-level field controls publication. For DoiT's own public catalog account, a Published recipe is visible to every customer whose Composer entitlement covers it."
           },
           "subscribed": {
             "type": "boolean",
@@ -204948,7 +204885,7 @@
       "ComposerRecipeDraft": {
         "type": "object",
         "description": "The recipe as you write it. Validation reports invalid fields, and a missing `title` or\n`pillar`, in `errors`, so only `query` is required by this schema.",
-        "additionalProperties": true,
+        "additionalProperties": {},
         "required": [
           "query"
         ],
@@ -204961,7 +204898,7 @@
             "additionalProperties": {
               "type": "object",
               "description": "One node of a recipe query, matching resources of one resource class.",
-              "additionalProperties": true,
+              "additionalProperties": {},
               "required": [
                 "id",
                 "title",
@@ -204992,7 +204929,8 @@
                   ],
                   "properties": {
                     "id": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Must be unique among the node's filters groups, nested ones included."
                     },
                     "operator": {
                       "type": "string",
@@ -205020,8 +204958,8 @@
                   "description": "Property and metric filters, keyed by a property or metric `key` from the resource class schema.",
                   "additionalProperties": {
                     "type": "object",
-                    "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                    "additionalProperties": true,
+                    "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null. A cost filter, whose key ends in `~cost`, needs `timespan`, `aggregation`, `blended` and `costTypes`, and its conditions are `number` conditions.",
+                    "additionalProperties": {},
                     "required": [
                       "group",
                       "conditions"
@@ -205033,12 +204971,13 @@
                       },
                       "conditions": {
                         "type": "array",
+                        "description": "Lists of conditions. A value matches when every condition in at least one inner list is true: `[[A, B], [C]]` means (A and B) or C. An empty array matches every value.",
                         "items": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                            "additionalProperties": true,
+                            "additionalProperties": {},
                             "properties": {
                               "isNull": {
                                 "type": "boolean",
@@ -205061,7 +205000,7 @@
                                 "x-enumDescriptions": {
                                   "last": "The past `value` units, up to now.",
                                   "next": "The coming `value` units, from now.",
-                                  "this": "The current `unit`, such as this month."
+                                  "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                                 }
                               },
                               "unit": {
@@ -205102,17 +205041,36 @@
                                 "description": "String, number, boolean or null value to compare with."
                               },
                               "exist": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
                               },
                               "keyCondition": {
                                 "type": "object",
                                 "additionalProperties": true,
-                                "description": "A nested condition with the same shape as this one."
+                                "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
                               },
                               "valueCondition": {
                                 "type": "object",
-                                "nullable": true,
-                                "additionalProperties": true
+                                "additionalProperties": true,
+                                "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+                              },
+                              "address": {
+                                "type": "string",
+                                "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+                              },
+                              "netmask": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 32,
+                                "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+                              },
+                              "fromAddress": {
+                                "type": "string",
+                                "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+                              },
+                              "toAddress": {
+                                "type": "string",
+                                "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
                               }
                             }
                           }
@@ -205121,7 +205079,7 @@
                       "timespan": {
                         "type": "object",
                         "nullable": true,
-                        "description": "A relative time window, such as the last 7 days.",
+                        "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
                         "additionalProperties": true,
                         "required": [
                           "relation",
@@ -205139,7 +205097,7 @@
                             "x-enumDescriptions": {
                               "last": "The past `value` units, up to now.",
                               "next": "The coming `value` units, from now.",
-                              "this": "The current `unit`, such as this month."
+                              "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                             }
                           },
                           "value": {
@@ -205180,6 +205138,17 @@
                           "Sum": "Sum of the metric's data points.",
                           "Min": "Lowest of the metric's data points.",
                           "Max": "Highest of the metric's data points."
+                        }
+                      },
+                      "blended": {
+                        "type": "boolean",
+                        "description": "Only for a cost filter, and required there. The scanner doesn't apply it."
+                      },
+                      "costTypes": {
+                        "type": "array",
+                        "description": "Only for a cost filter, and required there. The cost types to count.",
+                        "items": {
+                          "type": "string"
                         }
                       }
                     }
@@ -205226,12 +205195,12 @@
                 },
                 "relations": {
                   "type": "object",
-                  "description": "Relation filters, keyed by a relation `key` from the resource class schema.",
+                  "description": "Links to other query nodes, keyed by a relation `key` from the resource class schema,\nthen by the target node's key in `query`.\n\nFor a network-access relation, the first key is `<property key>~networkAccess`, with\none of this node's properties whose `networkAccess` is `true`. When this node's\n`resourceClass` is `externalIP`, it is `externalIP~networkAccess`.",
                   "additionalProperties": {
                     "type": "object",
                     "additionalProperties": {
                       "type": "object",
-                      "description": "A filter that follows one relation to another query node.",
+                      "description": "A link that follows one relation to another query node. To filter on that node's\nproperties, set them in its own `properties`: the scanner ignores property filters set\nhere, and validation doesn't report them.",
                       "additionalProperties": true,
                       "required": [
                         "negate"
@@ -205243,168 +205212,64 @@
                         },
                         "properties": {
                           "type": "object",
-                          "additionalProperties": {
-                            "type": "object",
-                            "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                            "additionalProperties": true,
-                            "required": [
-                              "group",
-                              "conditions"
-                            ],
-                            "properties": {
-                              "group": {
-                                "type": "integer",
-                                "description": "`id` of the filters group this filter belongs to."
-                              },
-                              "conditions": {
-                                "type": "array",
-                                "items": {
+                          "description": "Used only by a network-access relation, which reads only `access`.",
+                          "additionalProperties": true,
+                          "properties": {
+                            "access": {
+                              "type": "object",
+                              "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+                              "additionalProperties": true,
+                              "required": [
+                                "conditions"
+                              ],
+                              "properties": {
+                                "conditions": {
                                   "type": "array",
+                                  "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
                                   "items": {
-                                    "type": "object",
-                                    "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                                    "additionalProperties": true,
-                                    "properties": {
-                                      "isNull": {
-                                        "type": "boolean",
-                                        "nullable": true
-                                      },
-                                      "negate": {
-                                        "type": "boolean",
-                                        "nullable": true
-                                      },
-                                      "relation": {
-                                        "type": "string",
-                                        "nullable": true,
-                                        "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                        "enum": [
-                                          "last",
-                                          "next",
-                                          "this",
-                                          null
-                                        ],
-                                        "x-enumDescriptions": {
-                                          "last": "The past `value` units, up to now.",
-                                          "next": "The coming `value` units, from now.",
-                                          "this": "The current `unit`, such as this month."
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                                      "additionalProperties": true,
+                                      "required": [
+                                        "negate",
+                                        "protocol",
+                                        "fromPort",
+                                        "toPort"
+                                      ],
+                                      "properties": {
+                                        "negate": {
+                                          "type": "boolean",
+                                          "description": "Required, but the scanner doesn't apply it. Use `false`."
+                                        },
+                                        "protocol": {
+                                          "type": "string",
+                                          "enum": [
+                                            "tcp",
+                                            "udp",
+                                            "icmp"
+                                          ],
+                                          "x-enumDescriptions": {
+                                            "tcp": "TCP traffic.",
+                                            "udp": "UDP traffic.",
+                                            "icmp": "ICMP traffic."
+                                          }
+                                        },
+                                        "fromPort": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 65535
+                                        },
+                                        "toPort": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 65535,
+                                          "description": "Must be at least `fromPort`."
                                         }
-                                      },
-                                      "unit": {
-                                        "type": "string",
-                                        "nullable": true,
-                                        "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                        "enum": [
-                                          "day",
-                                          "week",
-                                          "month",
-                                          null
-                                        ],
-                                        "x-enumDescriptions": {
-                                          "day": "Days.",
-                                          "week": "Weeks.",
-                                          "month": "Months."
-                                        }
-                                      },
-                                      "operator": {
-                                        "type": "string",
-                                        "nullable": true,
-                                        "description": "Use one of the property's `operators` from the resource class schema. Numbers take `=`, `>=` and `<=`; strings take `=` and `RegEx`.",
-                                        "enum": [
-                                          "=",
-                                          ">=",
-                                          "<=",
-                                          "RegEx",
-                                          null
-                                        ],
-                                        "x-enumDescriptions": {
-                                          "=": "Equal to `value`.",
-                                          ">=": "Greater than or equal to `value`.",
-                                          "<=": "Less than or equal to `value`.",
-                                          "RegEx": "Matches the Python regular expression in `value`."
-                                        }
-                                      },
-                                      "value": {
-                                        "description": "String, number, boolean or null value to compare with."
-                                      },
-                                      "exist": {
-                                        "type": "boolean"
-                                      },
-                                      "keyCondition": {
-                                        "type": "object",
-                                        "additionalProperties": true,
-                                        "description": "A nested condition with the same shape as this one."
-                                      },
-                                      "valueCondition": {
-                                        "type": "object",
-                                        "nullable": true,
-                                        "additionalProperties": true
                                       }
                                     }
                                   }
-                                }
-                              },
-                              "timespan": {
-                                "type": "object",
-                                "nullable": true,
-                                "description": "A relative time window, such as the last 7 days.",
-                                "additionalProperties": true,
-                                "required": [
-                                  "relation",
-                                  "value",
-                                  "unit"
-                                ],
-                                "properties": {
-                                  "relation": {
-                                    "type": "string",
-                                    "enum": [
-                                      "last",
-                                      "next",
-                                      "this"
-                                    ],
-                                    "x-enumDescriptions": {
-                                      "last": "The past `value` units, up to now.",
-                                      "next": "The coming `value` units, from now.",
-                                      "this": "The current `unit`, such as this month."
-                                    }
-                                  },
-                                  "value": {
-                                    "type": "integer"
-                                  },
-                                  "unit": {
-                                    "type": "string",
-                                    "enum": [
-                                      "day",
-                                      "week",
-                                      "month"
-                                    ],
-                                    "x-enumDescriptions": {
-                                      "day": "Days.",
-                                      "week": "Weeks.",
-                                      "month": "Months."
-                                    }
-                                  }
-                                }
-                              },
-                              "aggregation": {
-                                "type": "string",
-                                "nullable": true,
-                                "description": "One of the metric's `aggregations` from the resource class schema."
-                              },
-                              "pointsAggregation": {
-                                "type": "string",
-                                "nullable": true,
-                                "enum": [
-                                  "Avg",
-                                  "Sum",
-                                  "Min",
-                                  "Max",
-                                  null
-                                ],
-                                "x-enumDescriptions": {
-                                  "Avg": "Average of the metric's data points.",
-                                  "Sum": "Sum of the metric's data points.",
-                                  "Min": "Lowest of the metric's data points.",
-                                  "Max": "Highest of the metric's data points."
                                 }
                               }
                             }
@@ -205505,7 +205370,7 @@
         "additionalProperties": {
           "type": "object",
           "description": "One node of a recipe query, matching resources of one resource class.",
-          "additionalProperties": true,
+          "additionalProperties": {},
           "required": [
             "id",
             "title",
@@ -205536,7 +205401,8 @@
               ],
               "properties": {
                 "id": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "Must be unique among the node's filters groups, nested ones included."
                 },
                 "operator": {
                   "type": "string",
@@ -205564,8 +205430,8 @@
               "description": "Property and metric filters, keyed by a property or metric `key` from the resource class schema.",
               "additionalProperties": {
                 "type": "object",
-                "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                "additionalProperties": true,
+                "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null. A cost filter, whose key ends in `~cost`, needs `timespan`, `aggregation`, `blended` and `costTypes`, and its conditions are `number` conditions.",
+                "additionalProperties": {},
                 "required": [
                   "group",
                   "conditions"
@@ -205577,12 +205443,13 @@
                   },
                   "conditions": {
                     "type": "array",
+                    "description": "Lists of conditions. A value matches when every condition in at least one inner list is true: `[[A, B], [C]]` means (A and B) or C. An empty array matches every value.",
                     "items": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                        "additionalProperties": true,
+                        "additionalProperties": {},
                         "properties": {
                           "isNull": {
                             "type": "boolean",
@@ -205605,7 +205472,7 @@
                             "x-enumDescriptions": {
                               "last": "The past `value` units, up to now.",
                               "next": "The coming `value` units, from now.",
-                              "this": "The current `unit`, such as this month."
+                              "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                             }
                           },
                           "unit": {
@@ -205646,17 +205513,36 @@
                             "description": "String, number, boolean or null value to compare with."
                           },
                           "exist": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
                           },
                           "keyCondition": {
                             "type": "object",
                             "additionalProperties": true,
-                            "description": "A nested condition with the same shape as this one."
+                            "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
                           },
                           "valueCondition": {
                             "type": "object",
-                            "nullable": true,
-                            "additionalProperties": true
+                            "additionalProperties": true,
+                            "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+                          },
+                          "address": {
+                            "type": "string",
+                            "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+                          },
+                          "netmask": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32,
+                            "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+                          },
+                          "fromAddress": {
+                            "type": "string",
+                            "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+                          },
+                          "toAddress": {
+                            "type": "string",
+                            "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
                           }
                         }
                       }
@@ -205665,7 +205551,7 @@
                   "timespan": {
                     "type": "object",
                     "nullable": true,
-                    "description": "A relative time window, such as the last 7 days.",
+                    "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
                     "additionalProperties": true,
                     "required": [
                       "relation",
@@ -205683,7 +205569,7 @@
                         "x-enumDescriptions": {
                           "last": "The past `value` units, up to now.",
                           "next": "The coming `value` units, from now.",
-                          "this": "The current `unit`, such as this month."
+                          "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                         }
                       },
                       "value": {
@@ -205724,6 +205610,17 @@
                       "Sum": "Sum of the metric's data points.",
                       "Min": "Lowest of the metric's data points.",
                       "Max": "Highest of the metric's data points."
+                    }
+                  },
+                  "blended": {
+                    "type": "boolean",
+                    "description": "Only for a cost filter, and required there. The scanner doesn't apply it."
+                  },
+                  "costTypes": {
+                    "type": "array",
+                    "description": "Only for a cost filter, and required there. The cost types to count.",
+                    "items": {
+                      "type": "string"
                     }
                   }
                 }
@@ -205770,12 +205667,12 @@
             },
             "relations": {
               "type": "object",
-              "description": "Relation filters, keyed by a relation `key` from the resource class schema.",
+              "description": "Links to other query nodes, keyed by a relation `key` from the resource class schema,\nthen by the target node's key in `query`.\n\nFor a network-access relation, the first key is `<property key>~networkAccess`, with\none of this node's properties whose `networkAccess` is `true`. When this node's\n`resourceClass` is `externalIP`, it is `externalIP~networkAccess`.",
               "additionalProperties": {
                 "type": "object",
                 "additionalProperties": {
                   "type": "object",
-                  "description": "A filter that follows one relation to another query node.",
+                  "description": "A link that follows one relation to another query node. To filter on that node's\nproperties, set them in its own `properties`: the scanner ignores property filters set\nhere, and validation doesn't report them.",
                   "additionalProperties": true,
                   "required": [
                     "negate"
@@ -205787,168 +205684,64 @@
                     },
                     "properties": {
                       "type": "object",
-                      "additionalProperties": {
-                        "type": "object",
-                        "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                        "additionalProperties": true,
-                        "required": [
-                          "group",
-                          "conditions"
-                        ],
-                        "properties": {
-                          "group": {
-                            "type": "integer",
-                            "description": "`id` of the filters group this filter belongs to."
-                          },
-                          "conditions": {
-                            "type": "array",
-                            "items": {
+                      "description": "Used only by a network-access relation, which reads only `access`.",
+                      "additionalProperties": true,
+                      "properties": {
+                        "access": {
+                          "type": "object",
+                          "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+                          "additionalProperties": true,
+                          "required": [
+                            "conditions"
+                          ],
+                          "properties": {
+                            "conditions": {
                               "type": "array",
+                              "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
                               "items": {
-                                "type": "object",
-                                "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                                "additionalProperties": true,
-                                "properties": {
-                                  "isNull": {
-                                    "type": "boolean",
-                                    "nullable": true
-                                  },
-                                  "negate": {
-                                    "type": "boolean",
-                                    "nullable": true
-                                  },
-                                  "relation": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                    "enum": [
-                                      "last",
-                                      "next",
-                                      "this",
-                                      null
-                                    ],
-                                    "x-enumDescriptions": {
-                                      "last": "The past `value` units, up to now.",
-                                      "next": "The coming `value` units, from now.",
-                                      "this": "The current `unit`, such as this month."
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                                  "additionalProperties": true,
+                                  "required": [
+                                    "negate",
+                                    "protocol",
+                                    "fromPort",
+                                    "toPort"
+                                  ],
+                                  "properties": {
+                                    "negate": {
+                                      "type": "boolean",
+                                      "description": "Required, but the scanner doesn't apply it. Use `false`."
+                                    },
+                                    "protocol": {
+                                      "type": "string",
+                                      "enum": [
+                                        "tcp",
+                                        "udp",
+                                        "icmp"
+                                      ],
+                                      "x-enumDescriptions": {
+                                        "tcp": "TCP traffic.",
+                                        "udp": "UDP traffic.",
+                                        "icmp": "ICMP traffic."
+                                      }
+                                    },
+                                    "fromPort": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 65535
+                                    },
+                                    "toPort": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 65535,
+                                      "description": "Must be at least `fromPort`."
                                     }
-                                  },
-                                  "unit": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                    "enum": [
-                                      "day",
-                                      "week",
-                                      "month",
-                                      null
-                                    ],
-                                    "x-enumDescriptions": {
-                                      "day": "Days.",
-                                      "week": "Weeks.",
-                                      "month": "Months."
-                                    }
-                                  },
-                                  "operator": {
-                                    "type": "string",
-                                    "nullable": true,
-                                    "description": "Use one of the property's `operators` from the resource class schema. Numbers take `=`, `>=` and `<=`; strings take `=` and `RegEx`.",
-                                    "enum": [
-                                      "=",
-                                      ">=",
-                                      "<=",
-                                      "RegEx",
-                                      null
-                                    ],
-                                    "x-enumDescriptions": {
-                                      "=": "Equal to `value`.",
-                                      ">=": "Greater than or equal to `value`.",
-                                      "<=": "Less than or equal to `value`.",
-                                      "RegEx": "Matches the Python regular expression in `value`."
-                                    }
-                                  },
-                                  "value": {
-                                    "description": "String, number, boolean or null value to compare with."
-                                  },
-                                  "exist": {
-                                    "type": "boolean"
-                                  },
-                                  "keyCondition": {
-                                    "type": "object",
-                                    "additionalProperties": true,
-                                    "description": "A nested condition with the same shape as this one."
-                                  },
-                                  "valueCondition": {
-                                    "type": "object",
-                                    "nullable": true,
-                                    "additionalProperties": true
                                   }
                                 }
                               }
-                            }
-                          },
-                          "timespan": {
-                            "type": "object",
-                            "nullable": true,
-                            "description": "A relative time window, such as the last 7 days.",
-                            "additionalProperties": true,
-                            "required": [
-                              "relation",
-                              "value",
-                              "unit"
-                            ],
-                            "properties": {
-                              "relation": {
-                                "type": "string",
-                                "enum": [
-                                  "last",
-                                  "next",
-                                  "this"
-                                ],
-                                "x-enumDescriptions": {
-                                  "last": "The past `value` units, up to now.",
-                                  "next": "The coming `value` units, from now.",
-                                  "this": "The current `unit`, such as this month."
-                                }
-                              },
-                              "value": {
-                                "type": "integer"
-                              },
-                              "unit": {
-                                "type": "string",
-                                "enum": [
-                                  "day",
-                                  "week",
-                                  "month"
-                                ],
-                                "x-enumDescriptions": {
-                                  "day": "Days.",
-                                  "week": "Weeks.",
-                                  "month": "Months."
-                                }
-                              }
-                            }
-                          },
-                          "aggregation": {
-                            "type": "string",
-                            "nullable": true,
-                            "description": "One of the metric's `aggregations` from the resource class schema."
-                          },
-                          "pointsAggregation": {
-                            "type": "string",
-                            "nullable": true,
-                            "enum": [
-                              "Avg",
-                              "Sum",
-                              "Min",
-                              "Max",
-                              null
-                            ],
-                            "x-enumDescriptions": {
-                              "Avg": "Average of the metric's data points.",
-                              "Sum": "Sum of the metric's data points.",
-                              "Min": "Lowest of the metric's data points.",
-                              "Max": "Highest of the metric's data points."
                             }
                           }
                         }
@@ -205975,7 +205768,7 @@
       "ComposerRecipeQueryNode": {
         "type": "object",
         "description": "One node of a recipe query, matching resources of one resource class.",
-        "additionalProperties": true,
+        "additionalProperties": {},
         "required": [
           "id",
           "title",
@@ -206006,7 +205799,8 @@
             ],
             "properties": {
               "id": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Must be unique among the node's filters groups, nested ones included."
               },
               "operator": {
                 "type": "string",
@@ -206034,8 +205828,8 @@
             "description": "Property and metric filters, keyed by a property or metric `key` from the resource class schema.",
             "additionalProperties": {
               "type": "object",
-              "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-              "additionalProperties": true,
+              "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null. A cost filter, whose key ends in `~cost`, needs `timespan`, `aggregation`, `blended` and `costTypes`, and its conditions are `number` conditions.",
+              "additionalProperties": {},
               "required": [
                 "group",
                 "conditions"
@@ -206047,12 +205841,13 @@
                 },
                 "conditions": {
                   "type": "array",
+                  "description": "Lists of conditions. A value matches when every condition in at least one inner list is true: `[[A, B], [C]]` means (A and B) or C. An empty array matches every value.",
                   "items": {
                     "type": "array",
                     "items": {
                       "type": "object",
                       "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                      "additionalProperties": true,
+                      "additionalProperties": {},
                       "properties": {
                         "isNull": {
                           "type": "boolean",
@@ -206075,7 +205870,7 @@
                           "x-enumDescriptions": {
                             "last": "The past `value` units, up to now.",
                             "next": "The coming `value` units, from now.",
-                            "this": "The current `unit`, such as this month."
+                            "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                           }
                         },
                         "unit": {
@@ -206116,17 +205911,36 @@
                           "description": "String, number, boolean or null value to compare with."
                         },
                         "exist": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
                         },
                         "keyCondition": {
                           "type": "object",
                           "additionalProperties": true,
-                          "description": "A nested condition with the same shape as this one."
+                          "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
                         },
                         "valueCondition": {
                           "type": "object",
-                          "nullable": true,
-                          "additionalProperties": true
+                          "additionalProperties": true,
+                          "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+                        },
+                        "address": {
+                          "type": "string",
+                          "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+                        },
+                        "netmask": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 32,
+                          "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+                        },
+                        "fromAddress": {
+                          "type": "string",
+                          "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+                        },
+                        "toAddress": {
+                          "type": "string",
+                          "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
                         }
                       }
                     }
@@ -206135,7 +205949,7 @@
                 "timespan": {
                   "type": "object",
                   "nullable": true,
-                  "description": "A relative time window, such as the last 7 days.",
+                  "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
                   "additionalProperties": true,
                   "required": [
                     "relation",
@@ -206153,7 +205967,7 @@
                       "x-enumDescriptions": {
                         "last": "The past `value` units, up to now.",
                         "next": "The coming `value` units, from now.",
-                        "this": "The current `unit`, such as this month."
+                        "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                       }
                     },
                     "value": {
@@ -206194,6 +206008,17 @@
                     "Sum": "Sum of the metric's data points.",
                     "Min": "Lowest of the metric's data points.",
                     "Max": "Highest of the metric's data points."
+                  }
+                },
+                "blended": {
+                  "type": "boolean",
+                  "description": "Only for a cost filter, and required there. The scanner doesn't apply it."
+                },
+                "costTypes": {
+                  "type": "array",
+                  "description": "Only for a cost filter, and required there. The cost types to count.",
+                  "items": {
+                    "type": "string"
                   }
                 }
               }
@@ -206240,12 +206065,12 @@
           },
           "relations": {
             "type": "object",
-            "description": "Relation filters, keyed by a relation `key` from the resource class schema.",
+            "description": "Links to other query nodes, keyed by a relation `key` from the resource class schema,\nthen by the target node's key in `query`.\n\nFor a network-access relation, the first key is `<property key>~networkAccess`, with\none of this node's properties whose `networkAccess` is `true`. When this node's\n`resourceClass` is `externalIP`, it is `externalIP~networkAccess`.",
             "additionalProperties": {
               "type": "object",
               "additionalProperties": {
                 "type": "object",
-                "description": "A filter that follows one relation to another query node.",
+                "description": "A link that follows one relation to another query node. To filter on that node's\nproperties, set them in its own `properties`: the scanner ignores property filters set\nhere, and validation doesn't report them.",
                 "additionalProperties": true,
                 "required": [
                   "negate"
@@ -206257,168 +206082,64 @@
                   },
                   "properties": {
                     "type": "object",
-                    "additionalProperties": {
-                      "type": "object",
-                      "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-                      "additionalProperties": true,
-                      "required": [
-                        "group",
-                        "conditions"
-                      ],
-                      "properties": {
-                        "group": {
-                          "type": "integer",
-                          "description": "`id` of the filters group this filter belongs to."
-                        },
-                        "conditions": {
-                          "type": "array",
-                          "items": {
+                    "description": "Used only by a network-access relation, which reads only `access`.",
+                    "additionalProperties": true,
+                    "properties": {
+                      "access": {
+                        "type": "object",
+                        "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+                        "additionalProperties": true,
+                        "required": [
+                          "conditions"
+                        ],
+                        "properties": {
+                          "conditions": {
                             "type": "array",
+                            "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
                             "items": {
-                              "type": "object",
-                              "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                              "additionalProperties": true,
-                              "properties": {
-                                "isNull": {
-                                  "type": "boolean",
-                                  "nullable": true
-                                },
-                                "negate": {
-                                  "type": "boolean",
-                                  "nullable": true
-                                },
-                                "relation": {
-                                  "type": "string",
-                                  "nullable": true,
-                                  "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                  "enum": [
-                                    "last",
-                                    "next",
-                                    "this",
-                                    null
-                                  ],
-                                  "x-enumDescriptions": {
-                                    "last": "The past `value` units, up to now.",
-                                    "next": "The coming `value` units, from now.",
-                                    "this": "The current `unit`, such as this month."
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                                "additionalProperties": true,
+                                "required": [
+                                  "negate",
+                                  "protocol",
+                                  "fromPort",
+                                  "toPort"
+                                ],
+                                "properties": {
+                                  "negate": {
+                                    "type": "boolean",
+                                    "description": "Required, but the scanner doesn't apply it. Use `false`."
+                                  },
+                                  "protocol": {
+                                    "type": "string",
+                                    "enum": [
+                                      "tcp",
+                                      "udp",
+                                      "icmp"
+                                    ],
+                                    "x-enumDescriptions": {
+                                      "tcp": "TCP traffic.",
+                                      "udp": "UDP traffic.",
+                                      "icmp": "ICMP traffic."
+                                    }
+                                  },
+                                  "fromPort": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 65535
+                                  },
+                                  "toPort": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 65535,
+                                    "description": "Must be at least `fromPort`."
                                   }
-                                },
-                                "unit": {
-                                  "type": "string",
-                                  "nullable": true,
-                                  "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                                  "enum": [
-                                    "day",
-                                    "week",
-                                    "month",
-                                    null
-                                  ],
-                                  "x-enumDescriptions": {
-                                    "day": "Days.",
-                                    "week": "Weeks.",
-                                    "month": "Months."
-                                  }
-                                },
-                                "operator": {
-                                  "type": "string",
-                                  "nullable": true,
-                                  "description": "Use one of the property's `operators` from the resource class schema. Numbers take `=`, `>=` and `<=`; strings take `=` and `RegEx`.",
-                                  "enum": [
-                                    "=",
-                                    ">=",
-                                    "<=",
-                                    "RegEx",
-                                    null
-                                  ],
-                                  "x-enumDescriptions": {
-                                    "=": "Equal to `value`.",
-                                    ">=": "Greater than or equal to `value`.",
-                                    "<=": "Less than or equal to `value`.",
-                                    "RegEx": "Matches the Python regular expression in `value`."
-                                  }
-                                },
-                                "value": {
-                                  "description": "String, number, boolean or null value to compare with."
-                                },
-                                "exist": {
-                                  "type": "boolean"
-                                },
-                                "keyCondition": {
-                                  "type": "object",
-                                  "additionalProperties": true,
-                                  "description": "A nested condition with the same shape as this one."
-                                },
-                                "valueCondition": {
-                                  "type": "object",
-                                  "nullable": true,
-                                  "additionalProperties": true
                                 }
                               }
                             }
-                          }
-                        },
-                        "timespan": {
-                          "type": "object",
-                          "nullable": true,
-                          "description": "A relative time window, such as the last 7 days.",
-                          "additionalProperties": true,
-                          "required": [
-                            "relation",
-                            "value",
-                            "unit"
-                          ],
-                          "properties": {
-                            "relation": {
-                              "type": "string",
-                              "enum": [
-                                "last",
-                                "next",
-                                "this"
-                              ],
-                              "x-enumDescriptions": {
-                                "last": "The past `value` units, up to now.",
-                                "next": "The coming `value` units, from now.",
-                                "this": "The current `unit`, such as this month."
-                              }
-                            },
-                            "value": {
-                              "type": "integer"
-                            },
-                            "unit": {
-                              "type": "string",
-                              "enum": [
-                                "day",
-                                "week",
-                                "month"
-                              ],
-                              "x-enumDescriptions": {
-                                "day": "Days.",
-                                "week": "Weeks.",
-                                "month": "Months."
-                              }
-                            }
-                          }
-                        },
-                        "aggregation": {
-                          "type": "string",
-                          "nullable": true,
-                          "description": "One of the metric's `aggregations` from the resource class schema."
-                        },
-                        "pointsAggregation": {
-                          "type": "string",
-                          "nullable": true,
-                          "enum": [
-                            "Avg",
-                            "Sum",
-                            "Min",
-                            "Max",
-                            null
-                          ],
-                          "x-enumDescriptions": {
-                            "Avg": "Average of the metric's data points.",
-                            "Sum": "Sum of the metric's data points.",
-                            "Min": "Lowest of the metric's data points.",
-                            "Max": "Highest of the metric's data points."
                           }
                         }
                       }
@@ -206451,7 +206172,8 @@
         ],
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Must be unique among the node's filters groups, nested ones included."
           },
           "operator": {
             "type": "string",
@@ -206476,8 +206198,8 @@
       },
       "ComposerRecipePropertyFilter": {
         "type": "object",
-        "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-        "additionalProperties": true,
+        "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null. A cost filter, whose key ends in `~cost`, needs `timespan`, `aggregation`, `blended` and `costTypes`, and its conditions are `number` conditions.",
+        "additionalProperties": {},
         "required": [
           "group",
           "conditions"
@@ -206489,12 +206211,13 @@
           },
           "conditions": {
             "type": "array",
+            "description": "Lists of conditions. A value matches when every condition in at least one inner list is true: `[[A, B], [C]]` means (A and B) or C. An empty array matches every value.",
             "items": {
               "type": "array",
               "items": {
                 "type": "object",
                 "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                "additionalProperties": true,
+                "additionalProperties": {},
                 "properties": {
                   "isNull": {
                     "type": "boolean",
@@ -206517,7 +206240,7 @@
                     "x-enumDescriptions": {
                       "last": "The past `value` units, up to now.",
                       "next": "The coming `value` units, from now.",
-                      "this": "The current `unit`, such as this month."
+                      "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                     }
                   },
                   "unit": {
@@ -206558,17 +206281,36 @@
                     "description": "String, number, boolean or null value to compare with."
                   },
                   "exist": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
                   },
                   "keyCondition": {
                     "type": "object",
                     "additionalProperties": true,
-                    "description": "A nested condition with the same shape as this one."
+                    "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
                   },
                   "valueCondition": {
                     "type": "object",
-                    "nullable": true,
-                    "additionalProperties": true
+                    "additionalProperties": true,
+                    "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+                  },
+                  "netmask": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 32,
+                    "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+                  },
+                  "fromAddress": {
+                    "type": "string",
+                    "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+                  },
+                  "toAddress": {
+                    "type": "string",
+                    "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
                   }
                 }
               }
@@ -206577,7 +206319,7 @@
           "timespan": {
             "type": "object",
             "nullable": true,
-            "description": "A relative time window, such as the last 7 days.",
+            "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
             "additionalProperties": true,
             "required": [
               "relation",
@@ -206595,7 +206337,7 @@
                 "x-enumDescriptions": {
                   "last": "The past `value` units, up to now.",
                   "next": "The coming `value` units, from now.",
-                  "this": "The current `unit`, such as this month."
+                  "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                 }
               },
               "value": {
@@ -206637,13 +206379,24 @@
               "Min": "Lowest of the metric's data points.",
               "Max": "Highest of the metric's data points."
             }
+          },
+          "blended": {
+            "type": "boolean",
+            "description": "Only for a cost filter, and required there. The scanner doesn't apply it."
+          },
+          "costTypes": {
+            "type": "array",
+            "description": "Only for a cost filter, and required there. The cost types to count.",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
       "ComposerRecipeTimespan": {
         "type": "object",
         "nullable": true,
-        "description": "A relative time window, such as the last 7 days.",
+        "description": "A relative time window, such as the last 7 days. With `this`, the window starts at the\ncurrent time of day: `this` with `value` 1 and `unit` `month` covers one month from the\n1st of the current month.",
         "additionalProperties": true,
         "required": [
           "relation",
@@ -206661,7 +206414,7 @@
             "x-enumDescriptions": {
               "last": "The past `value` units, up to now.",
               "next": "The coming `value` units, from now.",
-              "this": "The current `unit`, such as this month."
+              "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
             }
           },
           "value": {
@@ -206685,7 +206438,7 @@
       "ComposerRecipeCondition": {
         "type": "object",
         "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-        "additionalProperties": true,
+        "additionalProperties": {},
         "properties": {
           "isNull": {
             "type": "boolean",
@@ -206708,7 +206461,7 @@
             "x-enumDescriptions": {
               "last": "The past `value` units, up to now.",
               "next": "The coming `value` units, from now.",
-              "this": "The current `unit`, such as this month."
+              "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
             }
           },
           "unit": {
@@ -206749,17 +206502,36 @@
             "description": "String, number, boolean or null value to compare with."
           },
           "exist": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for a tag filter, whose key ends in `~tag`, and required there."
           },
           "keyCondition": {
             "type": "object",
             "additionalProperties": true,
-            "description": "A nested condition with the same shape as this one."
+            "description": "Only for a tag filter, and required there. A `string` condition on the tag's key."
           },
           "valueCondition": {
             "type": "object",
-            "nullable": true,
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "Only for a tag filter. A `string` condition on the tag's value. Leave it out to match any value; null is a validation error."
+          },
+          "address": {
+            "type": "string",
+            "description": "Only for the `ipAddress` filter of an `externalIP` node. An IPv4 address, used with `netmask` and `negate`."
+          },
+          "netmask": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32,
+            "description": "Only for the `ipAddress` filter of an `externalIP` node. Prefix length of the network that contains `address`."
+          },
+          "fromAddress": {
+            "type": "string",
+            "description": "Only for the `ipAddress` filter of an `externalIP` node. First IPv4 address of a range, used with `toAddress` and `negate` instead of `address` and `netmask`."
+          },
+          "toAddress": {
+            "type": "string",
+            "description": "Only for the `ipAddress` filter of an `externalIP` node. Last IPv4 address of the range."
           }
         }
       },
@@ -206794,7 +206566,7 @@
       },
       "ComposerRecipeRelationFilter": {
         "type": "object",
-        "description": "A filter that follows one relation to another query node.",
+        "description": "A link that follows one relation to another query node. To filter on that node's\nproperties, set them in its own `properties`: the scanner ignores property filters set\nhere, and validation doesn't report them.",
         "additionalProperties": true,
         "required": [
           "negate"
@@ -206806,172 +206578,167 @@
           },
           "properties": {
             "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "description": "Conditions on one property or metric, in one filters group. A metric filter needs `timespan`, `aggregation` and `pointsAggregation`, none of them null.",
-              "additionalProperties": true,
-              "required": [
-                "group",
-                "conditions"
-              ],
-              "properties": {
-                "group": {
-                  "type": "integer",
-                  "description": "`id` of the filters group this filter belongs to."
-                },
-                "conditions": {
-                  "type": "array",
-                  "items": {
+            "description": "Used only by a network-access relation, which reads only `access`.",
+            "additionalProperties": true,
+            "properties": {
+              "access": {
+                "type": "object",
+                "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+                "additionalProperties": true,
+                "required": [
+                  "conditions"
+                ],
+                "properties": {
+                  "conditions": {
                     "type": "array",
+                    "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
                     "items": {
-                      "type": "object",
-                      "description": "One condition on a property value. In a property filter, its fields depend on the\nproperty's `type` in the resource class schema:\n- `number`: `negate`, `operator` (`=`, `>=` or `<=`) and a number `value`.\n- `string`: `negate`, `operator` (`=` or `RegEx`) and a string or integer `value`.\n- `boolean`: a boolean `value` and no `operator`.\n- `datetime` and `timestamp`: `negate`, and `relation`, `unit` and an integer `value` as\n  in `ComposerRecipeTimespan`.\n\n`negate` must be a boolean in the types that list it. In a property filter, a boolean\n`isNull` alone is enough, and the other fields are then ignored. In a metric filter, every\ncondition is a `number` condition and `isNull` isn't accepted.",
-                      "additionalProperties": true,
-                      "properties": {
-                        "isNull": {
-                          "type": "boolean",
-                          "nullable": true
-                        },
-                        "negate": {
-                          "type": "boolean",
-                          "nullable": true
-                        },
-                        "relation": {
-                          "type": "string",
-                          "nullable": true,
-                          "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                          "enum": [
-                            "last",
-                            "next",
-                            "this",
-                            null
-                          ],
-                          "x-enumDescriptions": {
-                            "last": "The past `value` units, up to now.",
-                            "next": "The coming `value` units, from now.",
-                            "this": "The current `unit`, such as this month."
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                        "additionalProperties": true,
+                        "required": [
+                          "negate",
+                          "protocol",
+                          "fromPort",
+                          "toPort"
+                        ],
+                        "properties": {
+                          "negate": {
+                            "type": "boolean",
+                            "description": "Required, but the scanner doesn't apply it. Use `false`."
+                          },
+                          "protocol": {
+                            "type": "string",
+                            "enum": [
+                              "tcp",
+                              "udp",
+                              "icmp"
+                            ],
+                            "x-enumDescriptions": {
+                              "tcp": "TCP traffic.",
+                              "udp": "UDP traffic.",
+                              "icmp": "ICMP traffic."
+                            }
+                          },
+                          "fromPort": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535
+                          },
+                          "toPort": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Must be at least `fromPort`."
                           }
-                        },
-                        "unit": {
-                          "type": "string",
-                          "nullable": true,
-                          "description": "For `datetime` and `timestamp` properties, as in `ComposerRecipeTimespan`.",
-                          "enum": [
-                            "day",
-                            "week",
-                            "month",
-                            null
-                          ],
-                          "x-enumDescriptions": {
-                            "day": "Days.",
-                            "week": "Weeks.",
-                            "month": "Months."
-                          }
-                        },
-                        "operator": {
-                          "type": "string",
-                          "nullable": true,
-                          "description": "Use one of the property's `operators` from the resource class schema. Numbers take `=`, `>=` and `<=`; strings take `=` and `RegEx`.",
-                          "enum": [
-                            "=",
-                            ">=",
-                            "<=",
-                            "RegEx",
-                            null
-                          ],
-                          "x-enumDescriptions": {
-                            "=": "Equal to `value`.",
-                            ">=": "Greater than or equal to `value`.",
-                            "<=": "Less than or equal to `value`.",
-                            "RegEx": "Matches the Python regular expression in `value`."
-                          }
-                        },
-                        "value": {
-                          "description": "String, number, boolean or null value to compare with."
-                        },
-                        "exist": {
-                          "type": "boolean"
-                        },
-                        "keyCondition": {
-                          "type": "object",
-                          "additionalProperties": true,
-                          "description": "A nested condition with the same shape as this one."
-                        },
-                        "valueCondition": {
-                          "type": "object",
-                          "nullable": true,
-                          "additionalProperties": true
                         }
                       }
                     }
                   }
-                },
-                "timespan": {
-                  "type": "object",
-                  "nullable": true,
-                  "description": "A relative time window, such as the last 7 days.",
-                  "additionalProperties": true,
-                  "required": [
-                    "relation",
-                    "value",
-                    "unit"
-                  ],
-                  "properties": {
-                    "relation": {
-                      "type": "string",
-                      "enum": [
-                        "last",
-                        "next",
-                        "this"
-                      ],
-                      "x-enumDescriptions": {
-                        "last": "The past `value` units, up to now.",
-                        "next": "The coming `value` units, from now.",
-                        "this": "The current `unit`, such as this month."
-                      }
-                    },
-                    "value": {
-                      "type": "integer"
-                    },
-                    "unit": {
-                      "type": "string",
-                      "enum": [
-                        "day",
-                        "week",
-                        "month"
-                      ],
-                      "x-enumDescriptions": {
-                        "day": "Days.",
-                        "week": "Weeks.",
-                        "month": "Months."
-                      }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ComposerRecipeNetworkAccessFilter": {
+        "type": "object",
+        "description": "The network access that this node needs to the target node. Leave it out to match any access.",
+        "additionalProperties": true,
+        "required": [
+          "conditions"
+        ],
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "description": "Lists of conditions, combined as in `ComposerRecipePropertyFilter`.",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+                "additionalProperties": true,
+                "required": [
+                  "negate",
+                  "protocol",
+                  "fromPort",
+                  "toPort"
+                ],
+                "properties": {
+                  "negate": {
+                    "type": "boolean",
+                    "description": "Required, but the scanner doesn't apply it. Use `false`."
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "tcp",
+                      "udp",
+                      "icmp"
+                    ],
+                    "x-enumDescriptions": {
+                      "tcp": "TCP traffic.",
+                      "udp": "UDP traffic.",
+                      "icmp": "ICMP traffic."
                     }
-                  }
-                },
-                "aggregation": {
-                  "type": "string",
-                  "nullable": true,
-                  "description": "One of the metric's `aggregations` from the resource class schema."
-                },
-                "pointsAggregation": {
-                  "type": "string",
-                  "nullable": true,
-                  "enum": [
-                    "Avg",
-                    "Sum",
-                    "Min",
-                    "Max",
-                    null
-                  ],
-                  "x-enumDescriptions": {
-                    "Avg": "Average of the metric's data points.",
-                    "Sum": "Sum of the metric's data points.",
-                    "Min": "Lowest of the metric's data points.",
-                    "Max": "Highest of the metric's data points."
+                  },
+                  "fromPort": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "toPort": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535,
+                    "description": "Must be at least `fromPort`."
                   }
                 }
               }
             }
+          }
+        }
+      },
+      "ComposerRecipeNetworkAccessCondition": {
+        "type": "object",
+        "description": "True when every port from `fromPort` to `toPort` is open for `protocol`.",
+        "additionalProperties": true,
+        "required": [
+          "negate",
+          "protocol",
+          "fromPort",
+          "toPort"
+        ],
+        "properties": {
+          "negate": {
+            "type": "boolean",
+            "description": "Required, but the scanner doesn't apply it. Use `false`."
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "udp",
+              "icmp"
+            ],
+            "x-enumDescriptions": {
+              "tcp": "TCP traffic.",
+              "udp": "UDP traffic.",
+              "icmp": "ICMP traffic."
+            }
+          },
+          "fromPort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "toPort": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Must be at least `fromPort`."
           }
         }
       },
@@ -207017,8 +206784,22 @@
           },
           "recipe": {
             "type": "object",
-            "description": "The recipe as a save would store it, completed from the request whether or not it's\nvalid. Every field below is always present, except `issuedResource`, which is missing\nwhen `query` is empty or isn't an object, and `issuedResourceClass`, which is missing when\nthat node's resource class isn't known. `query` and `severity` are returned as sent, so\nwhen `valid` is `false` they can have a different type; they have no declared type here.",
+            "description": "The recipe as a save would store it, completed from the request whether or not it's\nvalid. Every field below is always present, except `query`, which is missing when the\nrequest has none, `issuedResource`, which is missing when `query` is empty or isn't an\nobject, and `issuedResourceClass`, which is missing when that node's resource class isn't\nknown. `query` and `severity` are returned as sent, so when `valid` is `false` they can\nhave a different type; they have no declared type here.",
             "additionalProperties": true,
+            "required": [
+              "title",
+              "description",
+              "severity",
+              "provider",
+              "pillars",
+              "visualizationState",
+              "manualRemediation",
+              "remediationMetadata",
+              "customer",
+              "author",
+              "lastUpdatedBy",
+              "isPublic"
+            ],
             "properties": {
               "query": {
                 "description": "The request's `recipe.query`, as sent."
@@ -207036,7 +206817,7 @@
               },
               "provider": {
                 "type": "string",
-                "description": "The provider shared by the query's resource classes, or `general` when they differ or none is known."
+                "description": "The provider shared by the query's resource classes, or `general` when they differ or none is known. Spelled with hyphens, such as `azure-ad`, where `GET /insights/v2/recipes` returns `azure_ad`."
               },
               "pillars": {
                 "type": "object",
@@ -207142,8 +206923,22 @@
       },
       "ComposerCompletedRecipe": {
         "type": "object",
-        "description": "The recipe as a save would store it, completed from the request whether or not it's\nvalid. Every field below is always present, except `issuedResource`, which is missing\nwhen `query` is empty or isn't an object, and `issuedResourceClass`, which is missing when\nthat node's resource class isn't known. `query` and `severity` are returned as sent, so\nwhen `valid` is `false` they can have a different type; they have no declared type here.",
+        "description": "The recipe as a save would store it, completed from the request whether or not it's\nvalid. Every field below is always present, except `query`, which is missing when the\nrequest has none, `issuedResource`, which is missing when `query` is empty or isn't an\nobject, and `issuedResourceClass`, which is missing when that node's resource class isn't\nknown. `query` and `severity` are returned as sent, so when `valid` is `false` they can\nhave a different type; they have no declared type here.",
         "additionalProperties": true,
+        "required": [
+          "title",
+          "description",
+          "severity",
+          "provider",
+          "pillars",
+          "visualizationState",
+          "manualRemediation",
+          "remediationMetadata",
+          "customer",
+          "author",
+          "lastUpdatedBy",
+          "isPublic"
+        ],
         "properties": {
           "query": {
             "description": "The request's `recipe.query`, as sent."
@@ -207161,7 +206956,7 @@
           },
           "provider": {
             "type": "string",
-            "description": "The provider shared by the query's resource classes, or `general` when they differ or none is known."
+            "description": "The provider shared by the query's resource classes, or `general` when they differ or none is known. Spelled with hyphens, such as `azure-ad`, where `GET /insights/v2/recipes` returns `azure_ad`."
           },
           "pillars": {
             "type": "object",
@@ -207667,7 +207462,7 @@
                     "key": {
                       "type": "string",
                       "description": "Key to use under a query node's `properties`.",
-                      "example": "awsEC2/state"
+                      "example": "EC2-describeInstances.Reservations[item].Instances[item]/State.Name"
                     },
                     "nodeClass": {
                       "type": "string",
@@ -207679,7 +207474,7 @@
                     },
                     "title": {
                       "type": "string",
-                      "example": "State"
+                      "example": "Name"
                     },
                     "description": {
                       "type": "string",
@@ -207726,7 +207521,7 @@
                         "x-enumDescriptions": {
                           "last": "The past `value` units, up to now.",
                           "next": "The coming `value` units, from now.",
-                          "this": "The current `unit`, such as this month."
+                          "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                         }
                       }
                     },
@@ -207767,7 +207562,7 @@
                     "key": {
                       "type": "string",
                       "description": "Key to use under a query node's `relations`.",
-                      "example": "awsEC2~vpc"
+                      "example": "EC2-describeInstances.Reservations[item].Instances[item]~EC2-describeInstances.Reservations[item].Instances[item]-EC2-describeVolumes.Volumes[item].Attachments[item]"
                     },
                     "sourceNodeClass": {
                       "type": "string",
@@ -207779,7 +207574,7 @@
                     },
                     "title": {
                       "type": "string",
-                      "example": "EC2 VPC"
+                      "example": "EC2 Instance <-> EBS Volume"
                     },
                     "description": {
                       "type": "string",
@@ -207788,7 +207583,7 @@
                     "targetNodeClass": {
                       "type": "string",
                       "description": "Node class the relation's target query node must have.",
-                      "example": "awsVPC"
+                      "example": "EC2-describeVolumes.Volumes[item].Attachments[item]"
                     },
                     "targetResourceClasses": {
                       "type": "array",
@@ -207832,7 +207627,7 @@
                     "key": {
                       "type": "string",
                       "description": "Key to use under a query node's `properties`.",
-                      "example": "awsEC2/InstanceId~metric~AWS/EC2.CPUUtilization"
+                      "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId~metric~AWS/EC2.CPUUtilization"
                     },
                     "id": {
                       "type": "string",
@@ -207841,11 +207636,11 @@
                     "property": {
                       "type": "string",
                       "description": "Key of the property the metric is attached to.",
-                      "example": "awsEC2/InstanceId"
+                      "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId"
                     },
                     "title": {
                       "type": "string",
-                      "example": "CPU utilization"
+                      "example": "CPUUtilization"
                     },
                     "unit": {
                       "type": "string",
@@ -207897,7 +207692,7 @@
                         "x-enumDescriptions": {
                           "last": "The past `value` units, up to now.",
                           "next": "The coming `value` units, from now.",
-                          "this": "The current `unit`, such as this month."
+                          "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                         }
                       }
                     },
@@ -207977,7 +207772,7 @@
                 "key": {
                   "type": "string",
                   "description": "Key to use under a query node's `properties`.",
-                  "example": "awsEC2/state"
+                  "example": "EC2-describeInstances.Reservations[item].Instances[item]/State.Name"
                 },
                 "nodeClass": {
                   "type": "string",
@@ -207989,7 +207784,7 @@
                 },
                 "title": {
                   "type": "string",
-                  "example": "State"
+                  "example": "Name"
                 },
                 "description": {
                   "type": "string",
@@ -208036,7 +207831,7 @@
                     "x-enumDescriptions": {
                       "last": "The past `value` units, up to now.",
                       "next": "The coming `value` units, from now.",
-                      "this": "The current `unit`, such as this month."
+                      "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                     }
                   }
                 },
@@ -208077,7 +207872,7 @@
                 "key": {
                   "type": "string",
                   "description": "Key to use under a query node's `relations`.",
-                  "example": "awsEC2~vpc"
+                  "example": "EC2-describeInstances.Reservations[item].Instances[item]~EC2-describeInstances.Reservations[item].Instances[item]-EC2-describeVolumes.Volumes[item].Attachments[item]"
                 },
                 "sourceNodeClass": {
                   "type": "string",
@@ -208089,7 +207884,7 @@
                 },
                 "title": {
                   "type": "string",
-                  "example": "EC2 VPC"
+                  "example": "EC2 Instance <-> EBS Volume"
                 },
                 "description": {
                   "type": "string",
@@ -208098,7 +207893,7 @@
                 "targetNodeClass": {
                   "type": "string",
                   "description": "Node class the relation's target query node must have.",
-                  "example": "awsVPC"
+                  "example": "EC2-describeVolumes.Volumes[item].Attachments[item]"
                 },
                 "targetResourceClasses": {
                   "type": "array",
@@ -208142,7 +207937,7 @@
                 "key": {
                   "type": "string",
                   "description": "Key to use under a query node's `properties`.",
-                  "example": "awsEC2/InstanceId~metric~AWS/EC2.CPUUtilization"
+                  "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId~metric~AWS/EC2.CPUUtilization"
                 },
                 "id": {
                   "type": "string",
@@ -208151,11 +207946,11 @@
                 "property": {
                   "type": "string",
                   "description": "Key of the property the metric is attached to.",
-                  "example": "awsEC2/InstanceId"
+                  "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId"
                 },
                 "title": {
                   "type": "string",
-                  "example": "CPU utilization"
+                  "example": "CPUUtilization"
                 },
                 "unit": {
                   "type": "string",
@@ -208207,7 +208002,7 @@
                     "x-enumDescriptions": {
                       "last": "The past `value` units, up to now.",
                       "next": "The coming `value` units, from now.",
-                      "this": "The current `unit`, such as this month."
+                      "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
                     }
                   }
                 },
@@ -208248,7 +208043,7 @@
           "key": {
             "type": "string",
             "description": "Key to use under a query node's `properties`.",
-            "example": "awsEC2/state"
+            "example": "EC2-describeInstances.Reservations[item].Instances[item]/State.Name"
           },
           "nodeClass": {
             "type": "string",
@@ -208260,7 +208055,7 @@
           },
           "title": {
             "type": "string",
-            "example": "State"
+            "example": "Name"
           },
           "description": {
             "type": "string",
@@ -208307,7 +208102,7 @@
               "x-enumDescriptions": {
                 "last": "The past `value` units, up to now.",
                 "next": "The coming `value` units, from now.",
-                "this": "The current `unit`, such as this month."
+                "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
               }
             }
           },
@@ -208345,7 +208140,7 @@
           "key": {
             "type": "string",
             "description": "Key to use under a query node's `relations`.",
-            "example": "awsEC2~vpc"
+            "example": "EC2-describeInstances.Reservations[item].Instances[item]~EC2-describeInstances.Reservations[item].Instances[item]-EC2-describeVolumes.Volumes[item].Attachments[item]"
           },
           "sourceNodeClass": {
             "type": "string",
@@ -208357,7 +208152,7 @@
           },
           "title": {
             "type": "string",
-            "example": "EC2 VPC"
+            "example": "EC2 Instance <-> EBS Volume"
           },
           "description": {
             "type": "string",
@@ -208366,7 +208161,7 @@
           "targetNodeClass": {
             "type": "string",
             "description": "Node class the relation's target query node must have.",
-            "example": "awsVPC"
+            "example": "EC2-describeVolumes.Volumes[item].Attachments[item]"
           },
           "targetResourceClasses": {
             "type": "array",
@@ -208407,7 +208202,7 @@
           "key": {
             "type": "string",
             "description": "Key to use under a query node's `properties`.",
-            "example": "awsEC2/InstanceId~metric~AWS/EC2.CPUUtilization"
+            "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId~metric~AWS/EC2.CPUUtilization"
           },
           "id": {
             "type": "string",
@@ -208416,11 +208211,11 @@
           "property": {
             "type": "string",
             "description": "Key of the property the metric is attached to.",
-            "example": "awsEC2/InstanceId"
+            "example": "EC2-describeInstances.Reservations[item].Instances[item]/InstanceId"
           },
           "title": {
             "type": "string",
-            "example": "CPU utilization"
+            "example": "CPUUtilization"
           },
           "unit": {
             "type": "string",
@@ -208472,7 +208267,7 @@
               "x-enumDescriptions": {
                 "last": "The past `value` units, up to now.",
                 "next": "The coming `value` units, from now.",
-                "this": "The current `unit`, such as this month."
+                "this": "`value` units from Sunday for `week`, from the 1st for `month`, or from now for `day`."
               }
             }
           },
