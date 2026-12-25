@@ -69,14 +69,33 @@ function isEventStreamOnlyOperation(operation: OpenAPIV3.OperationObject): boole
 
 const MAX_SUMMARY_BODY_CHARS = 500;
 
+function serializedLength(value: unknown): number {
+    return JSON.stringify(value)?.length ?? 0;
+}
+
+function withShortFieldsFirst(value: unknown): unknown {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+
+    const fields = Object.entries(value).map(([key, field]) => ({
+        key,
+        field: withShortFieldsFirst(field),
+        length: serializedLength(field),
+    }));
+    fields.sort((first, second) => first.length - second.length);
+
+    return Object.fromEntries(fields.map(({ key, field }) => [key, field]));
+}
+
 function formatSummaryBody(bodyFields: Record<string, unknown>): string {
     const serialized = JSON.stringify(bodyFields);
     if (serialized.length <= MAX_SUMMARY_BODY_CHARS) return serialized;
-    return `${serialized.slice(0, MAX_SUMMARY_BODY_CHARS)}... (truncated)`;
+
+    const reordered = JSON.stringify(withShortFieldsFirst(bodyFields));
+    return `${reordered.slice(0, MAX_SUMMARY_BODY_CHARS)}... (truncated)`;
 }
 
 /**
- * Destructive operations are irreversible, so they go through the server-side two-phase approval
+ * Operations that cannot be undone through the API go through the server-side two-phase approval
  * flow (`approval_required` → `confirm_action`) rather than relying on the client honouring
  * `destructiveHint`, which is advisory only. The summary is the text the user confirms, so it
  * names the resolved request method, path, query parameters, body targets, and effective customer
@@ -283,6 +302,7 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                     },
                 ],
                 ...(isApprovalGated ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema) } : {}),
+                ...(override?.skipsApproval ? { skipsApproval: override.skipsApproval } : {}),
             });
         }
     }

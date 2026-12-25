@@ -299,7 +299,11 @@ export async function executeToolHandler(
                 // Two-phase commit for write-gated tools. Without both an approval store and a
                 // user key the gate fails closed: a write-gated tool is neither staged nor run,
                 // and confirm_action has nothing it could consume.
-                const summaryFn = WRITE_GATED_SUMMARIES[toolName] ?? generatedTools?.get(toolName)?.summary;
+                const generatedTool = generatedTools?.get(toolName);
+                const skipsApproval = generatedTool?.skipsApproval?.(dispatchArgs ?? {}) ?? false;
+                const summaryFn = skipsApproval
+                    ? undefined
+                    : (WRITE_GATED_SUMMARIES[toolName] ?? generatedTool?.summary);
                 if (!approvalStore || !userKey) {
                     if (summaryFn || toolName === "confirm_action") {
                         return createErrorResponse(APPROVAL_UNAVAILABLE_MESSAGE);

@@ -17,8 +17,9 @@ export type ToolOverride = {
      * (src/utils/resultPaging.ts). Only for operations that return a record list.
      */
     resultPaged?: true;
-    /** Require two-step server-side approval for destructive non-DELETE operations (or opt out). */
+    /** Require two-step server-side approval for non-DELETE operations (or opt out). */
     approvalGated?: boolean;
+    skipsApproval?: (args: Record<string, unknown>) => boolean;
 };
 
 /**
@@ -46,6 +47,12 @@ export const toolOverrides: Record<string, ToolOverride> = {
         queryDefaults: { maxResults: 20 },
         descriptionSuffix:
             "Each recipe includes its remediation text, so this tool requests 20 recipes per page unless maxResults is set (the API's own default is 50; pages of 50 or more can exceed the MCP result size limit).",
+    },
+    create_composer_recipe: {
+        approvalGated: true,
+        skipsApproval: (args) => args.dryRun === true,
+        descriptionSuffix:
+            "A call with dryRun set to true saves nothing and runs at once, without approval. Any other call saves the recipe and needs approval.",
     },
     import_cloudflow_flow: {
         descriptionSuffix:
