@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { COMPOSER_AUTHORING_SKILL_URI, readSkillResource } from "../core.js";
+import { generatedToolsByName } from "../tools/generated/registry.js";
+import { MemoryApprovalStore } from "../utils/approval.js";
+import { executeToolHandler } from "../utils/toolsHandler.js";
+import { makeDoitRequest } from "../utils/util.js";
+
+vi.mock("../utils/util.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../utils/util.js")>();
+    return { ...actual, makeDoitRequest: vi.fn() };
+});
+
+const API_TOKEN = "test-token";
+const TOOL_NAME = "create_composer_recipe";
+
+function buildNode(id: string, propertyFilter: Record<string, unknown> = {}) {
+    return {
+        id,
+        title: `Node ${id}`,
+        resourceClass: "awsEC2Instance",
+        filtersGroups: { id: 0, operator: "and" },
+        properties: { "node/property": { group: 0, conditions: [[{ value: true }]], ...propertyFilter } },
+    };
+}
+
+function buildRecipe(nodes = [buildNode("instance")]) {
+    return {
+        title: "Instances to review",
+        severity: "critical",
+        pillar: ["Security"],
+        query: Object.fromEntries(nodes.map((node) => [node.id, node])),
+    };
+}
+
+function readText(response: { content: { text: string }[] }): string {
+    return response.content[0].text;
+}
+
+function guideExamples(): Record<string, unknown>[] {
+    const [guide] = readSkillResource(COMPOSER_AUTHORING_SKILL_URI).contents;
+    if (!("text" in guide)) throw new Error("The Composer guide must be text");
+
+    const jsonBlocks = [...guide.text.matchAll(/```json\n([\s\S]*?)\n```/g)];
+    return jsonBlocks.map(([, json]) => JSON.parse(json));
+}
+
+describe("create_composer_recipe", () => {
+    let approvalStore: MemoryApprovalStore;
+
+    const callTool = (toolName: string, args: Record<string, unknown>) =>
+        executeToolHandler(toolName, args, API_TOKEN, {
+            userKey: "test-user",
+            approvalStore,
+            generatedTools: generatedToolsByName,
+        });
+
+    beforeEach(() => {
+        approvalStore = new MemoryApprovalStore();
+        vi.stubEnv("CUSTOMER_CONTEXT", "");
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        vi.mocked(makeDoitRequest).mockReset().mockResolvedValue("{}");
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.restoreAllMocks();
+    });
+
+    it("runs a dry run at once, without approval", async () => {
+        await callTool(TOOL_NAME, { dryRun: true, recipe: buildRecipe() });
+
+        expect(approvalStore.size()).toBe(0);
+        expect(makeDoitRequest).toHaveBeenCalledTimes(1);
+        const [url] = vi.mocked(makeDoitRequest).mock.calls[0];
+        expect(new URL(url).searchParams.get("dryRun")).toBe("true");
+    });
+
+    it.each([
+        ["no dryRun", {}],
+        ["dryRun false", { dryRun: false }],
+        ["a misspelled DryRun", { DryRun: true }],
+    ])("asks for approval with %s", async (_label, args) => {
+        const response = await callTool(TOOL_NAME, { ...args, recipe: buildRecipe() });
+
+        expect(JSON.parse(readText(response)).status).toBe("approval_required");
+        expect(approvalStore.size()).toBe(1);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when dryRun is the text "true"', async () => {
+        const response = await callTool(TOOL_NAME, { dryRun: "true", recipe: buildRecipe() });
+
+        expect(response.isError).toBe(true);
+        expect(approvalStore.size()).toBe(0);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("saves the approved recipe after confirm_action", async () => {
+        const recipe = buildRecipe();
+        const staged = await callTool(TOOL_NAME, { recipe });
+        const { approvalToken } = JSON.parse(readText(staged));
+
+        await callTool("confirm_action", { approvalToken });
+
+        expect(makeDoitRequest).toHaveBeenCalledTimes(1);
+        const [url, , options] = vi.mocked(makeDoitRequest).mock.calls[0];
+        expect(new URL(url).searchParams.has("dryRun")).toBe(false);
+        expect(options).toMatchObject({ method: "POST", body: { recipe } });
+    });
+
+    it("says that a save creates a recipe, not that it only validates one", async () => {
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe() });
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toMatch(/^Save a new Composer recipe\. This cannot be undone: POST /);
+        expect(summary).not.toContain("every DoiT customer");
+    });
+
+    it("warns who can see a public recipe before the user approves it", async () => {
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe(), isPublic: true });
+
+        const { summary } = JSON.parse(readText(response));
+        const expectedOpening = [
+            "Save a new Composer recipe.",
+            "This recipe is marked public.",
+            "In DoiT's own account, every DoiT customer will see it.",
+            "In any other account, that setting has no effect.",
+            "This cannot be undone: POST ",
+        ].join(" ");
+        expect(summary.startsWith(expectedOpening)).toBe(true);
+    });
+
+    it("shows the title, severity and visibility of a 20-node recipe in the approval", async () => {
+        const nodes = Array.from({ length: 20 }, (_, index) => buildNode(`node${index}`));
+        const recipe = { ...buildRecipe(nodes), description: "Long text. ".repeat(80) };
+
+        const response = await callTool(TOOL_NAME, { recipe, isPublic: true });
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toContain('"title":"Instances to review"');
+        expect(summary).toContain('"severity":"critical"');
+        expect(summary).toContain('"isPublic":true');
+        expect(summary).toContain("(truncated)");
+    });
+
+    it("sends filter fields that the spec does not name", async () => {
+        const recipe = {
+            ...buildRecipe([buildNode("instance", { hasExposedSecret: true, severities: ["high"] })]),
+            customField: "kept",
+        };
+
+        await callTool(TOOL_NAME, { dryRun: true, recipe });
+
+        const [, , options] = vi.mocked(makeDoitRequest).mock.calls[0];
+        expect(options?.body).toEqual({ recipe });
+    });
+
+    it("accepts every example in the authoring guide unchanged", async () => {
+        const examples = guideExamples();
+        const schema = generatedToolsByName.get(TOOL_NAME)?.zodSchema;
+
+        const parsedExamples = examples.map((example) => schema?.parse(example));
+
+        expect(examples).toHaveLength(3);
+        expect(parsedExamples).toEqual(examples);
+    });
+});

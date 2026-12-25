@@ -5,7 +5,7 @@ import { APPROVAL_GATED_DESCRIPTION } from "../../utils/approval.js";
 import { RESULT_PAGE_TOKEN_SCHEMA } from "../../utils/resultPaging.js";
 import { resolveCustomerContext, TENANT_ID_HEADER } from "../../utils/util.js";
 import { isExcludedOperation } from "./excludedOperations.js";
-import { toolOverrides } from "./overrides.js";
+import { type ToolOverride, toolOverrides } from "./overrides.js";
 import { buildRequestPath } from "./requestPath.js";
 import { type JsonSchema, schemaToZod } from "./schemaToZod.js";
 import { type GeneratedTool, HTTP_METHODS, type OperationMetadata } from "./types.js";
@@ -69,20 +69,44 @@ function isEventStreamOnlyOperation(operation: OpenAPIV3.OperationObject): boole
 
 const MAX_SUMMARY_BODY_CHARS = 500;
 
+function serializedLength(value: unknown): number {
+    return JSON.stringify(value)?.length ?? 0;
+}
+
+function withShortFieldsFirst(value: unknown): unknown {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+
+    const fields = Object.entries(value).map(([key, field]) => ({
+        key,
+        field: withShortFieldsFirst(field),
+        length: serializedLength(field),
+    }));
+    fields.sort((first, second) => first.length - second.length);
+
+    return Object.fromEntries(fields.map(({ key, field }) => [key, field]));
+}
+
 function formatSummaryBody(bodyFields: Record<string, unknown>): string {
     const serialized = JSON.stringify(bodyFields);
     if (serialized.length <= MAX_SUMMARY_BODY_CHARS) return serialized;
-    return `${serialized.slice(0, MAX_SUMMARY_BODY_CHARS)}... (truncated)`;
+
+    const reordered = JSON.stringify(withShortFieldsFirst(bodyFields));
+    return `${reordered.slice(0, MAX_SUMMARY_BODY_CHARS)}... (truncated)`;
 }
 
 /**
- * Destructive operations are irreversible, so they go through the server-side two-phase approval
+ * Operations that cannot be undone through the API go through the server-side two-phase approval
  * flow (`approval_required` → `confirm_action`) rather than relying on the client honouring
  * `destructiveHint`, which is advisory only. The summary is the text the user confirms, so it
  * names the resolved request method, path, query parameters, body targets, and effective customer
  * scope — and throws, minting no approval, for args that would not resolve safely.
  */
-function buildApprovalSummary(operationSummary: string | undefined, metadata: OperationMetadata, zodSchema: z.ZodType) {
+function buildApprovalSummary(
+    operationSummary: string | undefined,
+    metadata: OperationMetadata,
+    zodSchema: z.ZodType,
+    override: ToolOverride | undefined
+) {
     return (args: Record<string, unknown>) => {
         // Validated the same way the executor will, so no approval is minted for a call
         // that confirm_action could never run.
@@ -124,9 +148,12 @@ function buildApprovalSummary(operationSummary: string | undefined, metadata: Op
         );
         const scope = customerContext ? ` for customer ${customerContext}` : "";
         const methodUpper = metadata.method.toUpperCase();
-        const label = operationSummary ?? `${methodUpper} ${metadata.pathTemplate}`;
+        const defaultLabel = operationSummary ?? `${methodUpper} ${metadata.pathTemplate}`;
+        const label = override?.approvalLabel ?? defaultLabel;
+        const warning = override?.approvalWarning?.(parsed);
+        const warningSuffix = warning ? ` ${warning}` : "";
         const bodySuffix = hasBody ? ` with body ${formatSummaryBody(bodyFields)}` : "";
-        return `${label}${target ? ` (${target})` : ""}${scope}. This cannot be undone: ${methodUpper} ${requestTarget}${bodySuffix}.`;
+        return `${label}${target ? ` (${target})` : ""}${scope}.${warningSuffix} This cannot be undone: ${methodUpper} ${requestTarget}${bodySuffix}.`;
     };
 }
 
@@ -282,7 +309,10 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                         scopes: isReadOnly ? ["read_data"] : ["read_data", "write_data"],
                     },
                 ],
-                ...(isApprovalGated ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema) } : {}),
+                ...(isApprovalGated
+                    ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema, override) }
+                    : {}),
+                ...(override?.skipsApproval ? { skipsApproval: override.skipsApproval } : {}),
             });
         }
     }
