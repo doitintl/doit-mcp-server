@@ -246,6 +246,7 @@ export async function executeToolHandler(
     let dispatchArgs = args;
     let paged: ResolvedPagedCall | undefined;
     let preflightError: any;
+    let runsReadOnly = false;
     // Before any dispatch: a missing scope must fail loudly, not issue tokens anyone can continue.
     if (resultPaging) assertResultPagingScope(resultPaging);
     const pageTokens = resultPaging ? pageTokenSupport(toolName, generatedTools) : undefined;
@@ -301,6 +302,7 @@ export async function executeToolHandler(
                 // and confirm_action has nothing it could consume.
                 const generatedTool = generatedTools?.get(toolName);
                 const skipsApproval = generatedTool?.skipsApproval?.(dispatchArgs ?? {}) ?? false;
+                runsReadOnly = skipsApproval;
                 const summaryFn = skipsApproval
                     ? undefined
                     : (WRITE_GATED_SUMMARIES[toolName] ?? generatedTool?.summary);
@@ -378,7 +380,7 @@ export async function executeToolHandler(
         toolName: effectiveToolName,
         operation: !executedToolName
             ? "not_executed"
-            : definition?.annotations?.readOnlyHint === true
+            : runsReadOnly || definition?.annotations?.readOnlyHint === true
               ? "read"
               : "write",
         sourceResponse,

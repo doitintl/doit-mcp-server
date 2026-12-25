@@ -107,6 +107,49 @@ describe("size guard through actual tool dispatch", () => {
         );
     });
 
+    describe("oversized create_composer_recipe results", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const approvalOptions = {
+            ...options,
+            generatedTools: new Map(tools.map((tool) => [tool.name, tool])),
+            userKey: "user",
+        };
+        const recipe = { title: "Test recipe", pillar: ["Cost"], query: {} };
+
+        beforeEach(() => {
+            const apiBody = { recipeId: 7, body: "x".repeat(MAX_TOOL_RESULT_CHARS) };
+            vi.mocked(makeDoitRequest).mockResolvedValue(JSON.stringify(apiBody));
+        });
+
+        it("reports an oversized dry run as a read that saved nothing", async () => {
+            const response = await executeToolHandler("create_composer_recipe", { recipe, dryRun: true }, "key", {
+                ...approvalOptions,
+                approvalStore: new MemoryApprovalStore(),
+            });
+
+            expect(response.isError).toBe(true);
+            expect(response.content[0].text).toContain("RESPONSE_TOO_LARGE");
+            expect(response.content[0].text).toContain("The dry run saved nothing.");
+            expect(response.content[0].text).not.toContain("Do not repeat the write");
+        });
+
+        it("reports an oversized confirmed save as a completed write", async () => {
+            const approvalStore = new MemoryApprovalStore();
+            const saveOptions = { ...approvalOptions, approvalStore };
+            const staged = await executeToolHandler("create_composer_recipe", { recipe }, "key", saveOptions);
+            const { approvalToken } = JSON.parse(staged.content[0].text);
+
+            const confirmed = await executeToolHandler("confirm_action", { approvalToken }, "key", saveOptions);
+
+            expect(confirmed.isError).toBe(false);
+            expect(JSON.parse(confirmed.content[0].text)).toMatchObject({
+                status: "completed",
+                responseOmitted: true,
+                identifiers: { recipeId: 7 },
+            });
+        });
+    });
+
     it("checks final converted results even if raw API data was small", async () => {
         vi.mocked(makeDoitRequest).mockResolvedValue("small");
         const response = await executeToolHandler(read.name, {}, "key", {

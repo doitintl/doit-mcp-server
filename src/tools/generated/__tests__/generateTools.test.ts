@@ -346,6 +346,17 @@ describe("generateTools", () => {
         expect(eventsSummary?.startsWith(`${eventsOperation?.summary}. This cannot be undone:`)).toBe(true);
     });
 
+    it("puts short fields before a long list in every approval summary", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const eventsTool = tools.find((tool) => tool.name === "delete_datahub_events_by_filter");
+        const eventIds = Array.from({ length: 100 }, (_, index) => `event-${index}`);
+
+        const summary = eventsTool?.summary?.({ eventIds, dataset: "Datadog" });
+
+        expect(summary).toContain('{"dataset":"Datadog","eventIds":["event-0"');
+        expect(summary).toContain("... (truncated)");
+    });
+
     it("keeps the caller's order inside query, because the first resource is the reported one", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
         const createRecipe = tools.find((tool) => tool.name === "create_composer_recipe");

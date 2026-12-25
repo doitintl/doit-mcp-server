@@ -55,7 +55,8 @@ export const toolOverrides: Record<string, ToolOverride> = {
         approvalLabel: "Save a Composer recipe",
         descriptionSuffix:
             "With dryRun: true the call checks the recipe right away, saves nothing and needs no approval. Any other call is a save and goes through the two steps below. " +
-            "Through this server, a misspelled dryRun, such as DryRun, does not return a 400: it is ignored, and the call is a save that waits for approval.",
+            "Through this server, a misspelled dryRun, such as DryRun, does not return a 400: it is ignored, and the call is a save that waits for approval. " +
+            "The approval summary cuts a long recipe after 500 characters, so show the user all of its conditions too.",
     },
     import_cloudflow_flow: {
         descriptionSuffix:

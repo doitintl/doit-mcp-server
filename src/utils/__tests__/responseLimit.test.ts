@@ -180,6 +180,7 @@ describe("size-error recovery hints", () => {
         ["get_cloud_overview", "use run_query with a narrower configuration"],
         ["get_cloud_diagram_components", "scheme_ids or layer_ids"],
         ["get_cloud_diagrams_stats", "cannot be paged"],
+        ["get_composer_resource_class_schema", "the default compact view"],
     ])("names the argument that reduces a %s result", (toolName, hint) => {
         const result = finalizeToolResponse(oversized(), { ...base, toolName });
         expect(result.isError).toBe(true);

@@ -74,7 +74,7 @@ function receiptIdentifiers(response: unknown): Record<string, string | number> 
         }
     }
     const identifiers: Record<string, string | number> = {};
-    for (const key of ["id", "operationId", "reportId", "ticketId", "budgetId", "flowId", "customerId"]) {
+    for (const key of ["id", "operationId", "reportId", "ticketId", "budgetId", "flowId", "recipeId", "customerId"]) {
         const value = data?.[key];
         if (
             (typeof value === "string" && value.length <= 256) ||
@@ -108,6 +108,10 @@ function recoveryHint(toolName: string): string {
             return "Select diagrams with scheme_ids or layer_ids; the unfiltered discovery returns every accessible diagram.";
         case "get_cloud_diagrams_stats":
             return "The stats endpoint returns every diagram in one response and cannot be paged; retrieve the data in DoiT Console.";
+        case "get_composer_resource_class_schema":
+            return "Use the default compact view, which has every field a recipe needs.";
+        case "create_composer_recipe":
+            return "The dry run saved nothing. Make the recipe smaller, or split it, and dry run it again.";
         default:
             return "Use narrower filters or a smaller page where the tool supports them; otherwise retrieve the data in DoiT Console.";
     }

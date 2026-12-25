@@ -83,6 +83,12 @@ describe("generated tool overrides", () => {
         expect(description).toContain("a save that waits for approval");
     });
 
+    it("says that the approval summary cuts a long recipe", () => {
+        const description = tools.find((tool) => tool.name === "create_composer_recipe")?.description;
+
+        expect(description).toContain("cuts a long recipe after 500 characters");
+    });
+
     it("appends nothing when a tool has no override", () => {
         const document = {
             openapi: "3.0.1",
