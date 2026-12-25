@@ -108,6 +108,22 @@ describe("create_composer_recipe", () => {
         expect(options).toMatchObject({ method: "POST", body: { recipe } });
     });
 
+    it("says that a save creates a recipe, not that it only validates one", async () => {
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe() });
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toMatch(/^Save a new Composer recipe\. This cannot be undone: POST /);
+        expect(summary).not.toContain("every DoiT customer");
+    });
+
+    it("warns who can see a public recipe before the user approves it", async () => {
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe(), isPublic: true });
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toContain("The recipe will be public.");
+        expect(summary).toContain("every DoiT customer will see it");
+    });
+
     it("shows the title, severity and visibility of a 20-node recipe in the approval", async () => {
         const nodes = Array.from({ length: 20 }, (_, index) => buildNode(`node${index}`));
         const recipe = { ...buildRecipe(nodes), description: "Long text. ".repeat(80) };
