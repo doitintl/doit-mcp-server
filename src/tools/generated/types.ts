@@ -33,9 +33,10 @@ export type GeneratedTool = {
     };
     securitySchemes: [{ type: "oauth2"; scopes: string[] }];
     /**
-     * Set only on write-gated operations (every DELETE). Produces the human-readable
+     * Set only on write-gated operations. Produces the human-readable
      * summary the user is asked to confirm before `confirm_action` runs the call — the
      * generated counterpart of WRITE_GATED_SUMMARIES in src/utils/toolsHandler.ts.
      */
     summary?: (args: Record<string, unknown>) => string;
+    skipsApproval?: (args: Record<string, unknown>) => boolean;
 };

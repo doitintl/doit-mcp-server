@@ -4,8 +4,9 @@ The server supports the official [Skills extension](https://modelcontextprotocol
 Clients use `skills/list` or `skills/get` for metadata and `resources/read` for files.
 Native loading requires protocol `2026-07-28` and client Skills support; the host
 handles activation and content verification. The default registry includes the
-[Cloud Connect workflow](../skills/doit-cloud-connect/SKILL.md) and
-[CloudFlow authoring](../skills/doit-cloudflow-authoring/SKILL.md).
+[Cloud Connect workflow](../skills/doit-cloud-connect/SKILL.md),
+[CloudFlow authoring](../skills/doit-cloudflow-authoring/SKILL.md) and
+[Composer recipe authoring](../skills/doit-composer-authoring/SKILL.md).
 
 ## Domain guidance delivery
 

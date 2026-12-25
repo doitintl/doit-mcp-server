@@ -49,6 +49,7 @@ describe("Write-gated tool approval flow (stdio)", () => {
             expect(gated).toContain("delete_alert");
             expect(gated).toContain("delete_datahub_events_by_filter");
             expect(gated).toContain("remove_cloud_connection");
+            expect(gated).toContain("create_composer_recipe");
             for (const tool of tools) {
                 expect(tool.description?.includes(APPROVAL_GATED_DESCRIPTION), tool.name).toBe(gated.has(tool.name));
             }
@@ -176,6 +177,83 @@ describe("Write-gated tool approval flow (stdio)", () => {
         });
         expect(confirmed.isError).not.toBe(true);
         expect(postCalls).toBe(1);
+    });
+
+    describe("create_composer_recipe", () => {
+        const stateFilter = {
+            group: 0,
+            conditions: [[{ negate: false, operator: "=", value: "running" }]],
+            timespan: { relation: "last", value: 7, unit: "day" },
+            unlistedField: "kept",
+        };
+        const body = {
+            isPublic: false,
+            recipe: {
+                title: "Running EC2 instances",
+                pillar: ["Operations"],
+                query: {
+                    instance: {
+                        id: "instance",
+                        title: "EC2 instance",
+                        resourceClass: "awsEC2Instance",
+                        filtersGroups: { id: 0, operator: "and", childrenGroups: [] },
+                        properties: { "Instances[item]/State.Name": stateFilter },
+                    },
+                },
+            },
+        };
+        let requests: { dryRun: string | null; body: unknown }[];
+
+        beforeEach(() => {
+            requests = [];
+            mswServer.use(
+                http.post("https://api.doit.com/insights/v2/recipes", async ({ request }) => {
+                    const dryRun = new URL(request.url).searchParams.get("dryRun");
+                    requests.push({ dryRun, body: await request.json() });
+                    return HttpResponse.json(dryRun === "true" ? { valid: true } : { recipeId: "recipe-1" });
+                })
+            );
+        });
+
+        it("runs a dry run right away and sends every filter field", async () => {
+            const result = await rawClient.callTool({
+                name: "create_composer_recipe",
+                arguments: { ...body, dryRun: true },
+            });
+
+            expect(result.isError).not.toBe(true);
+            expect(getTextContent(result)).not.toContain("approval_required");
+            expect(requests).toEqual([{ dryRun: "true", body }]);
+        });
+
+        it("saves only after confirm_action", async () => {
+            const staged = await rawClient.callTool({ name: "create_composer_recipe", arguments: body });
+            const envelope = JSON.parse(getTextContent(staged));
+
+            expect(envelope.status).toBe("approval_required");
+            expect(envelope.summary).toContain('"title":"Running EC2 instances"');
+            expect(requests).toEqual([]);
+
+            const confirmed = await rawClient.callTool({
+                name: "confirm_action",
+                arguments: { approvalToken: envelope.approvalToken },
+            });
+
+            expect(confirmed.isError).not.toBe(true);
+            expect(requests).toHaveLength(1);
+            expect(requests[0].dryRun).not.toBe("true");
+            expect(requests[0].body).toEqual(body);
+        });
+
+        it.each([
+            ["dryRun as a string", { dryRun: "true" }],
+            ["a misspelled dryRun", { DryRun: true }],
+            ["dryRun false", { dryRun: false }],
+        ])("sends nothing on the first call with %s", async (_label, flag) => {
+            await rawClient.callTool({ name: "create_composer_recipe", arguments: { ...body, ...flag } });
+
+            expect(requests).toEqual([]);
+        });
     });
 
     it("the auto-confirm test helper transparently completes a gated DELETE", async () => {

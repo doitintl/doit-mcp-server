@@ -42,7 +42,7 @@ export const APPROVAL_TTL_MS = 5 * 60 * 1000;
  * two-step behaviour enforced by `executeToolHandler`. Kept next to the TTL it states.
  */
 export const APPROVAL_GATED_DESCRIPTION =
-    "Two-step: a call with valid arguments deletes nothing. It returns " +
+    "Two-step: a call with valid arguments changes nothing. It returns " +
     '`status: "approval_required"` with a summary of the exact request and a one-time ' +
     "`approvalToken`. The saved request runs only when `confirm_action` is called with that " +
     `token after the user approves the summary. The token is bound to the caller and expires after ${APPROVAL_TTL_MS / 60_000} minutes.`;

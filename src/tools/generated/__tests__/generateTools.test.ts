@@ -272,7 +272,51 @@ describe("generateTools", () => {
         for (const tool of deletes) expect(tool.summary, tool.name).toBeDefined();
 
         const gatedNonDeletes = tools.filter((tool) => tool.metadata.method !== "delete" && tool.summary !== undefined);
-        expect(gatedNonDeletes.map((tool) => tool.name)).toEqual(["delete_datahub_events_by_filter"]);
+        expect(gatedNonDeletes.map((tool) => tool.name)).toEqual([
+            "delete_datahub_events_by_filter",
+            "create_composer_recipe",
+        ]);
+    });
+
+    it("skips approval for create_composer_recipe only when dryRun is the boolean true", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const skippable = tools.filter((tool) => tool.skipsApproval !== undefined);
+
+        expect(skippable.map((tool) => tool.name)).toEqual(["create_composer_recipe"]);
+
+        const [createRecipe] = skippable;
+        expect(createRecipe.skipsApproval?.({ dryRun: true })).toBe(true);
+        for (const args of [{}, { dryRun: false }, { dryRun: "true" }, { dryRun: 1 }, { DryRun: true }]) {
+            expect(createRecipe.skipsApproval?.(args), JSON.stringify(args)).toBe(false);
+        }
+    });
+
+    it("names the title, severity and visibility of a 20-node recipe in the approval summary", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const nodeNames = Array.from({ length: 20 }, (_, index) => `node${index}`);
+        const nodes = nodeNames.map((name) => ({
+            id: name,
+            title: `Resource ${name}`,
+            resourceClass: "awsEC2Instance",
+            filtersGroups: { id: 0, operator: "and", childrenGroups: [] },
+        }));
+
+        const summary = createRecipe?.summary?.({
+            recipe: {
+                query: Object.fromEntries(nodes.map((node) => [node.id, node])),
+                description: "Long description. ".repeat(100),
+                pillar: ["Security"],
+                severity: "high",
+                title: "Unencrypted volumes",
+            },
+            isPublic: true,
+        });
+
+        expect(summary).toContain('"title":"Unencrypted volumes"');
+        expect(summary).toContain('"severity":"high"');
+        expect(summary).toContain('"isPublic":true');
+        expect(summary).toContain("... (truncated)");
     });
 
     it("describes the two-step approval on exactly the write-gated tools", () => {
