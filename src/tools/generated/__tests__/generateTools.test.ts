@@ -5,6 +5,7 @@ import { APPROVAL_GATED_DESCRIPTION } from "../../../utils/approval.js";
 import { COVERED_ENDPOINTS } from "../../handWrittenTools.js";
 import { generateTools } from "../generateTools.js";
 import { loadGeneratedToolsSpec } from "../loadSpec.js";
+import { toolOverrides } from "../overrides.js";
 
 function buildDocument(overrides: Partial<OpenAPIV3.Document> = {}): OpenAPIV3.Document {
     return {
@@ -317,6 +318,48 @@ describe("generateTools", () => {
         expect(summary).toContain('"severity":"high"');
         expect(summary).toContain('"isPublic":true');
         expect(summary).toContain("... (truncated)");
+    });
+
+    it("labels a create_composer_recipe approval as a save, also with a misspelled dryRun", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const recipe = { title: "Unencrypted volumes", pillar: ["Security"], query: {} };
+
+        const saveSummary = createRecipe?.summary?.({ recipe });
+        const misspelledSummary = createRecipe?.summary?.({ recipe, DryRun: true });
+
+        expect(saveSummary).toMatch(/^Save a Composer recipe[ .]/);
+        expect(misspelledSummary).toBe(saveSummary);
+    });
+
+    it("labels every other approval with the operation summary", () => {
+        const document = loadGeneratedToolsSpec();
+        const tools = generateTools(document, COVERED_ENDPOINTS);
+        const relabelledTools = tools.filter((tool) => toolOverrides[tool.name]?.approvalLabel !== undefined);
+        const eventsTool = tools.find((tool) => tool.name === "delete_datahub_events_by_filter");
+        const eventsOperation = document.paths["/datahub/v1/events/delete"]?.post;
+
+        const eventsSummary = eventsTool?.summary?.({ dataset: "Datadog" });
+
+        expect(relabelledTools.map((tool) => tool.name)).toEqual(["create_composer_recipe"]);
+        expect(eventsOperation?.summary).toBeTruthy();
+        expect(eventsSummary?.startsWith(`${eventsOperation?.summary}. This cannot be undone:`)).toBe(true);
+    });
+
+    it("keeps the caller's order inside query, because the first resource is the reported one", () => {
+        const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
+        const createRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
+        const filtersGroups = { id: 0, operator: "and", childrenGroups: [] };
+        const query = {
+            instance: { id: "instance", title: "EC2 instance", resourceClass: "awsEC2Instance", filtersGroups },
+            v: { id: "v", title: "V", resourceClass: "awsEBSVolume", filtersGroups },
+        };
+
+        const summary = createRecipe?.summary?.({
+            recipe: { query, pillar: ["Security"], title: "Volumes" },
+        });
+
+        expect(summary).toContain(`"title":"Volumes","pillar":["Security"],"query":${JSON.stringify(query)}`);
     });
 
     it("describes the two-step approval on exactly the write-gated tools", () => {

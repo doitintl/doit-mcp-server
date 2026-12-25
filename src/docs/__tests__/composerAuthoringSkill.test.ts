@@ -15,11 +15,19 @@ describe("Composer authoring guide", () => {
         const tools = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS);
         const createRecipe = tools.find((tool) => tool.name === "create_composer_recipe");
 
-        expect(examples).toHaveLength(3);
+        expect(examples).toHaveLength(4);
         for (const example of examples) {
             const args = { ...example, dryRun: true };
             expect(createRecipe?.zodSchema.parse(args), example.recipe.title).toEqual(args);
         }
+    });
+
+    it("filters tags on the property that holds the resource ARN", () => {
+        const nodes = examples.flatMap((example) => Object.values<any>(example.recipe.query));
+        const propertyKeys = nodes.flatMap((node) => Object.keys(node.properties ?? {}));
+        const tagKeys = propertyKeys.filter((key) => key.endsWith("~tag"));
+
+        expect(tagKeys).toEqual(["EC2-describeInstances.Reservations[item].Instances[item]/ResourceARN~tag"]);
     });
 
     it("never publishes a recipe to all customers in an example", () => {

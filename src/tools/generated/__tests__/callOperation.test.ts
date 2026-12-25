@@ -249,6 +249,34 @@ describe("handleGeneratedOperationRequest", () => {
         expect(urls).toEqual([`${DOIT_API_BASE}/widgets/a..b`, `${DOIT_API_BASE}/widgets/a%2Fb`]);
     });
 
+    it.each([
+        ["read-only when the call skips approval", { dryRun: true }, true],
+        ["a write when the call needs approval", { dryRun: false }, false],
+        ["a write when the skip argument is missing", {}, false],
+    ])("marks a POST as %s", async (_label, args, expectedReadOnly) => {
+        (makeDoitRequest as vi.Mock).mockResolvedValue("{}");
+        const { metadata } = buildTool();
+        const tool = buildTool({
+            zodSchema: z.object({ dryRun: z.boolean().optional() }),
+            metadata: {
+                ...metadata,
+                method: "post",
+                pathTemplate: "/widgets",
+                pathParams: [],
+                queryParams: ["dryRun"],
+            },
+            skipsApproval: ({ dryRun }) => dryRun === true,
+        });
+
+        await handleGeneratedOperationRequest(tool, args, mockToken);
+
+        expect(makeDoitRequest).toHaveBeenCalledWith(
+            expect.any(String),
+            mockToken,
+            expect.objectContaining({ readOnly: expectedReadOnly })
+        );
+    });
+
     it("surfaces a failure response when makeDoitRequest returns null", async () => {
         (makeDoitRequest as vi.Mock).mockResolvedValue(null);
 

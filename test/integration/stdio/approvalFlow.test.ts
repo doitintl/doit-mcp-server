@@ -245,14 +245,57 @@ describe("Write-gated tool approval flow (stdio)", () => {
             expect(requests[0].body).toEqual(body);
         });
 
+        it("refuses dryRun as a string and sends nothing", async () => {
+            const result = await rawClient.callTool({
+                name: "create_composer_recipe",
+                arguments: { ...body, dryRun: "true" },
+            });
+
+            expect(result.isError).toBe(true);
+            expect(requests).toEqual([]);
+        });
+
         it.each([
-            ["dryRun as a string", { dryRun: "true" }],
             ["a misspelled dryRun", { DryRun: true }],
             ["dryRun false", { dryRun: false }],
-        ])("sends nothing on the first call with %s", async (_label, flag) => {
-            await rawClient.callTool({ name: "create_composer_recipe", arguments: { ...body, ...flag } });
+        ])("stages a save and sends nothing on the first call with %s", async (_label, flag) => {
+            const staged = await rawClient.callTool({
+                name: "create_composer_recipe",
+                arguments: { ...body, ...flag },
+            });
+            const envelope = JSON.parse(getTextContent(staged));
 
+            expect(envelope.status).toBe("approval_required");
+            expect(envelope.summary).toMatch(/^Save a Composer recipe[ .]/);
             expect(requests).toEqual([]);
+        });
+
+        it("says a failed dry run can be tried again", async () => {
+            mswServer.use(
+                http.post("https://api.doit.com/insights/v2/recipes", () => new HttpResponse(null, { status: 503 }))
+            );
+
+            const result = await rawClient.callTool({
+                name: "create_composer_recipe",
+                arguments: { ...body, dryRun: true },
+            });
+
+            expect(result.isError).toBe(true);
+            expect(getTextContent(result)).toContain("Try again later.");
+            expect(getTextContent(result)).not.toContain("may already have been applied");
+        });
+
+        it("warns that a failed save may already have been applied", async () => {
+            mswServer.use(
+                http.post("https://api.doit.com/insights/v2/recipes", () => new HttpResponse(null, { status: 503 }))
+            );
+            const staged = await rawClient.callTool({ name: "create_composer_recipe", arguments: body });
+            const { approvalToken } = JSON.parse(getTextContent(staged));
+
+            const confirmed = await rawClient.callTool({ name: "confirm_action", arguments: { approvalToken } });
+
+            expect(confirmed.isError).toBe(true);
+            expect(getTextContent(confirmed)).toContain("The operation may already have been applied.");
         });
     });
 

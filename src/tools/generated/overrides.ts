@@ -20,6 +20,7 @@ export type ToolOverride = {
     /** Require two-step server-side approval for non-DELETE operations (or opt out). */
     approvalGated?: boolean;
     skipsApproval?: (args: Record<string, unknown>) => boolean;
+    approvalLabel?: string;
 };
 
 /**
@@ -51,8 +52,10 @@ export const toolOverrides: Record<string, ToolOverride> = {
     create_composer_recipe: {
         approvalGated: true,
         skipsApproval: (args) => args.dryRun === true,
+        approvalLabel: "Save a Composer recipe",
         descriptionSuffix:
-            "With dryRun: true the call checks the recipe right away, saves nothing and needs no approval. Any other call is a save and goes through the two steps below.",
+            "With dryRun: true the call checks the recipe right away, saves nothing and needs no approval. Any other call is a save and goes through the two steps below. " +
+            "Through this server, a misspelled dryRun, such as DryRun, does not return a 400: it is ignored, and the call is a save that waits for approval.",
     },
     import_cloudflow_flow: {
         descriptionSuffix:

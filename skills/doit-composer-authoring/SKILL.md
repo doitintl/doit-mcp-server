@@ -65,7 +65,7 @@ Don't send an `id` inside `recipe`.
 - `title`: a short name for the node.
 - `resourceClass`: from `list_composer_resource_classes`.
 - `filtersGroups`: `{ "id": 0, "operator": "and", "childrenGroups": [] }`. With `or`, one matching
-  filter is enough.
+  filter is enough, except for [filters on list items](#filters-on-list-items).
 
 `properties`, `relations` and `comparisons` are optional. Leave out `groupBy`: it isn't supported.
 
@@ -83,20 +83,38 @@ matching inner list is enough.
 | `datetime`, `timestamp` | `{ "negate": false, "relation": "last", "value": 30, "unit": "day" }` |
 | Any type, for an empty value | `{ "isNull": true }` |
 
-`negate: true` matches everything the condition doesn't. For "less than 10", negate `>=` 10.
+`negate: true` reverses a text, number or date condition. For "less than 10", negate `>=` 10.
+
+An empty value never matches a text, number or date condition, negated or not. To include empty
+values, add `[{ "isNull": true }]` as another inner list. True/false conditions and `isNull` ignore
+`negate`, so change `value` or `isNull` itself.
 
 `RegEx` takes a Python regular expression, not a wildcard: use `prod`, not `*prod*`. Don't repeat a
 group that has a repeat or a choice inside, such as `(a+)+` or `(a|b)*`. It can take too long to
 match, and the API can refuse it with `property.pattern_invalid`.
 
+### Filters on list items
+
+The class of a property is the part of its key before the `/`. A resource has one main class, such as
+`EC2-describeVolumes.Volumes[item]` for an EBS volume. Any other class that ends in `[item]` is a list
+inside the resource, such as `EC2-describeVolumes.Volumes[item].Attachments[item]`.
+
+All property filters on the same list must match the same item, even with `or`. To look for
+alternatives:
+
+- **Values of one property:** put several inner lists in `conditions`.
+- **Different properties of the item:** write a separate recipe for each one.
+
 ### Tag filters
 
-Add `~tag` to a property key of the node. Each condition needs `exist` and `keyCondition`, and can
-have a `valueCondition`:
+Find the property that holds the resource's ARN or full ID, and add `~tag` to its key. It is
+`ResourceARN` for EC2 instances, EBS volumes and S3 buckets, and `DBInstanceArn` for RDS instances.
+The scanner uses that value to look up the tags. On any other property, such as `InstanceId`, it finds
+no tags, and the dry run doesn't report it.
 
-```text
-{ "exist": true, "keyCondition": { "negate": false, "operator": "=", "value": "env" } }
-```
+Each condition needs `exist` and `keyCondition`, and can have a `valueCondition`. Both are `string`
+conditions. `exist: false` means the resource has no such tag. See the
+[tag example](#ec2-instances-without-an-env-tag).
 
 ### Metric filters
 
@@ -179,6 +197,38 @@ Average CPU use of 25 percent or less over the last 7 days.
             "aggregation": "Average",
             "pointsAggregation": "Avg",
             "conditions": [[{ "negate": false, "operator": "<=", "value": 25 }]]
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+### EC2 instances without an env tag
+
+`exist: false` finds the instances that have no `env` tag.
+
+```json
+{
+  "isPublic": false,
+  "recipe": {
+    "title": "EC2 instances without an env tag",
+    "description": "Lists EC2 instances that have no env tag.",
+    "severity": "low",
+    "pillar": ["Operations"],
+    "query": {
+      "instance": {
+        "id": "instance",
+        "title": "EC2 instance",
+        "resourceClass": "awsEC2Instance",
+        "filtersGroups": { "id": 0, "operator": "and", "childrenGroups": [] },
+        "properties": {
+          "EC2-describeInstances.Reservations[item].Instances[item]/ResourceARN~tag": {
+            "group": 0,
+            "conditions": [
+              [{ "exist": false, "keyCondition": { "negate": false, "operator": "=", "value": "env" } }]
+            ]
           }
         }
       }

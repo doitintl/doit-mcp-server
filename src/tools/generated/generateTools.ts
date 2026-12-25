@@ -73,21 +73,26 @@ function serializedLength(value: unknown): number {
     return JSON.stringify(value)?.length ?? 0;
 }
 
-function shortFieldsFirst(value: unknown): unknown {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-    const fields = Object.entries(value).map(([key, field]) => ({
-        key,
-        field: shortFieldsFirst(field),
-        length: serializedLength(field),
-    }));
-    fields.sort((left, right) => left.length - right.length);
+function shortFieldsFirst(fields: Record<string, unknown>): Record<string, unknown> {
+    const entries = Object.entries(fields);
+    entries.sort(([, left], [, right]) => serializedLength(left) - serializedLength(right));
 
-    return Object.fromEntries(fields.map(({ key, field }) => [key, field]));
+    return Object.fromEntries(entries);
+}
+
+function orderSummaryFields(bodyFields: Record<string, unknown>): Record<string, unknown> {
+    const { recipe } = bodyFields;
+    const orderedFields = isPlainObject(recipe) ? { ...bodyFields, recipe: shortFieldsFirst(recipe) } : bodyFields;
+
+    return shortFieldsFirst(orderedFields);
 }
 
 function formatSummaryBody(bodyFields: Record<string, unknown>): string {
-    const serialized = JSON.stringify(shortFieldsFirst(bodyFields));
+    const serialized = JSON.stringify(orderSummaryFields(bodyFields));
     if (serialized.length <= MAX_SUMMARY_BODY_CHARS) return serialized;
     return `${serialized.slice(0, MAX_SUMMARY_BODY_CHARS)}... (truncated)`;
 }
@@ -99,7 +104,7 @@ function formatSummaryBody(bodyFields: Record<string, unknown>): string {
  * names the resolved request method, path, query parameters, body targets, and effective customer
  * scope — and throws, minting no approval, for args that would not resolve safely.
  */
-function buildApprovalSummary(operationSummary: string | undefined, metadata: OperationMetadata, zodSchema: z.ZodType) {
+function buildApprovalSummary(approvalLabel: string | undefined, metadata: OperationMetadata, zodSchema: z.ZodType) {
     return (args: Record<string, unknown>) => {
         // Validated the same way the executor will, so no approval is minted for a call
         // that confirm_action could never run.
@@ -141,7 +146,7 @@ function buildApprovalSummary(operationSummary: string | undefined, metadata: Op
         );
         const scope = customerContext ? ` for customer ${customerContext}` : "";
         const methodUpper = metadata.method.toUpperCase();
-        const label = operationSummary ?? `${methodUpper} ${metadata.pathTemplate}`;
+        const label = approvalLabel ?? `${methodUpper} ${metadata.pathTemplate}`;
         const bodySuffix = hasBody ? ` with body ${formatSummaryBody(bodyFields)}` : "";
         return `${label}${target ? ` (${target})` : ""}${scope}. This cannot be undone: ${methodUpper} ${requestTarget}${bodySuffix}.`;
     };
@@ -279,6 +284,7 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
             }
             const zodSchema = z.object(shape);
             const isApprovalGated = override?.approvalGated ?? method === "delete";
+            const approvalLabel = override?.approvalLabel ?? operation.summary;
 
             tools.push({
                 name,
@@ -299,7 +305,7 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                         scopes: isReadOnly ? ["read_data"] : ["read_data", "write_data"],
                     },
                 ],
-                ...(isApprovalGated ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema) } : {}),
+                ...(isApprovalGated ? { summary: buildApprovalSummary(approvalLabel, metadata, zodSchema) } : {}),
                 ...(override?.skipsApproval ? { skipsApproval: override.skipsApproval } : {}),
             });
         }

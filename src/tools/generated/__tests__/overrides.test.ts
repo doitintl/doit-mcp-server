@@ -76,6 +76,13 @@ describe("generated tool overrides", () => {
         expect(tool?.description).toContain("confirm_action");
     });
 
+    it("says that a misspelled dryRun is a save that waits for approval", () => {
+        const description = tools.find((tool) => tool.name === "create_composer_recipe")?.description;
+
+        expect(description).toContain("a misspelled dryRun, such as DryRun, does not return a 400");
+        expect(description).toContain("a save that waits for approval");
+    });
+
     it("appends nothing when a tool has no override", () => {
         const document = {
             openapi: "3.0.1",
