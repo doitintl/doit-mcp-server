@@ -120,8 +120,14 @@ describe("create_composer_recipe", () => {
         const response = await callTool(TOOL_NAME, { recipe: buildRecipe(), isPublic: true });
 
         const { summary } = JSON.parse(readText(response));
-        expect(summary).toContain("The recipe will be public.");
-        expect(summary).toContain("every DoiT customer will see it");
+        const expectedOpening = [
+            "Save a new Composer recipe.",
+            "This recipe is marked public.",
+            "In DoiT's own account, every DoiT customer will see it.",
+            "In any other account, that setting has no effect.",
+            "This cannot be undone: POST ",
+        ].join(" ");
+        expect(summary.startsWith(expectedOpening)).toBe(true);
     });
 
     it("shows the title, severity and visibility of a 20-node recipe in the approval", async () => {

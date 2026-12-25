@@ -1,7 +1,8 @@
 import { CLOUDFLOW_CODENODE_HINT, CLOUDFLOW_RETRY_HINT } from "../../docs/cloudflowGuidance.js";
 
 const PUBLIC_RECIPE_WARNING =
-    "The recipe will be public. If saved in DoiT's own account, every DoiT customer will see it.";
+    "This recipe is marked public. In DoiT's own account, every DoiT customer will see it. " +
+    "In any other account, that setting has no effect.";
 
 export type ToolOverride = {
     /** Appended to the description composed from the OpenAPI spec, separated by a space. */
