@@ -31,15 +31,6 @@
       "awsConfig.permissions.actions",
       "awsConfig.permissions.awsManagedPolicies"
     ],
-    "create_report": [
-      "config.count",
-      "config.filters[].caseInsensitive",
-      "config.filters[].includeNull",
-      "config.forecastSettings",
-      "config.limitAggregation",
-      "config.limitByChange",
-      "config.metricFilter.operand"
-    ],
     "create_ticket": [
       "ticket.requester"
     ],
@@ -133,15 +124,6 @@
     "list_users": [
       "email"
     ],
-    "run_query": [
-      "config.count",
-      "config.filters[].caseInsensitive",
-      "config.filters[].includeNull",
-      "config.forecastSettings",
-      "config.limitAggregation",
-      "config.limitByChange",
-      "config.metricFilter.operand"
-    ],
     "update_alert": [
       "config.ignoreValuesRange",
       "config.scopes[].caseInsensitive",
@@ -175,15 +157,6 @@
     ],
     "update_datahub_dataset": [
       "anomalyDetection"
-    ],
-    "update_report": [
-      "config.count",
-      "config.filters[].caseInsensitive",
-      "config.filters[].includeNull",
-      "config.forecastSettings",
-      "config.limitAggregation",
-      "config.limitByChange",
-      "config.metricFilter.operand"
     ],
     "update_user": [
       "jobTitle"

@@ -21,7 +21,26 @@ export const FILTER_MODE_VALUES = ["is", "starts_with", "ends_with", "contains",
 
 export const METRIC_TYPE_VALUES = ["basic", "custom", "extended"] as const;
 
-export const AGGREGATION_VALUES = ["total", "percent_total", "percent_col", "percent_row"] as const;
+export const AGGREGATION_VALUES = [
+    "total",
+    "percent_total",
+    "percent_col",
+    "percent_row",
+    "total_over_total",
+    "count",
+] as const;
+
+export const COUNT_FIELD_TYPE_VALUES = ["fixed", "label", "tag", "project_label", "system_label"] as const;
+
+export const METRIC_FILTER_OPERAND_VALUES = ["single_value", "series_total"] as const;
+
+export const LIMIT_AGGREGATION_VALUES = ["none", "top", "all"] as const;
+
+export const LIMIT_BY_CHANGE_TYPE_VALUES = ["percentage", "absolute"] as const;
+
+export const LIMIT_BY_CHANGE_OPERATOR_VALUES = ["gt", "gte", "lt", "lte", "b", "nb"] as const;
+
+export const FORECAST_MODE_VALUES = ["totals", "grouping"] as const;
 
 export const TIME_INTERVAL_VALUES = [
     "hour",

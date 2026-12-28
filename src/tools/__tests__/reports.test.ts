@@ -34,6 +34,38 @@ vi.mock("../../utils/util.js", () => ({
     DOIT_API_BASE: "https://api.doit.com",
 }));
 
+// Config fields the API accepts that the report tools must forward unchanged.
+const LIMIT_AND_FORECAST_CONFIG = {
+    metrics: [{ type: "basic", value: "cost" }],
+    aggregation: "count",
+    count: { id: "project_id", type: "fixed" },
+    filters: [
+        {
+            id: "service_description",
+            type: "fixed",
+            mode: "contains",
+            values: ["compute"],
+            caseInsensitive: true,
+            includeNull: true,
+        },
+    ],
+    metricFilter: { metric: { type: "basic", value: "cost" }, operator: "gt", values: [50], operand: "series_total" },
+    limitByChange: {
+        metric: { type: "basic", value: "cost" },
+        changeType: "percentage",
+        operator: "gte",
+        values: [20],
+        includeIncompleteData: false,
+    },
+    limitAggregation: "top",
+    forecastSettings: {
+        mode: "grouping",
+        historicalTimeIntervals: 30,
+        futureTimeIntervals: 7,
+        futureCustomDateRange: { from: "2026-07-10T00:00:00Z", to: "2026-07-17T00:00:00Z" },
+    },
+};
+
 describe("reports", () => {
     describe("formatReport", () => {
         it("should format a report object correctly", () => {
@@ -407,6 +439,31 @@ Cloud Storage,50`;
                 ],
             });
         });
+        it("should forward count, limit, forecast and filter matching fields in the query config", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue({ result: { schema: [], rows: [] } });
+
+            await handleRunQueryRequest({ config: LIMIT_AND_FORECAST_CONFIG }, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(
+                "https://api.doit.com/analytics/v1/reports/query",
+                mockToken,
+                expect.objectContaining({ body: { config: LIMIT_AND_FORECAST_CONFIG } })
+            );
+        });
+
+        it("should reject a limitByChange operator the API does not accept", async () => {
+            await handleRunQueryRequest(
+                {
+                    config: {
+                        limitByChange: { ...LIMIT_AND_FORECAST_CONFIG.limitByChange, operator: "e" },
+                    },
+                },
+                mockToken
+            );
+
+            expect(makeDoitRequest).not.toHaveBeenCalled();
+            expect(formatZodError).toHaveBeenCalled();
+        });
     });
 
     describe("handleGetReportResultsRequest", () => {
@@ -666,6 +723,20 @@ Cloud Storage,50`;
             );
         });
 
+        it("should forward count, limit, forecast and filter matching fields when creating", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue(mockCreatedReport);
+            const { metric: _, ...baseConfig } = validArgs.config;
+            const config = { ...baseConfig, ...LIMIT_AND_FORECAST_CONFIG };
+
+            await handleCreateReportRequest({ ...validArgs, config }, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(
+                "https://api.doit.com/analytics/v1/reports",
+                mockToken,
+                expect.objectContaining({ body: expect.objectContaining({ config }) })
+            );
+        });
+
         it("should reject invalid config.displaySettings values", async () => {
             await handleCreateReportRequest(
                 {
@@ -777,6 +848,31 @@ Cloud Storage,50`;
                 "https://api.doit.com/analytics/v1/reports/report-1",
                 mockToken,
                 expect.objectContaining({ method: "PATCH", body: { folderId: "root" } })
+            );
+        });
+
+        it("should forward count, limit, forecast and filter matching fields on update", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue(mockUpdatedReport);
+
+            await handleUpdateReportRequest({ id: "report-1", config: LIMIT_AND_FORECAST_CONFIG }, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(
+                "https://api.doit.com/analytics/v1/reports/report-1",
+                mockToken,
+                expect.objectContaining({ method: "PATCH", body: { config: LIMIT_AND_FORECAST_CONFIG } })
+            );
+        });
+
+        it("should send null to remove count, limitByChange and forecastSettings on update", async () => {
+            (makeDoitRequest as vi.Mock).mockResolvedValue(mockUpdatedReport);
+            const config = { aggregation: "total", count: null, limitByChange: null, forecastSettings: null };
+
+            await handleUpdateReportRequest({ id: "report-1", config }, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(
+                "https://api.doit.com/analytics/v1/reports/report-1",
+                mockToken,
+                expect.objectContaining({ method: "PATCH", body: { config } })
             );
         });
 
