@@ -29,8 +29,10 @@ permission and a token that belongs to a user. Both need Composer in the custome
 6. **Show the recipe to the user.** State in plain words what it matches, its severity and
    `isPublic`, and repeat every warning from the dry run.
 7. **Save only when the user asks.** Call `create_composer_recipe` with the same recipe and no
-   `dryRun`. It returns an approval request, and the recipe is saved only through `confirm_action`
-   after the user approves. A saved recipe runs on the next scan.
+   `dryRun`. It saves nothing yet and returns an approval request with a summary.
+8. **Show the summary and wait.** Tell the user what will be saved, whether it is public and in
+   which account, then ask. "Save it" came before the summary, so it is not the approval. Call
+   `confirm_action` only after the user says yes. A saved recipe runs on the next scan.
 
 A valid dry run shows that the recipe is well formed. It does not show how many resources match.
 

@@ -163,6 +163,14 @@ describe("create_composer_recipe", () => {
         expect(summary).not.toContain("every DoiT customer");
     });
 
+    it("says that asking for the save does not approve the summary", async () => {
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe() });
+
+        const { next } = JSON.parse(readText(response));
+        expect(next).toContain("the user has not seen this summary yet");
+        expect(next).toContain("does not count as approval");
+    });
+
     it("warns who can see a public recipe before the user approves it", async () => {
         const response = await callTool(TOOL_NAME, { recipe: buildRecipe(), isPublic: true });
 

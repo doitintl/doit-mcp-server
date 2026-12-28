@@ -28,7 +28,8 @@ export const confirmActionTool = {
     description:
         "Runs a delete or another write that needs approval, which another " +
         'tool staged and returned as `status: "approval_required"` with a summary and a ' +
-        "one-time approval token. Intended for use after the user approves that summary. It runs " +
+        "one-time approval token. Intended for use after the user has seen that summary and " +
+        "approved it; a request made before the summary was shown is not approval. It runs " +
         "exactly the saved request, including its customer scope, and returns that operation's own " +
         "result or error. A token that is never confirmed expires after 5 minutes, and the staged action does not run. " +
         "The token is bound to the authenticated caller and must match exactly; a different caller cannot run the action. A token runs at most once, even if execution fails.",

@@ -103,13 +103,21 @@ export function mintApprovalToken(): string {
  * with `approvalToken` then runs the staged call.
  */
 export function buildApprovalResponse(token: string, summary: string) {
+    const next = [
+        "This action has not run, and the user has not seen this summary yet.",
+        "Asking for the action earlier does not count as approval of this summary.",
+        `confirm_action with { approvalToken: "${token}" } runs it once the user has seen`,
+        "the summary and approved it.",
+        "An unconfirmed token expires on its own.",
+    ].join(" ");
+
     return createSuccessResponse(
         JSON.stringify(
             {
                 status: "approval_required",
                 approvalToken: token,
                 summary,
-                next: `This action has not run. confirm_action with { approvalToken: "${token}" } runs it once the user approves the summary; an unconfirmed token expires on its own.`,
+                next,
             },
             null,
             2
