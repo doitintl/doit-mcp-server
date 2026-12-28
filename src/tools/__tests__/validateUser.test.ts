@@ -40,6 +40,30 @@ describe("validateUser", () => {
             );
         });
 
+        it("returns the caller's permissions from the API", async () => {
+            vi.mocked(makeDoitRequest).mockResolvedValue({
+                domain: "example.com",
+                email: "user@example.com",
+                permissions: ["CloudAnalyticsReadOnly", "BudgetsManager"],
+            });
+            const response = await handleValidateUserRequest({}, mockToken);
+            expect(JSON.parse(response.content[0].text)).toEqual({
+                domain: "example.com",
+                email: "user@example.com",
+                permissions: ["CloudAnalyticsReadOnly", "BudgetsManager"],
+            });
+        });
+
+        it("keeps an empty permissions list, as returned for an employee token", async () => {
+            vi.mocked(makeDoitRequest).mockResolvedValue({
+                domain: "example.com",
+                email: "employee@doit.com",
+                permissions: [],
+            });
+            const response = await handleValidateUserRequest({}, mockToken);
+            expect(JSON.parse(response.content[0].text).permissions).toEqual([]);
+        });
+
         it("should call makeDoitRequest with correct parameters and return success response", async () => {
             const mockArgs = {}; // No arguments expected
             const mockApiResponse = {

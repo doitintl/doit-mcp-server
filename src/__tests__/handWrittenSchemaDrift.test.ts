@@ -16,6 +16,7 @@ const ARGUMENT_RENAMES: Record<string, Record<string, string>> = {
     post_insight_result: { insightKey: "key", sourceID: "source" },
     update_insight_status: { insightKey: "key", sourceID: "source" },
     get_ticket: { ticketId: "id" },
+    list_tickets: { maxResults: "pageSize" },
     trigger_cloud_flow: { flowId: "flowID" },
     get_cloud_diagram_cost_snapshot: { id: "layerId" },
     get_cloud_diagram_resource_relationships: { id: "layerId", rid: "resourceId" },

@@ -38,6 +38,31 @@ describe("handleListTicketsRequest", () => {
         );
     });
 
+    it("sends filter and the creation time window as API query parameters", async () => {
+        vi.mocked(makeDoitRequest).mockResolvedValue({ tickets: [], rowCount: 0 });
+        await handleListTicketsRequest(
+            {
+                filter: "status:open|severity:urgent",
+                minCreationTime: "1704067200000",
+                maxCreationTime: "1706745600000",
+            },
+            mockToken
+        );
+        const params = new URLSearchParams({
+            maxResults: "20",
+            filter: "status:open|severity:urgent",
+            minCreationTime: "1704067200000",
+            maxCreationTime: "1706745600000",
+        });
+        expect(makeDoitRequest).toHaveBeenCalledWith(`${TICKETS_BASE_URL}?${params}`, mockToken, expect.any(Object));
+    });
+
+    it.each(["2024-01-01", "-1", "1.5"])("rejects creation time %s that is not epoch milliseconds", async (value) => {
+        const response = await handleListTicketsRequest({ minCreationTime: value }, mockToken);
+        expect(response.isError).toBe(true);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
     it.each([0, -1, 101, 1.5, "10", null])("rejects invalid pageSize %s before any API call", async (pageSize) => {
         const response = await handleListTicketsRequest({ pageSize }, mockToken);
         expect(response.isError).toBe(true);
