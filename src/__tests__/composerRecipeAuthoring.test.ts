@@ -40,6 +40,11 @@ function buildLargeClass() {
     return { item: { resourceClass: "awsS3Bucket", relations: [{ key: "relation" }], properties } };
 }
 
+function buildApiKey(claims: Record<string, unknown>): string {
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    return [encode({ alg: "none" }), encode(claims), "signature"].join(".");
+}
+
 function readText(response: { content: { text: string }[] }): string {
     return response.content[0].text;
 }
@@ -94,8 +99,8 @@ describe("get_composer_resource_class_schema", () => {
 describe("create_composer_recipe", () => {
     let approvalStore: MemoryApprovalStore;
 
-    const callTool = (toolName: string, args: Record<string, unknown>) =>
-        executeToolHandler(toolName, args, API_TOKEN, {
+    const callTool = (toolName: string, args: Record<string, unknown>, token = API_TOKEN) =>
+        executeToolHandler(toolName, args, token, {
             userKey: "test-user",
             approvalStore,
             generatedTools: generatedToolsByName,
@@ -161,6 +166,47 @@ describe("create_composer_recipe", () => {
         const { summary } = JSON.parse(readText(response));
         expect(summary).toMatch(/^Save a new Composer recipe\. This cannot be undone: POST /);
         expect(summary).not.toContain("every DoiT customer");
+    });
+
+    it("names the API key's own customer when no customer is given", async () => {
+        const apiKey = buildApiKey({ CustomerID: "home-customer" });
+
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe() }, apiKey);
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toMatch(/^Save a new Composer recipe for customer home-customer\. /);
+    });
+
+    it("names the requested customer instead of the API key's own", async () => {
+        const apiKey = buildApiKey({ CustomerID: "home-customer" });
+        const args = { recipe: buildRecipe(), customerContext: "requested-customer" };
+
+        const response = await callTool(TOOL_NAME, args, apiKey);
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toMatch(/^Save a new Composer recipe for customer requested-customer\. /);
+        expect(summary).not.toContain("home-customer");
+    });
+
+    it("names no customer when the API key carries none", async () => {
+        const apiKey = buildApiKey({ sub: "user@example.com" });
+
+        const response = await callTool(TOOL_NAME, { recipe: buildRecipe() }, apiKey);
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toMatch(/^Save a new Composer recipe\. /);
+    });
+
+    it("sends no customer after confirm_action when none was given", async () => {
+        const apiKey = buildApiKey({ CustomerID: "home-customer" });
+        const staged = await callTool(TOOL_NAME, { recipe: buildRecipe() }, apiKey);
+        const { approvalToken } = JSON.parse(readText(staged));
+
+        await callTool("confirm_action", { approvalToken }, apiKey);
+
+        const [url, , options] = vi.mocked(makeDoitRequest).mock.calls[0];
+        expect(new URL(url).searchParams.has("customerContext")).toBe(false);
+        expect(options?.customerContext).toBeFalsy();
     });
 
     it("says that asking for the save does not approve the summary", async () => {

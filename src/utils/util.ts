@@ -793,6 +793,11 @@ export function decodeJWT(token: string): {
     }
 }
 
+export function homeCustomerOfToken(token: string): string | undefined {
+    const customerId = decodeJWT(token)?.payload?.CustomerID;
+    return typeof customerId === "string" && customerId !== "" ? customerId : undefined;
+}
+
 export function formatEnumValues(values: readonly string[], separator = ", "): string {
     return values.join(separator);
 }

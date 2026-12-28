@@ -140,6 +140,7 @@ import {
     createErrorResponse,
     formatZodError,
     handleGeneralError,
+    homeCustomerOfToken,
     resolveCustomerContext,
     runWithTracking,
     type TrackingContext,
@@ -324,7 +325,7 @@ export async function executeToolHandler(
                         // Built before stashing: a summary that rejects the args (e.g. a path
                         // param that would resolve to a different endpoint) must not leave a
                         // staged approval behind.
-                        const summary = summaryFn(dispatchArgs);
+                        const summary = summaryFn(dispatchArgs, homeCustomerOfToken(token));
                         // Snapshot the active customer scope into staged args so confirming always
                         // runs against the exact scope named in the approved summary.
                         const resolvedCustomerContext = resolveCustomerContext(

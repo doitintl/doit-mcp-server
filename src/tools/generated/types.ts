@@ -37,6 +37,6 @@ export type GeneratedTool = {
      * summary the user is asked to confirm before `confirm_action` runs the call — the
      * generated counterpart of WRITE_GATED_SUMMARIES in src/utils/toolsHandler.ts.
      */
-    summary?: (args: Record<string, unknown>) => string;
+    summary?: (args: Record<string, unknown>, homeCustomerId?: string) => string;
     skipsApproval?: (args: Record<string, unknown>) => boolean;
 };
