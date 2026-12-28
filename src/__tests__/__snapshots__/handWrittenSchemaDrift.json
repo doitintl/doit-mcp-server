@@ -1,10 +1,5 @@
 {
   "missingFields": {
-    "create_alert": [
-      "config.ignoreValuesRange",
-      "config.scopes[].caseInsensitive",
-      "config.scopes[].includeNull"
-    ],
     "create_allocation": [
       "anomalyDetection",
       "folderId",
@@ -123,11 +118,6 @@
     ],
     "list_users": [
       "email"
-    ],
-    "update_alert": [
-      "config.ignoreValuesRange",
-      "config.scopes[].caseInsensitive",
-      "config.scopes[].includeNull"
     ],
     "update_allocation": [
       "anomalyDetection",
