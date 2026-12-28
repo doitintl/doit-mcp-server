@@ -20,13 +20,6 @@
       "rules[].valueExtraction",
       "splits"
     ],
-    "create_budget": [
-      "allowGrowth",
-      "dataSource",
-      "rollover",
-      "scopes[].caseInsensitive",
-      "scopes[].includeNull"
-    ],
     "create_cloudflow_connection": [
       "awsConfig.permissions.actions",
       "awsConfig.permissions.awsManagedPolicies"
@@ -161,13 +154,6 @@
       "rules[].validityPeriods",
       "rules[].valueExtraction",
       "splits"
-    ],
-    "update_budget": [
-      "allowGrowth",
-      "dataSource",
-      "rollover",
-      "scopes[].caseInsensitive",
-      "scopes[].includeNull"
     ],
     "update_cloudflow_connection": [
       "awsConfig.permissions.actions",

@@ -289,7 +289,7 @@ describe("create_budget", () => {
         type: "fixed" as const,
         startPeriod: 1704067200000,
         endPeriod: 1706745600000,
-        scope: ["allocation-1"],
+        scopes: [{ id: "attribution", type: "attribution" as const, values: ["allocation-1"] }],
         collaborators: [{ role: "owner" as const, email: "test@example.com" }],
     };
 
@@ -311,7 +311,7 @@ describe("create_budget", () => {
             expect(parsed.currency).toBe("USD");
         });
 
-        it("should create a fixed budget with scope (deprecated) and endPeriod", async () => {
+        it("should create a fixed budget with endPeriod", async () => {
             (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockCreateBudgetResponse);
 
             const response = await handleCreateBudgetRequest(validFixedArgs, mockToken);
@@ -323,6 +323,52 @@ describe("create_budget", () => {
             });
 
             expect(response.isError).toBeFalsy();
+        });
+
+        it("should forward allowGrowth, rollover, dataSource and scope matching options", async () => {
+            (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockCreateBudgetResponse);
+            const args = {
+                ...validRecurringArgs,
+                allowGrowth: true,
+                growthPerPeriod: 5,
+                rollover: { enabled: true, limit: 3 },
+                dataSource: "billing-datahub",
+                scopes: [
+                    {
+                        id: "service_description",
+                        type: "fixed",
+                        mode: "contains",
+                        values: ["compute"],
+                        caseInsensitive: true,
+                        includeNull: true,
+                    },
+                ],
+            };
+
+            await handleCreateBudgetRequest(args, mockToken);
+
+            expect(makeDoitRequest).toHaveBeenCalledWith(BUDGETS_BASE_URL, mockToken, {
+                method: "POST",
+                body: args,
+                customerContext: undefined,
+            });
+        });
+
+        it("should accept a scope without mode, which defaults to 'is' at the API", async () => {
+            (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockCreateBudgetResponse);
+            const args = {
+                ...validRecurringArgs,
+                scopes: [{ id: "cloud_provider", type: "fixed", values: ["google-cloud"] }],
+            };
+
+            const response = await handleCreateBudgetRequest(args, mockToken);
+
+            expect(response.isError).toBeFalsy();
+            expect(makeDoitRequest).toHaveBeenCalledWith(
+                BUDGETS_BASE_URL,
+                mockToken,
+                expect.objectContaining({ body: args })
+            );
         });
 
         it("should accept usePrevSpend=true without amount", async () => {
@@ -464,7 +510,7 @@ describe("create_budget", () => {
             expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
-        it("should reject missing both scope and scopes", async () => {
+        it("should reject missing scopes", async () => {
             const { scopes: _, ...args } = validRecurringArgs;
             const response = await handleCreateBudgetRequest(args, mockToken);
 
@@ -473,12 +519,19 @@ describe("create_budget", () => {
             expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
-        it("should reject when both scope and scopes are provided", async () => {
+        it("should reject the removed scope field with its scopes replacement", async () => {
             const args = { ...validRecurringArgs, scope: ["allocation-1"] };
             const response = await handleCreateBudgetRequest(args, mockToken);
 
             expect(response.isError).toBe(true);
-            expect(response.content[0].text).toContain("scope");
+            expect(response.content[0].text).toContain("'scope' was removed");
+            expect(makeDoitRequest).not.toHaveBeenCalled();
+        });
+
+        it("should reject public 'owner', which the API never accepts", async () => {
+            const response = await handleCreateBudgetRequest({ ...validRecurringArgs, public: "owner" }, mockToken);
+
+            expect(response.isError).toBe(true);
             expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
@@ -607,13 +660,15 @@ describe("create_budget", () => {
         });
 
         it("should not surface refinement errors when base schema fields are also invalid", async () => {
-            const { scopes: _, ...argsWithoutScopes } = validRecurringArgs;
-            const response = await handleCreateBudgetRequest({ ...argsWithoutScopes, currency: "FAKE" }, mockToken);
+            const response = await handleCreateBudgetRequest(
+                { ...validRecurringArgs, type: "fixed", currency: "FAKE" },
+                mockToken
+            );
 
             expect(response.isError).toBe(true);
             const errorText = response.content[0].text;
             expect(errorText).toContain("currency");
-            expect(errorText).not.toContain("scope");
+            expect(errorText).not.toContain("endPeriod");
             expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
@@ -766,17 +821,27 @@ describe("update_budget", () => {
             });
         });
 
-        it("should accept scope (deprecated) without scopes for update", async () => {
+        it("should forward allowGrowth, rollover and dataSource on update", async () => {
             (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockUpdateBudgetResponse);
+            const args = {
+                id: "budget-1",
+                allowGrowth: false,
+                growthPerPeriod: 0,
+                rollover: { enabled: false, limit: 0 },
+                dataSource: "billing",
+            };
 
-            const args = { id: "budget-1", scope: ["allocation-1"] };
+            await handleUpdateBudgetRequest(args, mockToken);
 
-            const response = await handleUpdateBudgetRequest(args, mockToken);
-
-            expect(response.isError).toBeFalsy();
+            const { id: _, ...body } = args;
+            expect(makeDoitRequest).toHaveBeenCalledWith(`${BUDGETS_BASE_URL}/budget-1`, mockToken, {
+                method: "PATCH",
+                body,
+                customerContext: undefined,
+            });
         });
 
-        it("should accept scopes without scope for update", async () => {
+        it("should accept scopes for update", async () => {
             (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockUpdateBudgetResponse);
 
             const args = {
@@ -789,7 +854,7 @@ describe("update_budget", () => {
             expect(response.isError).toBeFalsy();
         });
 
-        it("should accept neither scope nor scopes for update", async () => {
+        it("should accept an update without scopes", async () => {
             (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockUpdateBudgetResponse);
 
             const response = await handleUpdateBudgetRequest({ id: "budget-1", name: "New Name" }, mockToken);
@@ -852,16 +917,11 @@ describe("update_budget", () => {
             expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
-        it("should reject when both scope and scopes are provided", async () => {
-            const args = {
-                id: "budget-1",
-                scope: ["allocation-1"],
-                scopes: [{ id: "cloud_provider", type: "fixed" as const, mode: "is" as const, values: ["aws"] }],
-            };
-            const response = await handleUpdateBudgetRequest(args, mockToken);
+        it("should reject the removed scope field instead of dropping it", async () => {
+            const response = await handleUpdateBudgetRequest({ id: "budget-1", scope: ["allocation-1"] }, mockToken);
 
             expect(response.isError).toBe(true);
-            expect(response.content[0].text).toContain("scope");
+            expect(response.content[0].text).toContain("'scope' was removed");
             expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
