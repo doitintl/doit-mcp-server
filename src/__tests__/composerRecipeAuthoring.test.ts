@@ -32,6 +32,14 @@ function buildRecipe(nodes = [buildNode("instance")]) {
     };
 }
 
+function buildLargeClass() {
+    const properties = Array.from({ length: 450 }, (_, index) => ({
+        key: `S3-getBucket/Field${index}`,
+        title: "Field title ".repeat(25),
+    }));
+    return { item: { resourceClass: "awsS3Bucket", relations: [{ key: "relation" }], properties } };
+}
+
 function readText(response: { content: { text: string }[] }): string {
     return response.content[0].text;
 }
@@ -43,6 +51,45 @@ function guideExamples(): Record<string, unknown>[] {
     const jsonBlocks = [...guide.text.matchAll(/```json\n([\s\S]*?)\n```/g)];
     return jsonBlocks.map(([, json]) => JSON.parse(json));
 }
+
+describe("get_composer_resource_class_schema", () => {
+    const readClass = (args: Record<string, unknown>) =>
+        executeToolHandler("get_composer_resource_class_schema", args, API_TOKEN, {
+            userKey: "test-user",
+            generatedTools: generatedToolsByName,
+            resultPaging: { secret: "test-secret", scope: null },
+        });
+
+    beforeEach(() => {
+        vi.stubEnv("CUSTOMER_CONTEXT", "");
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        vi.mocked(makeDoitRequest).mockReset();
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.restoreAllMocks();
+    });
+
+    it("returns every property of a class that is over the size limit, in parts", async () => {
+        const largeClass = buildLargeClass();
+        vi.mocked(makeDoitRequest).mockResolvedValue(JSON.stringify(largeClass));
+        const resourceClass = "awsS3Bucket";
+
+        const firstResponse = await readClass({ resourceClass });
+        const firstPart = JSON.parse(readText(firstResponse));
+        const lastResponse = await readClass({ resourceClass, pageToken: firstPart.pageToken });
+        const lastPart = JSON.parse(readText(lastResponse));
+
+        const receivedProperties = [...firstPart.item.properties, ...lastPart.item.properties];
+        expect(firstResponse.isError).toBeFalsy();
+        expect(receivedProperties).toEqual(largeClass.item.properties);
+        expect(lastPart).not.toHaveProperty("pageToken");
+        for (const [url] of vi.mocked(makeDoitRequest).mock.calls) {
+            expect(new URL(url).searchParams.has("pageToken")).toBe(false);
+        }
+    });
+});
 
 describe("create_composer_recipe", () => {
     let approvalStore: MemoryApprovalStore;

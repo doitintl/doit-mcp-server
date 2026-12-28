@@ -17,8 +17,8 @@ export type ToolOverride = {
      */
     queryDefaults?: Record<string, string | number | boolean>;
     /**
-     * Opts a read-only list operation with no upstream paging into server-side result paging
-     * (src/utils/resultPaging.ts). Only for operations that return a record list.
+     * Opts a read-only operation with no upstream paging into server-side result paging
+     * (src/utils/resultPaging.ts). Only for operations whose result is mostly one list.
      */
     resultPaged?: true;
     /** Require two-step server-side approval for non-DELETE operations (or opt out). */
@@ -53,6 +53,11 @@ export const toolOverrides: Record<string, ToolOverride> = {
         queryDefaults: { maxResults: 20 },
         descriptionSuffix:
             "Each recipe includes its remediation text, so this tool requests 20 recipes per page unless maxResults is set (the API's own default is 50; pages of 50 or more can exceed the MCP result size limit).",
+    },
+    get_composer_resource_class_schema: {
+        resultPaged: true,
+        descriptionSuffix:
+            "A large class is returned in parts: a response with a `pageToken` has more properties, returned when that value is passed as the `pageToken` parameter.",
     },
     create_composer_recipe: {
         approvalGated: true,

@@ -133,6 +133,29 @@ describe("fitResultPage on stdio results", () => {
         expect(rest).not.toHaveProperty("pageToken");
     });
 
+    it("walks a list nested in a single resource with no gaps, repeating its other fields", async () => {
+        const properties = Array.from({ length: 450 }, (_, i) => ({ key: `property-${i}`, title: "x".repeat(300) }));
+        const relations = [{ key: "relation-0" }];
+        const full = () => textResult({ item: { resourceClass: "awsS3Bucket", relations, properties } });
+        const parts: Record<string, any>[] = [];
+        let position: ContinuationPosition | undefined;
+
+        for (let calls = 0; calls < 10; calls += 1) {
+            const part = parsed(await fitResultPage(full(), textOptions({ position })));
+            parts.push(part);
+            if (!isFakeToken(part.pageToken)) break;
+            position = tokenPayload(part.pageToken).position;
+        }
+
+        expect(parts.length).toBeGreaterThan(1);
+        expect(parts.flatMap((part) => part.item.properties)).toEqual(properties);
+        for (const part of parts) {
+            expect(part.item).toMatchObject({ resourceClass: "awsS3Bucket", relations });
+        }
+        expect(parts.at(-1)).not.toHaveProperty("pageToken");
+        expect(parts.at(-1)).not.toHaveProperty("pageSplit");
+    });
+
     it("never splits analytics rows, detail objects, or error results", async () => {
         const rows = Array.from({ length: 3_000 }, (_, i) => [`service-${i}`, "x".repeat(60), i]);
         const query = textResult({ rowCount: rows.length, rows, columns: [] });
@@ -302,6 +325,8 @@ describe("positions", () => {
         const users = Array.from({ length: 20 }, (_, i) => ({ id: i, email: `user-${i}@example.com` }));
         expect(findCollection({ users, rowCount: 20, pageToken: "" })).toMatchObject({ key: "users", kind: "array" });
         expect(findCollection([{ id: 1 }])).toMatchObject({ key: null, kind: "array" });
+        expect(findCollection({ item: { users } })).toMatchObject({ key: "users", parentKey: "item" });
+        expect(findCollection({ item: { item: { users } } })).toBeUndefined();
     });
 });
 

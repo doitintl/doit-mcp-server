@@ -155,10 +155,11 @@ continuation token. Passing that token back to the same tool returns the next pa
 the API's own cursor appears only once the whole API page has been delivered, so no
 record is skipped or repeated. If the record a part stopped at is deleted before the
 next call, the continuation resumes at its index, so a record is repeated rather than
-skipped. Paging is opt-in: a read-only list tool whose endpoint has
+skipped. Paging is opt-in: a read-only tool whose result is mostly one list and whose endpoint has
 no paging of its own declares `resultPaged: true` (hand-written tools on the tool object,
 generated ones in `src/tools/generated/overrides.ts`) and gains an optional `pageToken`
-argument. Single-resource tools have nothing to split, and reads that must not be re-run
+argument. A list inside a single resource's `item` is split the same way. Other
+single-resource tools have nothing to split, and reads that must not be re-run
 (`ask_ava_sync`) stay out. Analytics results (`rows`) are never split and keep the size
 error with a narrowing hint. Fields other than the record collection (counts, sibling
 maps such as a components `statussheet`) describe the whole result and repeat on every

@@ -1549,6 +1549,7 @@
     "source": "generated",
     "arguments": {
       "customerContext": "string",
+      "pageToken": "string",
       "resourceClass": "string (required)",
       "view": "enum"
     }
