@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { BudgetDetails, BudgetsResponse } from "../types/budgets.js";
 import {
+    BUDGET_DATA_SOURCE_VALUES,
     BUDGET_METRIC_VALUES,
     BUDGET_PUBLIC_VALUES,
     BUDGET_TIME_INTERVAL_VALUES,
@@ -118,9 +119,29 @@ const BudgetScopeSchema = z.object({
     type: z
         .enum(SCOPE_TYPE_VALUES)
         .describe(`The dimension type. Accepted values: ${formatEnumValues(SCOPE_TYPE_VALUES)}.`),
-    mode: z.enum(SCOPE_MODE_VALUES).describe(`Filter mode. Accepted values: ${formatEnumValues(SCOPE_MODE_VALUES)}.`),
+    mode: z
+        .enum(SCOPE_MODE_VALUES)
+        .optional()
+        .describe(`Filter mode; defaults to 'is'. Accepted values: ${formatEnumValues(SCOPE_MODE_VALUES)}.`),
     inverse: z.boolean().optional().describe("Set to true to exclude the values."),
     values: z.array(z.string()).optional().describe("Values to filter on."),
+    caseInsensitive: z
+        .boolean()
+        .optional()
+        .describe(
+            "Case-insensitive string matching. Applies only to starts_with, ends_with and contains modes. Defaults to false."
+        ),
+    includeNull: z.boolean().optional().describe("Also match rows where this dimension is null. Defaults to false."),
+});
+
+const RolloverSchema = z.object({
+    enabled: z.boolean().describe("Whether unspent budget carries over to the next period."),
+    limit: z
+        .number()
+        .int()
+        .describe(
+            "Number of previous periods whose unspent budget carries over; at least 1 when enabled. At most 90 for day, 52 for week, 12 for month, 8 for quarter and 5 for year."
+        ),
 });
 
 const CollaboratorSchema = z.object({
@@ -174,12 +195,31 @@ const CreateBudgetBaseSchema = z.object({
     usePrevSpend: z
         .boolean()
         .optional()
-        .describe("Use the last period's spend as the target amount for recurring budgets. Defaults to false."),
+        .describe(
+            "Use the last period's spend as the target amount for recurring budgets. Not allowed for fixed budgets, or with seasonalAmounts or an enabled rollover. Defaults to false."
+        ),
+    allowGrowth: z
+        .boolean()
+        .optional()
+        .describe(
+            "Apply growthPerPeriod to the amount each period. Must be true when growthPerPeriod is not 0; when omitted on create, it is true if growthPerPeriod is above 0. Not allowed for fixed budgets or with seasonalAmounts."
+        ),
     growthPerPeriod: z
         .number()
         .nonnegative()
         .optional()
-        .describe("Periodical growth percentage in recurring budgets. Must be >= 0. Defaults to 0."),
+        .describe(
+            "Growth percentage per period for recurring budgets, applied when allowGrowth is true. Must be >= 0, and 0 for fixed budgets. Defaults to 0."
+        ),
+    rollover: RolloverSchema.optional().describe(
+        "Carry unspent budget from previous periods into the current one. Not allowed for fixed budgets, or with seasonalAmounts or usePrevSpend."
+    ),
+    dataSource: z
+        .enum(BUDGET_DATA_SOURCE_VALUES)
+        .optional()
+        .describe(
+            `Data source the budget is evaluated on. When omitted on create, billing-datahub if the customer has DataHub metrics, otherwise billing; omitted on update keeps the stored value. Accepted values: ${formatEnumValues(BUDGET_DATA_SOURCE_VALUES)}.`
+        ),
     metric: z
         .enum(BUDGET_METRIC_VALUES)
         .optional()
@@ -187,19 +227,13 @@ const CreateBudgetBaseSchema = z.object({
     public: z
         .enum(BUDGET_PUBLIC_VALUES)
         .optional()
-        .describe(`Public sharing access level. Accepted values: ${formatEnumValues(BUDGET_PUBLIC_VALUES)}.`),
+        .describe(
+            `Access for everyone in the customer's domain: editor can edit, viewer can view. Omit for a budget only collaborators can access. Accepted values: ${formatEnumValues(BUDGET_PUBLIC_VALUES)}.`
+        ),
     scopes: z
         .array(BudgetScopeSchema)
         .min(1)
-        .optional()
-        .describe("Filters that define the scope of the budget. Exactly one of scope or scopes must be provided."),
-    scope: z
-        .array(z.string())
-        .min(1)
-        .optional()
-        .describe(
-            "List of allocations that define the budget scope (deprecated). Exactly one of scope or scopes must be provided."
-        ),
+        .describe("Filters that define the scope of the budget (required, at least one)."),
     collaborators: z
         .array(CollaboratorSchema)
         .min(1)
@@ -223,14 +257,16 @@ const CreateBudgetBaseSchema = z.object({
     seasonalAmounts: z
         .array(z.number())
         .optional()
-        .describe("List of seasonal amounts for recurring budgets with different amounts per period."),
+        .describe(
+            "Amount for each period of a recurring budget, in calendar order: 7 for day (Monday to Sunday), 12 for month, 4 for quarter, 5 for year. Not allowed for fixed budgets or week. When set, omit amount. Not combinable with allowGrowth, an enabled rollover or usePrevSpend. On update, [] with amount or usePrevSpend removes them."
+        ),
 });
+
+const REMOVED_SCOPE_MESSAGE =
+    "'scope' was removed from the budgets API. Send the same allocation IDs as scopes: [{ id: 'attribution', type: 'attribution', values: [<allocation IDs>] }].";
 
 const createBudgetRefinements = <T extends z.ZodTypeAny>(schema: T) =>
     schema
-        .refine((data: any) => (data.scope && !data.scopes) || (!data.scope && data.scopes), {
-            message: "Provide exactly one of 'scope' or 'scopes', not both and not neither",
-        })
         .refine((data: any) => data.type !== "fixed" || data.endPeriod !== undefined, {
             message: "'endPeriod' is required when type is 'fixed'",
         })
@@ -254,7 +290,7 @@ export const createBudgetTool = {
     title: "Create budget",
     coversEndpoint: "post:/analytics/v1/budgets",
     description:
-        "Use this when the user wants to create a new cloud budget with spending limits and alert thresholds. Requires name, currency, type, startPeriod, and exactly one of scope/scopes. Requires amount unless usePrevSpend is true, endPeriod for fixed budgets, and timeInterval for recurring budgets (ignored for fixed). Changes apply immediately. Do NOT use this for viewing existing budgets (use list_budgets or get_budget) or creating alerts (use create_alert).",
+        "Use this when the user wants to create a new cloud budget with spending limits and alert thresholds. Requires name, currency, type, startPeriod and scopes. Requires amount unless usePrevSpend is true, endPeriod for fixed budgets, and timeInterval for recurring budgets (ignored for fixed). Changes apply immediately. Do NOT use this for viewing existing budgets (use list_budgets or get_budget) or creating alerts (use create_alert).",
     inputSchema: zodToMcpInputSchema(CreateBudgetArgumentsSchema),
     annotations: {
         readOnlyHint: false,
@@ -335,6 +371,7 @@ export async function handleListBudgetsRequest(args: any, token: string) {
 
 export async function handleCreateBudgetRequest(args: any, token: string) {
     try {
+        if (args?.scope !== undefined) return createErrorResponse(REMOVED_SCOPE_MESSAGE);
         const parsed = CreateBudgetArgumentsSchema.parse(args);
         const { customerContext } = args;
 
@@ -359,9 +396,6 @@ export async function handleCreateBudgetRequest(args: any, token: string) {
 
 const updateBudgetRefinements = <T extends z.ZodTypeAny>(schema: T) =>
     schema
-        .refine((data: any) => !(data.scope && data.scopes), {
-            message: "Provide at most one of 'scope' or 'scopes', not both",
-        })
         .refine((data: any) => data.type !== "recurring" || data.endPeriod === undefined, {
             message: "'endPeriod' must not be set when type is 'recurring'",
         })
@@ -390,9 +424,6 @@ export const UpdateBudgetArgumentsSchema = updateBudgetRefinements(
         usePrevSpend: UpdateBudgetBaseSchema.shape.usePrevSpend.describe(
             "Use previous spend; omitted means unchanged. If false, also supply a positive amount."
         ),
-        growthPerPeriod: UpdateBudgetBaseSchema.shape.growthPerPeriod.describe(
-            "Periodical growth percentage (>= 0); omitted means unchanged."
-        ),
         metric: UpdateBudgetBaseSchema.shape.metric.describe(
             "Budget metric: cost or amortized_cost; omitted means unchanged."
         ),
@@ -412,10 +443,10 @@ export const UpdateBudgetArgumentsSchema = updateBudgetRefinements(
             "Fixed budget end date as a UNIX timestamp in milliseconds. Required when setting type to fixed; must not be set for recurring budgets."
         ),
         scopes: UpdateBudgetBaseSchema.shape.scopes.describe(
-            "Filters that define the scope of the budget. Cannot be combined with scope."
+            "Filters that define the scope of the budget; replaces the stored scopes. Omitted means unchanged."
         ),
-        scope: UpdateBudgetBaseSchema.shape.scope.describe(
-            "List of allocations that define the budget scope (deprecated). Cannot be combined with scopes."
+        growthPerPeriod: UpdateBudgetBaseSchema.shape.growthPerPeriod.describe(
+            "Growth percentage per period (>= 0); a value other than 0 needs allowGrowth true, already stored or sent in the same request. Omitted means unchanged."
         ),
     })
 );
@@ -441,6 +472,7 @@ export const updateBudgetTool = {
 
 export async function handleUpdateBudgetRequest(args: any, token: string) {
     try {
+        if (args?.scope !== undefined) return createErrorResponse(REMOVED_SCOPE_MESSAGE);
         const parsed = UpdateBudgetArgumentsSchema.parse(args);
         const { customerContext } = args;
 

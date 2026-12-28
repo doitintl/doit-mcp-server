@@ -1,7 +1,8 @@
 export const BUDGET_TYPE_VALUES = ["fixed", "recurring"] as const;
 export const BUDGET_TIME_INTERVAL_VALUES = ["day", "week", "month", "quarter", "year"] as const;
 export const BUDGET_METRIC_VALUES = ["cost", "amortized_cost"] as const;
-export const BUDGET_PUBLIC_VALUES = ["owner", "editor", "viewer"] as const;
+export const BUDGET_PUBLIC_VALUES = ["editor", "viewer"] as const;
+export const BUDGET_DATA_SOURCE_VALUES = ["billing", "billing-datahub"] as const;
 export const COLLABORATOR_ROLE_VALUES = ["owner", "editor", "viewer"] as const;
 export const SCOPE_MODE_VALUES = ["is", "starts_with", "ends_with", "contains", "regexp"] as const;
 export const SCOPE_TYPE_VALUES = [

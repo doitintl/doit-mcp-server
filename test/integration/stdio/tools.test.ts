@@ -1590,7 +1590,7 @@ describe("MCP Tools Integration", () => {
                     type: "fixed",
                     startPeriod: 1704067200000,
                     endPeriod: 1706745600000,
-                    scope: ["allocation-1"],
+                    scopes: [{ id: "attribution", type: "attribution", values: ["allocation-1"] }],
                     collaborators: [{ role: "owner", email: "test@example.com" }],
                 },
             });
