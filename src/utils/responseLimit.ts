@@ -94,6 +94,8 @@ function recoveryHint(toolName: string): string {
         case "list_annotations":
         case "list_composer_recipes":
             return "Use a smaller maxResults value or a narrower filter.";
+        case "create_composer_recipe":
+            return "The dry run saved nothing, and the recipe may still have errors. Dry run a smaller recipe, with fewer nodes or conditions at a time.";
         case "list_tickets":
             return "Use a smaller pageSize value (1-100) or a subject filter.";
         case "list_products":

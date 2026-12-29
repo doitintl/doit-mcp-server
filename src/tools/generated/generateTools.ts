@@ -312,7 +312,7 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                 ...(isApprovalGated
                     ? { summary: buildApprovalSummary(operation.summary, metadata, zodSchema, override) }
                     : {}),
-                ...(override?.skipsApproval ? { skipsApproval: override.skipsApproval } : {}),
+                ...(override?.isDryRun ? { isDryRun: override.isDryRun } : {}),
             });
         }
     }

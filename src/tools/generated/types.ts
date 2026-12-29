@@ -38,5 +38,5 @@ export type GeneratedTool = {
      * generated counterpart of WRITE_GATED_SUMMARIES in src/utils/toolsHandler.ts.
      */
     summary?: (args: Record<string, unknown>) => string;
-    skipsApproval?: (args: Record<string, unknown>) => boolean;
+    isDryRun?: (args: Record<string, unknown>) => boolean;
 };

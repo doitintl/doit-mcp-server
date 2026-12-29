@@ -23,7 +23,7 @@ export type ToolOverride = {
     resultPaged?: true;
     /** Require two-step server-side approval for non-DELETE operations (or opt out). */
     approvalGated?: boolean;
-    skipsApproval?: (args: Record<string, unknown>) => boolean;
+    isDryRun?: (args: Record<string, unknown>) => boolean;
     approvalLabel?: string;
     approvalWarning?: (args: Record<string, unknown>) => string | undefined;
 };
@@ -61,7 +61,7 @@ export const toolOverrides: Record<string, ToolOverride> = {
     },
     create_composer_recipe: {
         approvalGated: true,
-        skipsApproval: (args) => args.dryRun === true,
+        isDryRun: (args) => args.dryRun === true,
         approvalLabel: "Save a new Composer recipe",
         approvalWarning: (args) => (args.isPublic === true ? PUBLIC_RECIPE_WARNING : undefined),
         descriptionSuffix:

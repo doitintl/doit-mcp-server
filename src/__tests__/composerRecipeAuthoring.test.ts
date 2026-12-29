@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COMPOSER_AUTHORING_SKILL_URI, readSkillResource } from "../core.js";
 import { generatedToolsByName } from "../tools/generated/registry.js";
 import { MemoryApprovalStore } from "../utils/approval.js";
+import { MAX_TOOL_RESULT_CHARS } from "../utils/responseLimit.js";
 import { executeToolHandler } from "../utils/toolsHandler.js";
 import { makeDoitRequest } from "../utils/util.js";
 
@@ -38,6 +39,12 @@ function buildLargeClass() {
         title: "Field title ".repeat(25),
     }));
     return { item: { resourceClass: "awsS3Bucket", relations: [{ key: "relation" }], properties } };
+}
+
+function buildLargeErrorList() {
+    const error = { path: "/query/instance", code: "property.unknown", message: "Property is not configured" };
+    const errorCount = Math.ceil(MAX_TOOL_RESULT_CHARS / JSON.stringify(error).length);
+    return Array.from({ length: errorCount }, () => error);
 }
 
 function buildApiKey(claims: Record<string, unknown>): string {
@@ -125,6 +132,33 @@ describe("create_composer_recipe", () => {
         expect(makeDoitRequest).toHaveBeenCalledTimes(1);
         const [url] = vi.mocked(makeDoitRequest).mock.calls[0];
         expect(new URL(url).searchParams.get("dryRun")).toBe("true");
+    });
+
+    it("returns a size error, not a completed write, when a dry run result is too large", async () => {
+        const oversizedResult = JSON.stringify({ valid: false, errors: buildLargeErrorList() });
+        vi.mocked(makeDoitRequest).mockResolvedValue(oversizedResult);
+
+        const response = await callTool(TOOL_NAME, { dryRun: true, recipe: buildRecipe() });
+
+        expect(response.isError).toBe(true);
+        expect(readText(response)).toContain("RESPONSE_TOO_LARGE");
+        expect(readText(response)).toContain("The dry run saved nothing");
+        expect(readText(response)).not.toContain("completed");
+    });
+
+    it("still reports a completed write when an approved save result is too large", async () => {
+        const staged = await callTool(TOOL_NAME, { recipe: buildRecipe() });
+        const { approvalToken } = JSON.parse(readText(staged));
+        const oversizedResult = JSON.stringify({ id: "recipe-1", text: "x".repeat(MAX_TOOL_RESULT_CHARS) });
+        vi.mocked(makeDoitRequest).mockResolvedValue(oversizedResult);
+
+        const response = await callTool("confirm_action", { approvalToken });
+
+        expect(response.isError).toBe(false);
+        expect(JSON.parse(readText(response))).toMatchObject({
+            status: "completed",
+            identifiers: { id: "recipe-1" },
+        });
     });
 
     it.each([
