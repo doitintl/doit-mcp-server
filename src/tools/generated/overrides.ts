@@ -57,7 +57,7 @@ export const toolOverrides: Record<string, ToolOverride> = {
     get_composer_resource_class_schema: {
         resultPaged: true,
         descriptionSuffix:
-            "A large class is returned in parts: a response with a `pageToken` has more properties, returned when that value is passed as the `pageToken` parameter.",
+            "A large class is returned in parts: a response with a non-empty `pageToken` or `nextPageToken` has more of the class, returned when that value is passed as the `pageToken` argument. A response with neither is the last part.",
     },
     create_composer_recipe: {
         approvalGated: true,

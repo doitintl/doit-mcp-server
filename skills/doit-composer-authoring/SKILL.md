@@ -16,10 +16,11 @@ permission and a token that belongs to a user. Both need Composer in the custome
 ## Workflow
 
 1. **Find the resource classes.** Call `list_composer_resource_classes`, with `provider` when it
-   is known, and follow `pageToken` until the class is found.
+   is known, and read more pages until the class is found. While a response has a `pageToken` or
+   `nextPageToken`, call again with that value as the `pageToken` argument.
 2. **Read each class.** Call `get_composer_resource_class_schema` for every class in the recipe.
    Keep the default `compact` view; `full` is much larger. A large class, such as `awsS3Bucket`,
-   comes in parts: while the response has a `pageToken`, call again with it.
+   comes in parts: read every part the same way, until a response has no token.
 3. **Write the recipe.** Copy each `key` exactly as returned. Do not guess keys, operators or
    aggregations.
 4. **Dry run.** Call `create_composer_recipe` with `dryRun: true`. It saves nothing and runs
