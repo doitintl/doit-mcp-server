@@ -1,5 +1,43 @@
 # Changelog
 
+## v7.0.0 (2026-12-29)
+
+**Full diff:** [`v6.6.0...v7.0.0`](../../compare/v6.6.0...v7.0.0)
+
+### Breaking Changes
+
+- `create_budget` and `update_budget` no longer accept `scope`; a call that sends it is rejected and nothing is changed. Use `scopes: [{ id: "attribution", type: "attribution", values: [<allocation IDs>] }]` instead.
+- `create_budget` now requires `scopes`.
+- `maxResults` is now a number, not a string, on `list_commitments`, `list_cloudflows`, `list_cloudflow_connections` and `list_cloudflow_templates`.
+- `/core` no longer exports the tool objects and `*ArgumentsSchema` schemas (22 exports) of 11 tools that are now generated from the OpenAPI spec: `get_report_config`, `list_commitments`, `get_commitment`, `list_cloudflows`, `list_cloudflow_connections`, `get_cloudflow_connection`, `list_cloudflow_templates`, `get_cloudflow_template`, `create_datahub_dataset`, `get_aws_account` and `get_cloud_connect_supported_features`. The tools keep their names; `/core` consumers get them from `generateTools` instead.
+
+### Features
+
+- feat(tools): show OpenAPI parameter descriptions on generated tool inputs (`2cd5575`)
+- feat(tools): filter list_tickets and return validate_user permissions (`14fdb2d`)
+- feat(alerts): accept ignoreValuesRange and scope matching options (`07fd7ba`)
+- feat(budgets)!: accept growth, rollover and data source; drop removed scope (`d69fbd3`)
+- feat(reports): accept count, limit and forecast fields on report tools (`03ae833`)
+- feat: refresh generated OpenAPI spec snapshot (`a53fd1e`)
+
+### Bug Fixes
+
+- fix(ci): put --update after the test paths in the spec refresh (`04f5e65`)
+- fix(budgets): reject removed scope in the schema and allow seasonal budgets (`ab6846f`)
+
+### Chores
+
+- chore(deps): bump hono from 4.13.18 to 4.13.27 in /test/integration (`1036b65`)
+- chore(deps): bump vite from 8.3.5 to 8.4.5 (`6dce371`)
+- chore(deps): bump semver from 5.7.2 to 5.7.3 (`9910f61`)
+
+### Other Changes
+
+- test: drop create_datahub_dataset from the schema drift baseline (`b7f06c4`)
+- refactor(tools)!: serve 11 tools from the generated OpenAPI flow (`79f452d`)
+- test: fail on spec fields hand-written tools do not accept (`1cf0bf0`)
+- test: read allOf schemas and merge union variants in the tool surface walker (`08978fe`)
+- test: snapshot every tool and argument agents can call (`a5c5e51`)
 ## v6.6.0 (2026-12-17)
 
 **Full diff:** [`v6.5.0...v6.6.0`](../../compare/v6.5.0...v6.6.0)
