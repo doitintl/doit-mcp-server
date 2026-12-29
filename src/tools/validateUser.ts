@@ -18,6 +18,7 @@ export const ValidateUserArgumentsSchema = z.object({});
 export interface ValidateUserResponse {
     domain: string;
     email: string;
+    permissions?: string[];
 }
 
 export interface ValidateUserToolResponse {
@@ -60,7 +61,7 @@ export const validateUserTool = {
     title: "Validate user",
     coversEndpoint: "get:/auth/v1/validate",
     description:
-        "Use this when the user asks to verify their account connection or check who they are logged in as. Returns the authenticated user's email and the primary domain of the customer the session is scoped to. Authentication is already established by the connection, so other tools do not depend on this call. Do NOT use this for listing users in the organization (use list_users).",
+        "Use this when the user asks to verify their account connection or check who they are logged in as. Returns the authenticated user's email, the primary domain of the customer the session is scoped to, and the user's effective permission names (e.g. CloudAnalyticsReadOnly; empty for a DoiT employee token). Authentication is already established by the connection, so other tools do not depend on this call. Do NOT use this for listing users in the organization (use list_users).",
     inputSchema: zodToMcpInputSchema(ValidateUserArgumentsSchema),
     annotations: {
         readOnlyHint: true,
@@ -100,6 +101,7 @@ export async function handleValidateUserRequest(args: any, token: string) {
                 JSON.stringify({
                     domain: userData.domain,
                     email: userData.email,
+                    ...(Array.isArray(userData.permissions) ? { permissions: userData.permissions } : {}),
                 })
             );
         } catch (error) {

@@ -54,6 +54,23 @@ export const ListTicketsArgumentsSchema = z.object({
         .describe(
             "Case-insensitive substring filter on the returned API page only. Other pages are not searched. pageToken and rowCount retain the API's unfiltered page values, even when no tickets match."
         ),
+    filter: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(
+            "API filter as key:value pairs joined by |, applied before paging. Keys: status (a ticket status value such as open, pending, hold or solved) and severity (low, normal, high or urgent). The same key repeated means OR; different keys mean AND, e.g. status:open|status:pending|severity:urgent. Any other key returns 400."
+        ),
+    minCreationTime: z
+        .string()
+        .regex(/^\d+$/, "Must be milliseconds since the UNIX epoch.")
+        .optional()
+        .describe("Only tickets created at or after this time, in milliseconds since the UNIX epoch."),
+    maxCreationTime: z
+        .string()
+        .regex(/^\d+$/, "Must be milliseconds since the UNIX epoch.")
+        .optional()
+        .describe("Only tickets created at or before this time, in milliseconds since the UNIX epoch."),
 });
 
 // Tool definition
@@ -62,7 +79,7 @@ export const listTicketsTool = {
     title: "List support tickets",
     coversEndpoint: "get:/support/v1/tickets",
     description:
-        "Use this when the user wants to view their support tickets, check ticket status, or review open issues. Returns tickets with status, severity, and platform. Customers see their own tickets; organization tickets are visible when ticket sharing is enabled. Subject filtering is case-insensitive and applies only to the returned page. The API cursor and unfiltered rowCount are preserved, including on pages with no matches. Each ticket's fields array lists only custom fields that have a value; unset fields are omitted. Do NOT use this for cloud incidents (use get_cloud_incidents) or cost alerts (use list_alerts).",
+        "Use this when the user wants to view their support tickets, check ticket status, or review open issues. Returns tickets with status, severity, and platform. Customers see their own tickets; organization tickets are visible when ticket sharing is enabled. filter, minCreationTime and maxCreationTime are applied by the API across all tickets; subject filtering is case-insensitive and applies only to the returned page. The API cursor and unfiltered rowCount are preserved, including on pages with no matches. Each ticket's fields array lists only custom fields that have a value; unset fields are omitted. Do NOT use this for cloud incidents (use get_cloud_incidents) or cost alerts (use list_alerts).",
     inputSchema: zodToMcpInputSchema(ListTicketsArgumentsSchema),
     annotations: {
         readOnlyHint: true,
@@ -98,10 +115,14 @@ export function omitUnsetTicketFields<T extends object>(ticket: T): T {
 export async function handleListTicketsRequest(args: any, token: string) {
     try {
         const { customerContext } = args;
-        const { subject, pageToken, pageSize } = ListTicketsArgumentsSchema.parse(args);
+        const { subject, pageToken, pageSize, filter, minCreationTime, maxCreationTime } =
+            ListTicketsArgumentsSchema.parse(args);
         const params = new URLSearchParams();
         if (pageToken) params.append("pageToken", pageToken);
         params.append("maxResults", pageSize.toString());
+        if (filter) params.append("filter", filter);
+        if (minCreationTime) params.append("minCreationTime", minCreationTime);
+        if (maxCreationTime) params.append("maxCreationTime", maxCreationTime);
         const url = `${TICKETS_BASE_URL}?${params.toString()}`;
         const data = await makeDoitRequest<TicketsResponse>(url, token, {
             method: "GET",
@@ -119,6 +140,7 @@ export async function handleListTicketsRequest(args: any, token: string) {
         }
         return createSuccessResponse(JSON.stringify(data));
     } catch (error) {
+        if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
         return handleGeneralError(error, "listing tickets");
     }
 }

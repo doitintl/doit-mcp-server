@@ -2700,6 +2700,9 @@
   "list_tickets": {
     "source": "hand-written",
     "arguments": {
+      "filter": "string",
+      "maxCreationTime": "string",
+      "minCreationTime": "string",
       "pageSize": "integer",
       "pageToken": "string",
       "subject": "string"

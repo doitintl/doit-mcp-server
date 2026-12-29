@@ -103,12 +103,6 @@
       "minCreationTime",
       "nameContains"
     ],
-    "list_tickets": [
-      "filter",
-      "maxCreationTime",
-      "maxResults",
-      "minCreationTime"
-    ],
     "list_users": [
       "email"
     ],
