@@ -8,6 +8,7 @@ export type ContinuationPosition = {
     /** Fallback when records have no id or the id has moved. */
     afterIndex?: number;
     afterKey?: string;
+    dataVersion?: string;
 };
 
 export type ContinuationPayload = {

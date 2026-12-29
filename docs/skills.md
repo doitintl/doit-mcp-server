@@ -4,8 +4,9 @@ The server supports the official [Skills extension](https://modelcontextprotocol
 Clients use `skills/list` or `skills/get` for metadata and `resources/read` for files.
 Native loading requires protocol `2026-07-28` and client Skills support; the host
 handles activation and content verification. The default registry includes the
-[Cloud Connect workflow](../skills/doit-cloud-connect/SKILL.md) and
-[CloudFlow authoring](../skills/doit-cloudflow-authoring/SKILL.md).
+[Cloud Connect workflow](../skills/doit-cloud-connect/SKILL.md),
+[CloudFlow authoring](../skills/doit-cloudflow-authoring/SKILL.md) and
+[Composer recipe authoring](../skills/doit-composer-authoring/SKILL.md).
 
 ## Domain guidance delivery
 
@@ -15,7 +16,8 @@ session, including sessions that never touched those tools. CloudFlow needed the
 because generated `codeNode` code can pass every validation gate and still return the wrong
 result. Each piece of guidance now goes to one of these channels:
 
-- **Skills** (`skills/doit-cloudflow-authoring`, `skills/doit-cloud-connect`) hold the
+- **Skills** (`skills/doit-cloudflow-authoring`, `skills/doit-cloud-connect`,
+  `skills/doit-composer-authoring`) hold the
   workflows and full references, loaded on demand.
 - **Tool descriptions** keep the contract facts at the point of use, such as `codeNode`
   inputs and return values, and that test runs execute real actions even on drafts. See

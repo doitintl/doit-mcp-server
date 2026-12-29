@@ -258,6 +258,8 @@ export async function executeToolHandler(
             paged = resolved;
         }
     }
+    const generatedTool = generatedTools?.get(toolName);
+    const isDryRun = generatedTool?.isDryRun?.(dispatchArgs ?? {}) ?? false;
     const response =
         preflightError ??
         (await runWithTracking({ ...trackingContext, mcpTool: toolName }, async () => {
@@ -299,7 +301,7 @@ export async function executeToolHandler(
                 // Two-phase commit for write-gated tools. Without both an approval store and a
                 // user key the gate fails closed: a write-gated tool is neither staged nor run,
                 // and confirm_action has nothing it could consume.
-                const summaryFn = WRITE_GATED_SUMMARIES[toolName] ?? generatedTools?.get(toolName)?.summary;
+                const summaryFn = isDryRun ? undefined : (WRITE_GATED_SUMMARIES[toolName] ?? generatedTool?.summary);
                 if (!approvalStore || !userKey) {
                     if (summaryFn || toolName === "confirm_action") {
                         return createErrorResponse(APPROVAL_UNAVAILABLE_MESSAGE);
@@ -374,7 +376,7 @@ export async function executeToolHandler(
         toolName: effectiveToolName,
         operation: !executedToolName
             ? "not_executed"
-            : definition?.annotations?.readOnlyHint === true
+            : isDryRun || definition?.annotations?.readOnlyHint === true
               ? "read"
               : "write",
         sourceResponse,

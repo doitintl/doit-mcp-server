@@ -5,6 +5,7 @@ import { MAX_TOOL_RESULT_CHARS, measureToolResponse } from "../responseLimit.js"
 import {
     applyPosition,
     assertResultPagingScope,
+    CHANGED_DATA_MESSAGE,
     CONTINUATION_SCOPE_MESSAGE,
     continuationSigner,
     EXPIRED_CONTINUATION_MESSAGE,
@@ -131,6 +132,65 @@ describe("fitResultPage on stdio results", () => {
         );
         expect(rest.items[0]._id).toBe(`d-${page.items.length + 1}`);
         expect(rest).not.toHaveProperty("pageToken");
+    });
+
+    it("walks a list nested in a single resource with no gaps, repeating its other fields", async () => {
+        const properties = Array.from({ length: 450 }, (_, i) => ({ key: `property-${i}`, title: "x".repeat(300) }));
+        const relations = [{ key: "relation-0" }];
+        const full = () => textResult({ item: { resourceClass: "awsS3Bucket", relations, properties } });
+        const parts: Record<string, any>[] = [];
+        let position: ContinuationPosition | undefined;
+
+        for (let calls = 0; calls < 10; calls += 1) {
+            const part = parsed(await fitResultPage(full(), textOptions({ position })));
+            parts.push(part);
+            if (!isFakeToken(part.pageToken)) break;
+            position = tokenPayload(part.pageToken).position;
+        }
+
+        expect(parts.length).toBeGreaterThan(1);
+        expect(parts.flatMap((part) => part.item.properties)).toEqual(properties);
+        for (const part of parts) {
+            expect(part.item).toMatchObject({ resourceClass: "awsS3Bucket", relations });
+        }
+        expect(parts.at(-1)).not.toHaveProperty("pageToken");
+        expect(parts.at(-1)).not.toHaveProperty("pageSplit");
+    });
+
+    describe("when the result carries a data version", () => {
+        const properties = Array.from({ length: 450 }, (_, i) => ({ key: `property-${i}`, title: "x".repeat(300) }));
+        const versionedResult = (version?: string) => textResult({ version, item: { properties } });
+        const positionAfterFirstPart = async (version?: string) => {
+            const firstPart = parsed(await fitResultPage(versionedResult(version), textOptions()));
+            return tokenPayload(firstPart.pageToken).position;
+        };
+
+        it("continues while the version stays the same", async () => {
+            const position = await positionAfterFirstPart("v1");
+
+            const nextPart = parsed(await fitResultPage(versionedResult("v1"), textOptions({ position })));
+
+            expect(position.dataVersion).toBe("v1");
+            expect(nextPart.item.properties).toEqual(properties.slice((position.afterIndex ?? 0) + 1));
+        });
+
+        it("refuses to continue when the version changed", async () => {
+            const position = await positionAfterFirstPart("v1");
+
+            const nextPart = await fitResultPage(versionedResult("v2"), textOptions({ position }));
+
+            expect(nextPart).toMatchObject({ isError: true });
+            expect(nextPart.content[0].text).toContain(CHANGED_DATA_MESSAGE);
+        });
+
+        it("continues from a token that carries no version", async () => {
+            const position = await positionAfterFirstPart();
+
+            const nextPart = await fitResultPage(versionedResult("v1"), textOptions({ position }));
+
+            expect(position).not.toHaveProperty("dataVersion");
+            expect(nextPart).not.toMatchObject({ isError: true });
+        });
     });
 
     it("never splits analytics rows, detail objects, or error results", async () => {
@@ -302,6 +362,8 @@ describe("positions", () => {
         const users = Array.from({ length: 20 }, (_, i) => ({ id: i, email: `user-${i}@example.com` }));
         expect(findCollection({ users, rowCount: 20, pageToken: "" })).toMatchObject({ key: "users", kind: "array" });
         expect(findCollection([{ id: 1 }])).toMatchObject({ key: null, kind: "array" });
+        expect(findCollection({ item: { users } })).toMatchObject({ key: "users", parentKey: "item" });
+        expect(findCollection({ item: { item: { users } } })).toBeUndefined();
     });
 });
 

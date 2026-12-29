@@ -48,6 +48,7 @@ describe("Write-gated tool approval flow (stdio)", () => {
             ]);
             expect(gated).toContain("delete_alert");
             expect(gated).toContain("delete_datahub_events_by_filter");
+            expect(gated).toContain("create_composer_recipe");
             expect(gated).toContain("remove_cloud_connection");
             for (const tool of tools) {
                 expect(tool.description?.includes(APPROVAL_GATED_DESCRIPTION), tool.name).toBe(gated.has(tool.name));

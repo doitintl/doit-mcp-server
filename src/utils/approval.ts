@@ -42,7 +42,7 @@ export const APPROVAL_TTL_MS = 5 * 60 * 1000;
  * two-step behaviour enforced by `executeToolHandler`. Kept next to the TTL it states.
  */
 export const APPROVAL_GATED_DESCRIPTION =
-    "Two-step: a call with valid arguments deletes nothing. It returns " +
+    "Two-step: a call with valid arguments that needs approval changes nothing. It returns " +
     '`status: "approval_required"` with a summary of the exact request and a one-time ' +
     "`approvalToken`. The saved request runs only when `confirm_action` is called with that " +
     `token after the user approves the summary. The token is bound to the caller and expires after ${APPROVAL_TTL_MS / 60_000} minutes.`;
@@ -103,13 +103,21 @@ export function mintApprovalToken(): string {
  * with `approvalToken` then runs the staged call.
  */
 export function buildApprovalResponse(token: string, summary: string) {
+    const next = [
+        "This action has not run, and the user has not seen this summary yet.",
+        "Asking for the action earlier does not count as approval of this summary.",
+        `confirm_action with { approvalToken: "${token}" } runs it once the user has seen`,
+        "the summary and approved it.",
+        "An unconfirmed token expires on its own.",
+    ].join(" ");
+
     return createSuccessResponse(
         JSON.stringify(
             {
                 status: "approval_required",
                 approvalToken: token,
                 summary,
-                next: `This action has not run. confirm_action with { approvalToken: "${token}" } runs it once the user approves the summary; an unconfirmed token expires on its own.`,
+                next,
             },
             null,
             2

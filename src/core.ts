@@ -15,6 +15,7 @@ export {
     CLOUDFLOW_CODENODE_HINT,
     CLOUDFLOW_INSTRUCTIONS,
 } from "./docs/cloudflowGuidance.js";
+export * from "./docs/composerAuthoringSkill.js";
 export * from "./docs/datahubOnboardingSkill.js";
 export { SERVER_INSTRUCTIONS } from "./docs/serverInstructions.js";
 export { CLOUDFLOW_GUIDE_URI, SKILL_GUIDE_POINTERS, withSkillGuidePointers } from "./docs/skillGuidePointers.js";
