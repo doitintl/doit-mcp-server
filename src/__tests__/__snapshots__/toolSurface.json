@@ -3354,6 +3354,16 @@
       "themeId": "string (required)"
     }
   },
+  "snooze_composer_recipe_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "reason": "string (required)",
+      "recipeId": "number (required)",
+      "resultIds": "array<number> (required)",
+      "until": "string"
+    }
+  },
   "stop_cloudflow_flow": {
     "source": "generated",
     "arguments": {
@@ -3398,6 +3408,14 @@
       "customerContext": "string",
       "customerGroupId": "string (required)",
       "userGroupId": "string (required)"
+    }
+  },
+  "unsnooze_composer_recipe_results": {
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string",
+      "recipeId": "number (required)",
+      "resultIds": "array<number> (required)"
     }
   },
   "update_alert": {
