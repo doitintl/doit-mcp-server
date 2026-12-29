@@ -4,6 +4,13 @@
 
 **Full diff:** [`v6.6.0...v7.0.0`](../../compare/v6.6.0...v7.0.0)
 
+### Breaking Changes
+
+- `create_budget` and `update_budget` no longer accept `scope`; a call that sends it is rejected and nothing is changed. Use `scopes: [{ id: "attribution", type: "attribution", values: [<allocation IDs>] }]` instead.
+- `create_budget` now requires `scopes`.
+- `maxResults` is now a number, not a string, on `list_commitments`, `list_cloudflows`, `list_cloudflow_connections` and `list_cloudflow_templates`.
+- `/core` no longer exports the tool objects and `*ArgumentsSchema` schemas (22 exports) of 11 tools that are now generated from the OpenAPI spec: `get_report_config`, `list_commitments`, `get_commitment`, `list_cloudflows`, `list_cloudflow_connections`, `get_cloudflow_connection`, `list_cloudflow_templates`, `get_cloudflow_template`, `create_datahub_dataset`, `get_aws_account` and `get_cloud_connect_supported_features`. The tools keep their names; `/core` consumers get them from `generateTools` instead.
+
 ### Features
 
 - feat(tools): show OpenAPI parameter descriptions on generated tool inputs (`2cd5575`)
