@@ -375,6 +375,72 @@ describe("generateTools", () => {
         expect(tool.metadata.multipartFileFields).toEqual(["file"]);
     });
 
+    describe("body fields named like a parameter", () => {
+        const stringField = (description: string) => ({ type: "string", description });
+        const moveWidget = (method: "patch" | "delete", properties: Record<string, unknown>) =>
+            buildDocument({
+                paths: {
+                    "/widgets/{ownerId}": {
+                        [method]: {
+                            operationId: "moveWidget",
+                            summary: "Move a widget",
+                            parameters: [
+                                {
+                                    name: "ownerId",
+                                    in: "path",
+                                    required: true,
+                                    schema: stringField("Current owner."),
+                                },
+                            ],
+                            requestBody: {
+                                content: {
+                                    "application/json": {
+                                        schema: { type: "object", properties, required: Object.keys(properties) },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                } as unknown as OpenAPIV3.Document["paths"],
+            });
+
+        it("exposes both values, each with its own description", () => {
+            const [tool] = generateTools(
+                moveWidget("patch", { ownerId: stringField("New owner."), note: stringField("Note.") }),
+                new Set()
+            );
+
+            expect(Object.keys(tool.zodSchema.shape)).toEqual(["ownerId", "bodyOwnerId", "note", "customerContext"]);
+            expect(tool.zodSchema.shape.ownerId.description).toBe("Current owner.");
+            expect(tool.zodSchema.shape.bodyOwnerId.description).toBe("New owner.");
+            expect(tool.zodSchema.safeParse({ ownerId: "a" }).success).toBe(false);
+            expect(tool.metadata.renamedBodyFields).toEqual({ bodyOwnerId: "ownerId" });
+        });
+
+        it("does not reuse a name another body field already has", () => {
+            const [tool] = generateTools(
+                moveWidget("patch", { ownerId: stringField("New owner."), bodyOwnerId: stringField("Other.") }),
+                new Set()
+            );
+
+            expect(tool.zodSchema.shape.bodyOwnerId.description).toBe("Other.");
+            expect(tool.metadata.renamedBodyFields).toEqual({ bodyBodyOwnerId: "ownerId" });
+        });
+
+        it("shows the body the API will receive in the approval summary", () => {
+            const [tool] = generateTools(moveWidget("delete", { ownerId: stringField("New owner.") }), new Set());
+
+            expect(tool.summary?.({ ownerId: "a", bodyOwnerId: "b" })).toContain(
+                'DELETE /widgets/a with body {"ownerId":"b"}'
+            );
+        });
+
+        it("leaves operations without a clash unchanged", () => {
+            const [tool] = generateTools(moveWidget("patch", { note: stringField("Note.") }), new Set());
+            expect(tool.metadata).not.toHaveProperty("renamedBodyFields");
+        });
+    });
+
     it("picks up path-level parameters shared by every operation under the path", () => {
         const document = buildDocument({
             paths: {

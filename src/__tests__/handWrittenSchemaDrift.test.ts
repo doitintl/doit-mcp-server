@@ -22,6 +22,8 @@ const ARGUMENT_RENAMES: Record<string, Record<string, string>> = {
     get_cloud_diagram_resource_relationships: { id: "layerId", rid: "resourceId" },
     create_cloudflow_connection: { "Idempotency-Key": "idempotencyKey" },
     update_cloudflow_connection: { "If-Match": "ifMatch" },
+    // The API requires the body name to match the path name, so one argument covers both.
+    update_datahub_dataset: { bodyName: "name" },
 };
 
 /** The generator adds these to every operation; they are not spec fields. */

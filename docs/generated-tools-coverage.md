@@ -61,6 +61,13 @@ see a generated tool that seems to duplicate a hand-written tool despite the han
 having a `coversEndpoint`, check for exactly this kind of method mismatch first: look up the
 actual spec operation for that path in `openapi.json` and match `coversEndpoint` to it.
 
+## Body fields named like a parameter
+
+Tool arguments are one flat object. When a request body field has the same name as a path, query
+or header parameter, the generator keeps the parameter's name and exposes the body field with a
+`body` prefix: `reassign_shared_payer_account` takes `customerId` (path) and `bodyCustomerId`
+(body). The request still sends the field under its API name. See `src/tools/generated/bodyFields.ts`.
+
 ## Verifying coverage
 
 `src/tools/__tests__/handWrittenTools.test.ts` checks that `COVERED_ENDPOINTS` has one entry per
