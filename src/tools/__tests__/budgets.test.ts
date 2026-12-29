@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { makeDoitRequest } from "../../utils/util.js";
 import {
     BUDGETS_BASE_URL,
+    CreateBudgetArgumentsSchema,
     DEFAULT_MAX_RESULTS_BUDGETS,
     handleCreateBudgetRequest,
     handleGetBudgetRequest,
     handleListBudgetsRequest,
     handleUpdateBudgetRequest,
+    UpdateBudgetArgumentsSchema,
 } from "../budgets.js";
 
 vi.mock("../../utils/util.js", async (importOriginal) => {
@@ -389,11 +392,12 @@ describe("create_budget", () => {
             expect(response.isError).toBeFalsy();
         });
 
-        it("should accept seasonalAmounts for monthly recurring budget", async () => {
+        it("should accept seasonalAmounts without amount for a monthly recurring budget", async () => {
             (makeDoitRequest as ReturnType<typeof vi.fn>).mockResolvedValue(mockCreateBudgetResponse);
 
+            const { amount: _amount, ...withoutAmount } = validRecurringArgs;
             const args = {
-                ...validRecurringArgs,
+                ...withoutAmount,
                 seasonalAmounts: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200],
             };
 
@@ -405,6 +409,18 @@ describe("create_budget", () => {
                 body: args,
                 customerContext: undefined,
             });
+        });
+
+        it("should reject amount together with seasonalAmounts, which the API rejects", async () => {
+            const args = {
+                ...validRecurringArgs,
+                seasonalAmounts: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200],
+            };
+
+            const response = await handleCreateBudgetRequest(args, mockToken);
+
+            expect(response.isError).toBe(true);
+            expect(makeDoitRequest).not.toHaveBeenCalled();
         });
 
         it("should accept recipientsSlackChannels with Slack channel object", async () => {
@@ -753,7 +769,6 @@ describe("update_budget", () => {
         alerts: [{ percentage: 80 }],
         recipients: ["alice@example.com"],
         usePrevSpend: false,
-        seasonalAmounts: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200],
     };
 
     describe("happy paths", () => {
@@ -1078,5 +1093,83 @@ describe("server-side budget name filtering", () => {
         expect(options?.customerContext).toBe("switched");
         expect(JSON.parse(result.content[0].text)).toEqual(page);
         expect(page.budgets).toHaveLength(1);
+    });
+});
+
+// A server that registers tools by their Zod shape (as the hosted MCP server does) parses the
+// arguments itself and drops unknown keys before the handler runs, so a removed field has to
+// fail that parse instead of being stripped while the rest of the request still applies.
+describe("removed budget scope on servers that parse the tool shape", () => {
+    const parseLikeShapeRegistration = (schema: { shape: z.ZodRawShape }, args: unknown) =>
+        z.object(schema.shape).safeParse(args);
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it("rejects scope with amount on update before any PATCH is sent", async () => {
+        const args = { id: "budget-1", scope: ["allocation-1"], amount: 5000 };
+
+        const parsed = parseLikeShapeRegistration(UpdateBudgetArgumentsSchema, args);
+        expect(parsed.success).toBe(false);
+        expect(parsed.error?.issues.map((issue) => issue.message).join(" ")).toContain("'scope' was removed");
+
+        const response = await handleUpdateBudgetRequest(args, "fake-token");
+        expect(response.isError).toBe(true);
+        expect(response.content[0].text).toContain("'scope' was removed");
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("rejects scope on create before any POST is sent", async () => {
+        const args = {
+            name: "Budget",
+            amount: 100,
+            currency: "USD",
+            type: "recurring",
+            timeInterval: "month",
+            startPeriod: 1704067200000,
+            scope: ["allocation-1"],
+            scopes: [{ id: "attribution", type: "attribution", values: ["allocation-1"] }],
+        };
+
+        expect(parseLikeShapeRegistration(CreateBudgetArgumentsSchema, args).success).toBe(false);
+
+        const response = await handleCreateBudgetRequest(args, "fake-token");
+        expect(response.isError).toBe(true);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("still accepts an update without scope", () => {
+        expect(parseLikeShapeRegistration(UpdateBudgetArgumentsSchema, { id: "budget-1", amount: 5000 }).success).toBe(
+            true
+        );
+    });
+});
+
+describe("seasonal budget amounts", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it("rejects amount together with seasonalAmounts on update before any PATCH is sent", async () => {
+        const response = await handleUpdateBudgetRequest(
+            { id: "budget-1", amount: 100, seasonalAmounts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+            "fake-token"
+        );
+
+        expect(response.isError).toBe(true);
+        expect(makeDoitRequest).not.toHaveBeenCalled();
+    });
+
+    it("allows removing seasonal amounts on update with [] and an amount", async () => {
+        vi.mocked(makeDoitRequest).mockResolvedValue({ id: "budget-1" });
+
+        await handleUpdateBudgetRequest({ id: "budget-1", amount: 100, seasonalAmounts: [] }, "fake-token");
+
+        expect(makeDoitRequest).toHaveBeenCalledWith(`${BUDGETS_BASE_URL}/budget-1`, "fake-token", {
+            method: "PATCH",
+            body: { amount: 100, seasonalAmounts: [] },
+            customerContext: undefined,
+        });
     });
 });
