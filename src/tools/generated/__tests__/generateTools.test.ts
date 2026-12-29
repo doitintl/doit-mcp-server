@@ -272,7 +272,8 @@ describe("generateTools", () => {
         for (const tool of deletes) expect(tool.summary, tool.name).toBeDefined();
 
         const gatedNonDeletes = tools.filter((tool) => tool.metadata.method !== "delete" && tool.summary !== undefined);
-        expect(gatedNonDeletes.map((tool) => tool.name)).toEqual(["delete_datahub_events_by_filter"]);
+        const gatedNames = gatedNonDeletes.map((tool) => tool.name).sort();
+        expect(gatedNames).toEqual(["create_composer_recipe", "delete_datahub_events_by_filter"]);
     });
 
     it("describes the two-step approval on exactly the write-gated tools", () => {

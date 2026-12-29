@@ -27,6 +27,8 @@ export const EXPIRED_CONTINUATION_MESSAGE =
     "Expired continuation pageToken. Call the tool again without pageToken to start from the first record.";
 export const CONTINUATION_SCOPE_MESSAGE =
     "This continuation pageToken was issued for a different user or customer context. Call the tool again without pageToken to start from the first record.";
+export const CHANGED_DATA_MESSAGE =
+    "The data changed after the previous part was returned, so the parts no longer match. Discard them and call the tool again without pageToken to start from the first record.";
 export const FOREIGN_PAGE_TOKEN_MESSAGE =
     "This tool's endpoint has no paging of its own: pageToken must be a continuation token from a previous result of this tool. Call it without pageToken to start from the first record.";
 
@@ -43,9 +45,10 @@ function inputProperties(tool: ToolLike): Record<string, unknown> | undefined {
 }
 
 /**
- * Tools that opted in with `resultPaged: true`. Paging is opt-in because only read-only list
- * tools can use it: a single-resource result has nothing to split, and a non-idempotent read
- * (ask_ava_sync) must not be re-run. The flag is ignored on tools that already page upstream.
+ * Tools that opted in with `resultPaged: true`. Paging is opt-in because only read-only tools
+ * whose result is mostly one list can use it: other results have nothing to split, and a
+ * non-idempotent read (ask_ava_sync) must not be re-run. The flag is ignored on tools that
+ * already page upstream.
  */
 export function needsResultPageToken(tool: ToolLike): boolean {
     if (tool.resultPaged !== true || tool.annotations?.readOnlyHint !== true) return false;
@@ -185,10 +188,15 @@ const MAP_COLLECTION_KEYS = new Set(["scheme"]);
 const CURSOR_FIELDS = ["pageToken", "nextPageToken"] as const;
 /** A top-level array is only treated as the record list when it is most of the result. */
 const MIN_COLLECTION_SHARE = 0.5;
+const SINGLE_RESOURCE_KEY = "item";
 
 type Collection =
-    | { key: string | null; kind: "array"; records: unknown[] }
-    | { key: string; kind: "map"; entries: Array<[string, unknown]> };
+    | { key: string | null; parentKey?: string; kind: "array"; records: unknown[] }
+    | { key: string; parentKey?: string; kind: "map"; entries: Array<[string, unknown]> };
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
 export function findCollection(data: unknown): Collection | undefined {
     if (Array.isArray(data)) return { key: null, kind: "array", records: data };
@@ -208,7 +216,10 @@ export function findCollection(data: unknown): Collection | undefined {
             return { key, kind: "map", entries: Object.entries(value as Record<string, unknown>) };
         }
     }
-    return undefined;
+    const resource = object[SINGLE_RESOURCE_KEY];
+    const nested = isObject(resource) ? findCollection(resource) : undefined;
+    if (!nested || nested.parentKey !== undefined) return undefined;
+    return { ...nested, parentKey: SINGLE_RESOURCE_KEY };
 }
 
 export function recordId(record: unknown): string | undefined {
@@ -225,6 +236,10 @@ function slice(collection: Collection, start: number, end?: number): Collection 
     return collection.kind === "array"
         ? { ...collection, records: collection.records.slice(start, end) }
         : { ...collection, entries: collection.entries.slice(start, end) };
+}
+
+function dataVersionOf(data: unknown): string | undefined {
+    return isObject(data) && typeof data.version === "string" ? data.version : undefined;
 }
 
 export function applyPosition(collection: Collection, position: ContinuationPosition): Collection {
@@ -263,6 +278,15 @@ function withCollection(
     if (collection.key === null) {
         return { items: value, rowCount: (data as unknown[]).length, ...extra };
     }
+    if (collection.parentKey !== undefined) {
+        const result = data as Record<string, unknown>;
+        const resource = result[collection.parentKey] as Record<string, unknown>;
+        return {
+            ...result,
+            [collection.parentKey]: { ...resource, [collection.key]: value },
+            ...extra,
+        };
+    }
     const next: Record<string, unknown> = { ...(data as Record<string, unknown>), [collection.key]: value, ...extra };
     if (collection.kind === "array" && "itemCount" in next) next.itemCount = collection.records.length;
     return next;
@@ -286,6 +310,13 @@ export type FitOptions = {
 export async function fitResultPage<T extends ToolResult>(result: T, options: FitOptions): Promise<T> {
     const located = locateData(result);
     if (!located) return result;
+
+    const dataVersion = dataVersionOf(located.data);
+    const expectedVersion = options.position?.dataVersion;
+    if (expectedVersion !== undefined && dataVersion !== expectedVersion) {
+        return createErrorResponse(CHANGED_DATA_MESSAGE) as unknown as T;
+    }
+
     let collection = findCollection(located.data);
     if (!collection) return result;
 
@@ -322,7 +353,10 @@ export async function fitResultPage<T extends ToolResult>(result: T, options: Fi
             tool: options.toolName,
             args: options.originalArgs,
             upstream: options.upstreamPageToken ?? null,
-            position: positionAfter(collection, count, skipped),
+            position: {
+                ...positionAfter(collection, count, skipped),
+                ...(dataVersion === undefined ? {} : { dataVersion }),
+            },
         });
         const split = withCollection(data, slice(collection, 0, count), {
             [options.cursorField]: token,
