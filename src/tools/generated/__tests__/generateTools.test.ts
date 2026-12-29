@@ -105,6 +105,65 @@ describe("generateTools", () => {
         }
     });
 
+    it("keeps parameter descriptions on path, query and header inputs", () => {
+        const document = buildDocument({
+            paths: {
+                "/analytics/v1/things/{id}": {
+                    get: {
+                        operationId: "listThings",
+                        parameters: [
+                            {
+                                name: "id",
+                                in: "path",
+                                required: true,
+                                description: "Thing ID.",
+                                schema: { type: "string" },
+                            },
+                            {
+                                name: "filter",
+                                in: "query",
+                                description: "key:value pairs joined by |.",
+                                schema: { type: "string", description: "Schema-level text." },
+                            },
+                            {
+                                name: "sortBy",
+                                in: "query",
+                                schema: { type: "string", description: "Schema-level only." },
+                            },
+                            { name: "X-Trace", in: "header", description: "Trace header.", schema: { type: "string" } },
+                            { name: "plain", in: "query", schema: { type: "string" } },
+                        ],
+                    },
+                },
+            } as unknown as OpenAPIV3.Document["paths"],
+        });
+
+        const [tool] = generateTools(document, new Set());
+        const properties = (
+            z.toJSONSchema(tool.zodSchema, { io: "input" }) as { properties: Record<string, { description?: string }> }
+        ).properties;
+
+        expect(properties.id.description).toBe("Thing ID.");
+        // The parameter's own description wins over its schema's.
+        expect(properties.filter.description).toBe("key:value pairs joined by |.");
+        expect(properties.sortBy.description).toBe("Schema-level only.");
+        expect(properties["X-Trace"].description).toBe("Trace header.");
+        expect(properties.plain.description).toBeUndefined();
+    });
+
+    it("describes the filter of list_commitments from the bundled spec", () => {
+        const tool = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS).find(
+            (t) => t.name === "list_commitments"
+        );
+        if (!tool) throw new Error("list_commitments is not generated");
+        const properties = (
+            z.toJSONSchema(tool.zodSchema, { io: "input" }) as { properties: Record<string, { description?: string }> }
+        ).properties;
+
+        expect(properties.filter.description).toBeTruthy();
+        expect(properties.maxResults.description).toBeTruthy();
+    });
+
     it("generates a snake_case tool name from operationId with path/query params", () => {
         const document = buildDocument({
             tags: [{ name: "Widgets", description: "Widget operations." }],

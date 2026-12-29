@@ -164,6 +164,19 @@ const SlackChannelSchema = z.object({
     workspace: z.string().optional().describe("Slack workspace identifier."),
 });
 
+const REMOVED_SCOPE_MESSAGE =
+    "'scope' was removed from the budgets API. Send the same allocation IDs as scopes: [{ id: 'attribution', type: 'attribution', values: [<allocation IDs>] }].";
+
+// Declared, not left out: an MCP server that parses arguments against this schema's shape drops
+// unknown keys before the handler runs, so a removed field must fail validation itself rather
+// than be silently stripped while the rest of the request still applies.
+const RemovedScopeSchema = z
+    .never({ error: REMOVED_SCOPE_MESSAGE })
+    .optional()
+    .describe(
+        "Removed; any value is rejected. Use scopes with { id: 'attribution', type: 'attribution', values: [<allocation IDs>] } instead."
+    );
+
 const CreateBudgetBaseSchema = z.object({
     name: z.string().min(1).describe("Budget name (required, non-empty)."),
     amount: z.number().positive().optional().describe("Budget period amount. Required unless usePrevSpend is true."),
@@ -260,10 +273,10 @@ const CreateBudgetBaseSchema = z.object({
         .describe(
             "Amount for each period of a recurring budget, in calendar order: 7 for day (Monday to Sunday), 12 for month, 4 for quarter, 5 for year. Not allowed for fixed budgets or week. When set, omit amount. Not combinable with allowGrowth, an enabled rollover or usePrevSpend. On update, [] with amount or usePrevSpend removes them."
         ),
+    scope: RemovedScopeSchema,
 });
 
-const REMOVED_SCOPE_MESSAGE =
-    "'scope' was removed from the budgets API. Send the same allocation IDs as scopes: [{ id: 'attribution', type: 'attribution', values: [<allocation IDs>] }].";
+const hasSeasonalAmounts = (data: any) => Array.isArray(data.seasonalAmounts) && data.seasonalAmounts.length > 0;
 
 const createBudgetRefinements = <T extends z.ZodTypeAny>(schema: T) =>
     schema
@@ -276,8 +289,18 @@ const createBudgetRefinements = <T extends z.ZodTypeAny>(schema: T) =>
         .refine((data: any) => data.type !== "recurring" || data.timeInterval !== undefined, {
             message: "'timeInterval' is required when type is 'recurring'",
         })
-        .refine((data: any) => data.usePrevSpend === true || (data.amount !== undefined && data.amount > 0), {
-            message: "'amount' is required and must be positive when 'usePrevSpend' is not true",
+        .refine(
+            (data: any) =>
+                data.usePrevSpend === true ||
+                hasSeasonalAmounts(data) ||
+                (data.amount !== undefined && data.amount > 0),
+            {
+                message:
+                    "'amount' is required and must be positive unless 'usePrevSpend' is true or 'seasonalAmounts' is set",
+            }
+        )
+        .refine((data: any) => !(hasSeasonalAmounts(data) && data.amount !== undefined), {
+            message: "Omit 'amount' when 'seasonalAmounts' is set; the seasonal amounts are the budget amounts",
         })
         .refine((data: any) => !data.collaborators || data.collaborators.some((c: any) => c.role === "owner"), {
             message: "Collaborators must include at least one member with role 'owner'",
@@ -371,7 +394,6 @@ export async function handleListBudgetsRequest(args: any, token: string) {
 
 export async function handleCreateBudgetRequest(args: any, token: string) {
     try {
-        if (args?.scope !== undefined) return createErrorResponse(REMOVED_SCOPE_MESSAGE);
         const parsed = CreateBudgetArgumentsSchema.parse(args);
         const { customerContext } = args;
 
@@ -404,6 +426,9 @@ const updateBudgetRefinements = <T extends z.ZodTypeAny>(schema: T) =>
         })
         .refine((data: any) => data.type !== "recurring" || data.timeInterval !== undefined, {
             message: "'timeInterval' is required when type is 'recurring'",
+        })
+        .refine((data: any) => !(hasSeasonalAmounts(data) && data.amount !== undefined), {
+            message: "Omit 'amount' when 'seasonalAmounts' is set; the seasonal amounts are the budget amounts",
         })
         .refine((data: any) => data.usePrevSpend !== false || (typeof data.amount === "number" && data.amount > 0), {
             message: "When 'usePrevSpend' is false, a positive 'amount' is required",
@@ -472,7 +497,6 @@ export const updateBudgetTool = {
 
 export async function handleUpdateBudgetRequest(args: any, token: string) {
     try {
-        if (args?.scope !== undefined) return createErrorResponse(REMOVED_SCOPE_MESSAGE);
         const parsed = UpdateBudgetArgumentsSchema.parse(args);
         const { customerContext } = args;
 

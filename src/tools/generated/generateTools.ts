@@ -203,7 +203,11 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
             // ZodRawShape is Readonly, so it can't type a shape that's still being filled in.
             const shape: Record<string, z.ZodType> = {};
             for (const parameter of [...pathParams, ...queryParams, ...headerParams]) {
-                const zodType = schemaToZod(parameter.schema as unknown as JsonSchema);
+                const schemaType = schemaToZod(parameter.schema as unknown as JsonSchema);
+                // OpenAPI allows the description on the Parameter Object or inside its schema.
+                // schemaToZod keeps the schema's; the parameter's (where the spec usually puts
+                // filter syntax and value ranges) is the more specific, so it wins when both exist.
+                const zodType = parameter.description ? schemaType.describe(parameter.description) : schemaType;
                 shape[parameter.name] = parameter.required ? zodType : zodType.optional();
             }
 

@@ -26,7 +26,7 @@ describe("tool surface", () => {
 
     // The checked-in snapshot lists every tool and argument agents can call. A change to it
     // is a change to the public tool contract: review the diff before accepting it with
-    // `yarn vitest run -u src/__tests__/toolSurface.test.ts`. The spec refresh workflow
+    // `yarn vitest run src/__tests__/toolSurface.test.ts --update`. The spec refresh workflow
     // accepts it automatically so its PR shows what the new spec adds or removes.
     it("matches the reviewed list of tools and their arguments", async () => {
         const snapshot = Object.fromEntries(

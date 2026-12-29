@@ -640,11 +640,19 @@ describe("tools/list handler", () => {
         // and poll" and "call again after a few seconds". The fix belongs in the spec; remove each
         // entry once the snapshot is refreshed from a spec without that wording.
         const upstreamSpecExceptions = new Set(["create_signup_request", "get_datahub_invoice_import"]);
+        // The shared sparse-fieldset `fields` parameter says the server "ALWAYS returns" `id` and
+        // `etag`: a statement about the response, not an instruction, but capitalised. Remove each
+        // path once the spec lowercases it.
+        const upstreamParameterExceptions = new Set([
+            "list_dashboards.fields",
+            "list_datahub_warehouse_integrations.fields",
+        ]);
 
         for (const tool of [...tools, changeCustomerTool]) {
             if (upstreamSpecExceptions.has(tool.name)) continue;
             expect(tool.description, tool.name).not.toMatch(BEHAVIORAL_TEXT);
             for (const [path, text] of schemaDescriptions(tool.inputSchema, tool.name)) {
+                if (upstreamParameterExceptions.has(path)) continue;
                 expect(text, path).not.toMatch(BEHAVIORAL_TEXT);
             }
         }

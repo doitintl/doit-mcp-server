@@ -94,7 +94,7 @@ describe("hand-written tool schema drift", () => {
     // `coversEndpoint` operation that the tool's input schema lacks, and every covered
     // endpoint the bundled spec does not expose (so it cannot be checked). New drift fails
     // here: add the field to the tool, or accept it on purpose with
-    // `yarn vitest run -u src/__tests__/handWrittenSchemaDrift.test.ts` and review the diff.
+    // `yarn vitest run src/__tests__/handWrittenSchemaDrift.test.ts --update` and review the diff.
     // Closing a gap fails too, until the baseline is updated to drop the entry.
     it("matches the reviewed baseline of known gaps", async () => {
         await expect(`${JSON.stringify(computeDrift(), null, 2)}\n`).toMatchFileSnapshot(
