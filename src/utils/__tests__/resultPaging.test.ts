@@ -5,6 +5,7 @@ import { MAX_TOOL_RESULT_CHARS, measureToolResponse } from "../responseLimit.js"
 import {
     applyPosition,
     assertResultPagingScope,
+    CHANGED_DATA_MESSAGE,
     CONTINUATION_SCOPE_MESSAGE,
     continuationSigner,
     EXPIRED_CONTINUATION_MESSAGE,
@@ -154,6 +155,42 @@ describe("fitResultPage on stdio results", () => {
         }
         expect(parts.at(-1)).not.toHaveProperty("pageToken");
         expect(parts.at(-1)).not.toHaveProperty("pageSplit");
+    });
+
+    describe("when the result carries a data version", () => {
+        const properties = Array.from({ length: 450 }, (_, i) => ({ key: `property-${i}`, title: "x".repeat(300) }));
+        const versionedResult = (version?: string) => textResult({ version, item: { properties } });
+        const positionAfterFirstPart = async (version?: string) => {
+            const firstPart = parsed(await fitResultPage(versionedResult(version), textOptions()));
+            return tokenPayload(firstPart.pageToken).position;
+        };
+
+        it("continues while the version stays the same", async () => {
+            const position = await positionAfterFirstPart("v1");
+
+            const nextPart = parsed(await fitResultPage(versionedResult("v1"), textOptions({ position })));
+
+            expect(position.dataVersion).toBe("v1");
+            expect(nextPart.item.properties).toEqual(properties.slice((position.afterIndex ?? 0) + 1));
+        });
+
+        it("refuses to continue when the version changed", async () => {
+            const position = await positionAfterFirstPart("v1");
+
+            const nextPart = await fitResultPage(versionedResult("v2"), textOptions({ position }));
+
+            expect(nextPart).toMatchObject({ isError: true });
+            expect(nextPart.content[0].text).toContain(CHANGED_DATA_MESSAGE);
+        });
+
+        it("continues from a token that carries no version", async () => {
+            const position = await positionAfterFirstPart();
+
+            const nextPart = await fitResultPage(versionedResult("v1"), textOptions({ position }));
+
+            expect(position).not.toHaveProperty("dataVersion");
+            expect(nextPart).not.toMatchObject({ isError: true });
+        });
     });
 
     it("never splits analytics rows, detail objects, or error results", async () => {

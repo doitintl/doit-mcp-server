@@ -27,6 +27,8 @@ export const EXPIRED_CONTINUATION_MESSAGE =
     "Expired continuation pageToken. Call the tool again without pageToken to start from the first record.";
 export const CONTINUATION_SCOPE_MESSAGE =
     "This continuation pageToken was issued for a different user or customer context. Call the tool again without pageToken to start from the first record.";
+export const CHANGED_DATA_MESSAGE =
+    "The data changed after the previous part was returned, so the parts no longer match. Discard them and call the tool again without pageToken to start from the first record.";
 export const FOREIGN_PAGE_TOKEN_MESSAGE =
     "This tool's endpoint has no paging of its own: pageToken must be a continuation token from a previous result of this tool. Call it without pageToken to start from the first record.";
 
@@ -236,6 +238,10 @@ function slice(collection: Collection, start: number, end?: number): Collection 
         : { ...collection, entries: collection.entries.slice(start, end) };
 }
 
+function dataVersionOf(data: unknown): string | undefined {
+    return isObject(data) && typeof data.version === "string" ? data.version : undefined;
+}
+
 export function applyPosition(collection: Collection, position: ContinuationPosition): Collection {
     const anchor = collection.kind === "map" ? position.afterKey : position.afterId;
     if (anchor !== undefined) {
@@ -304,6 +310,13 @@ export type FitOptions = {
 export async function fitResultPage<T extends ToolResult>(result: T, options: FitOptions): Promise<T> {
     const located = locateData(result);
     if (!located) return result;
+
+    const dataVersion = dataVersionOf(located.data);
+    const expectedVersion = options.position?.dataVersion;
+    if (expectedVersion !== undefined && dataVersion !== expectedVersion) {
+        return createErrorResponse(CHANGED_DATA_MESSAGE) as unknown as T;
+    }
+
     let collection = findCollection(located.data);
     if (!collection) return result;
 
@@ -340,7 +353,10 @@ export async function fitResultPage<T extends ToolResult>(result: T, options: Fi
             tool: options.toolName,
             args: options.originalArgs,
             upstream: options.upstreamPageToken ?? null,
-            position: positionAfter(collection, count, skipped),
+            position: {
+                ...positionAfter(collection, count, skipped),
+                ...(dataVersion === undefined ? {} : { dataVersion }),
+            },
         });
         const split = withCollection(data, slice(collection, 0, count), {
             [options.cursorField]: token,

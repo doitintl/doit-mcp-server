@@ -155,8 +155,9 @@ continuation token. Passing that token back to the same tool returns the next pa
 the API's own cursor appears only once the whole API page has been delivered, so no
 record is skipped or repeated. If the record a part stopped at is deleted before the
 next call, the continuation resumes at its index, so a record is repeated rather than
-skipped. Paging is opt-in: a read-only tool whose result is mostly one list and whose endpoint has
-no paging of its own declares `resultPaged: true` (hand-written tools on the tool object,
+skipped. When the result has a text `version` and it changed since the previous part, the
+call returns an error that asks to start again without `pageToken`. Paging is opt-in: a
+read-only tool whose result is mostly one list and whose endpoint has no paging of its own declares `resultPaged: true` (hand-written tools on the tool object,
 generated ones in `src/tools/generated/overrides.ts`) and gains an optional `pageToken`
 argument. A list inside a single resource's `item` is split the same way. Other
 single-resource tools have nothing to split, and reads that must not be re-run

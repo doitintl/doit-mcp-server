@@ -3,6 +3,7 @@ import { COMPOSER_AUTHORING_SKILL_URI, readSkillResource } from "../core.js";
 import { generatedToolsByName } from "../tools/generated/registry.js";
 import { MemoryApprovalStore } from "../utils/approval.js";
 import { MAX_TOOL_RESULT_CHARS } from "../utils/responseLimit.js";
+import { CHANGED_DATA_MESSAGE } from "../utils/resultPaging.js";
 import { executeToolHandler } from "../utils/toolsHandler.js";
 import { makeDoitRequest } from "../utils/util.js";
 
@@ -100,6 +101,23 @@ describe("get_composer_resource_class_schema", () => {
         for (const [url] of vi.mocked(makeDoitRequest).mock.calls) {
             expect(new URL(url).searchParams.has("pageToken")).toBe(false);
         }
+    });
+
+    it("asks to start again when the catalog changed after the first part", async () => {
+        const { item } = buildLargeClass();
+        const remainingProperties = item.properties.slice(1);
+        const changedItem = { ...item, properties: remainingProperties };
+        vi.mocked(makeDoitRequest)
+            .mockResolvedValueOnce(JSON.stringify({ version: "20261201-000000", item }))
+            .mockResolvedValueOnce(JSON.stringify({ version: "20261229-000000", item: changedItem }));
+        const resourceClass = "awsS3Bucket";
+
+        const firstResponse = await readClass({ resourceClass });
+        const { pageToken } = JSON.parse(readText(firstResponse));
+        const nextResponse = await readClass({ resourceClass, pageToken });
+
+        expect(nextResponse.isError).toBe(true);
+        expect(readText(nextResponse)).toContain(CHANGED_DATA_MESSAGE);
     });
 });
 
