@@ -68,20 +68,23 @@ function isEventStreamOnlyOperation(operation: OpenAPIV3.OperationObject): boole
 }
 
 const MAX_SUMMARY_BODY_CHARS = 500;
+const ORDER_SENSITIVE_FIELD = "query";
 
 function serializedLength(value: unknown): number {
     return JSON.stringify(value)?.length ?? 0;
 }
 
-function withShortFieldsFirst(value: unknown): unknown {
+function withShortFieldsFirst(value: unknown, fieldName?: string): unknown {
     if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
 
     const fields = Object.entries(value).map(([key, field]) => ({
         key,
-        field: withShortFieldsFirst(field),
+        field: withShortFieldsFirst(field, key),
         length: serializedLength(field),
     }));
-    fields.sort((first, second) => first.length - second.length);
+    if (fieldName !== ORDER_SENSITIVE_FIELD) {
+        fields.sort((first, second) => first.length - second.length);
+    }
 
     return Object.fromEntries(fields.map(({ key, field }) => [key, field]));
 }

@@ -270,6 +270,17 @@ describe("create_composer_recipe", () => {
         expect(summary).toContain("(truncated)");
     });
 
+    it("keeps the first node first in a shortened approval, because it is the default result", async () => {
+        const longFirstNode = { ...buildNode("instance"), title: "Long title ".repeat(30) };
+        const recipe = buildRecipe([longFirstNode, buildNode("volume")]);
+
+        const response = await callTool(TOOL_NAME, { recipe });
+
+        const { summary } = JSON.parse(readText(response));
+        expect(summary).toContain("(truncated)");
+        expect(summary).toContain('"query":{"instance":');
+    });
+
     it("sends filter fields that the spec does not name", async () => {
         const recipe = {
             ...buildRecipe([buildNode("instance", { hasExposedSecret: true, severities: ["high"] })]),
