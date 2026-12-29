@@ -107,7 +107,7 @@ function buildApprovalSummary(
     zodSchema: z.ZodType,
     override: ToolOverride | undefined
 ) {
-    return (args: Record<string, unknown>, homeCustomerId?: string) => {
+    return (args: Record<string, unknown>) => {
         // Validated the same way the executor will, so no approval is minted for a call
         // that confirm_action could never run.
         const parsed = zodSchema.parse(args ?? {}) as Record<string, unknown>;
@@ -146,8 +146,7 @@ function buildApprovalSummary(
         const customerContext = resolveCustomerContext(
             typeof args?.customerContext === "string" ? args.customerContext : undefined
         );
-        const customerId = customerContext ?? homeCustomerId;
-        const scope = customerId ? ` for customer ${customerId}` : "";
+        const scope = customerContext ? ` for customer ${customerContext}` : "";
         const methodUpper = metadata.method.toUpperCase();
         const defaultLabel = operationSummary ?? `${methodUpper} ${metadata.pathTemplate}`;
         const label = override?.approvalLabel ?? defaultLabel;

@@ -168,13 +168,14 @@ describe("create_composer_recipe", () => {
         expect(summary).not.toContain("every DoiT customer");
     });
 
-    it("names the API key's own customer when no customer is given", async () => {
+    it("names no customer when none is given, because the API key can be pinned to another one", async () => {
         const apiKey = buildApiKey({ CustomerID: "home-customer" });
 
         const response = await callTool(TOOL_NAME, { recipe: buildRecipe() }, apiKey);
 
         const { summary } = JSON.parse(readText(response));
-        expect(summary).toMatch(/^Save a new Composer recipe for customer home-customer\. /);
+        expect(summary).toMatch(/^Save a new Composer recipe\. /);
+        expect(summary).not.toContain("home-customer");
     });
 
     it("names the requested customer instead of the API key's own", async () => {
@@ -186,15 +187,6 @@ describe("create_composer_recipe", () => {
         const { summary } = JSON.parse(readText(response));
         expect(summary).toMatch(/^Save a new Composer recipe for customer requested-customer\. /);
         expect(summary).not.toContain("home-customer");
-    });
-
-    it("names no customer when the API key carries none", async () => {
-        const apiKey = buildApiKey({ sub: "user@example.com" });
-
-        const response = await callTool(TOOL_NAME, { recipe: buildRecipe() }, apiKey);
-
-        const { summary } = JSON.parse(readText(response));
-        expect(summary).toMatch(/^Save a new Composer recipe\. /);
     });
 
     it("sends no customer after confirm_action when none was given", async () => {
