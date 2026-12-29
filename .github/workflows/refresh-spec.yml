@@ -74,11 +74,13 @@ jobs:
       # baseline lists spec fields hand-written tools do not accept. Accept the new spec's
       # versions here so the PR diff shows what it adds or removes; failing instead would stop
       # the refresh PR from being opened at all. New drift is called out in the PR body.
+      # Keep --update after the paths: vitest's -u/--update takes an optional value, so
+      # `-u <path>` reads the first path as that value and skips its test file.
       - name: Update tool surface snapshot and drift baseline
         if: steps.diff.outputs.changed == 'true'
         run: |
           cp src/__tests__/__snapshots__/handWrittenSchemaDrift.json /tmp/drift.previous.json
-          yarn vitest run -u src/__tests__/toolSurface.test.ts src/__tests__/handWrittenSchemaDrift.test.ts
+          yarn vitest run src/__tests__/toolSurface.test.ts src/__tests__/handWrittenSchemaDrift.test.ts --update
           echo >> /tmp/pr-body.md
           node scripts/report-schema-drift.mjs /tmp/drift.previous.json src/__tests__/__snapshots__/handWrittenSchemaDrift.json >> /tmp/pr-body.md
       - name: Validate refreshed snapshot (lint, tests, build)
