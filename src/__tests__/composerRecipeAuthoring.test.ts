@@ -164,6 +164,46 @@ describe("create_composer_recipe", () => {
         expect(readText(response)).not.toContain("completed");
     });
 
+    describe("when the API request fails", () => {
+        const WRITE_WARNING = "may already have been applied";
+
+        beforeEach(async () => {
+            const actual = await vi.importActual<typeof import("../utils/util.js")>("../utils/util.js");
+            vi.mocked(makeDoitRequest).mockImplementation(actual.makeDoitRequest);
+        });
+
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        it.each([
+            ["the API is unavailable", async () => new Response("{}", { status: 503 })],
+            ["the request times out", async () => Promise.reject(new DOMException("Timed out", "TimeoutError"))],
+        ])("says to retry a dry run, not that it may have been saved, when %s", async (_label, fetchResult) => {
+            vi.stubGlobal("fetch", vi.fn(fetchResult));
+
+            const response = await callTool(TOOL_NAME, { dryRun: true, recipe: buildRecipe() });
+
+            expect(response.isError).toBe(true);
+            expect(readText(response)).toContain("Try again later.");
+            expect(readText(response)).not.toContain(WRITE_WARNING);
+        });
+
+        it("still warns that a failed save may have been applied", async () => {
+            vi.stubGlobal(
+                "fetch",
+                vi.fn(async () => new Response("{}", { status: 503 }))
+            );
+            const staged = await callTool(TOOL_NAME, { recipe: buildRecipe() });
+            const { approvalToken } = JSON.parse(readText(staged));
+
+            const response = await callTool("confirm_action", { approvalToken });
+
+            expect(response.isError).toBe(true);
+            expect(readText(response)).toContain(WRITE_WARNING);
+        });
+    });
+
     it("still reports a completed write when an approved save result is too large", async () => {
         const staged = await callTool(TOOL_NAME, { recipe: buildRecipe() });
         const { approvalToken } = JSON.parse(readText(staged));

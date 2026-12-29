@@ -44,6 +44,13 @@ function buildMultipartBody(bodyFields: Record<string, unknown>, fileFields: str
     return formData;
 }
 
+function isReadOnlyPost(metadata: GeneratedTool["metadata"]): boolean {
+    // This component lookup uses POST solely to carry read filters.
+    return (
+        metadata.method.toLowerCase() === "post" && metadata.pathTemplate === "/clouddiagrams/v1/statussheet/{id}/get"
+    );
+}
+
 export async function handleGeneratedOperationRequest(tool: GeneratedTool, args: any, token: string) {
     try {
         const parsed = tool.zodSchema.parse(args ?? {}) as Record<string, unknown>;
@@ -101,10 +108,7 @@ export async function handleGeneratedOperationRequest(tool: GeneratedTool, args:
         let pageToken: string | null = null;
         const data = await makeDoitRequest<string>(url, token, {
             method: metadata.method.toUpperCase(),
-            // This component lookup uses POST solely to carry read filters.
-            readOnly:
-                metadata.method.toLowerCase() === "post" &&
-                metadata.pathTemplate === "/clouddiagrams/v1/statussheet/{id}/get",
+            readOnly: isReadOnlyPost(metadata) || tool.isDryRun?.(parsed) === true,
             body,
             appendParams: false,
             // URL params are built above (appendParams: false), but makeDoitRequest still
