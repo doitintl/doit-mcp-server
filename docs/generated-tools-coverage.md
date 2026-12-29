@@ -78,7 +78,7 @@ differs from it, so any added, removed or renamed tool or argument shows up as a
 After an intended change, regenerate it with:
 
 ```sh
-yarn vitest run -u src/__tests__/toolSurface.test.ts
+yarn vitest run src/__tests__/toolSurface.test.ts --update
 ```
 
 The spec refresh workflow regenerates it before validating, so its PR shows what the new spec
@@ -102,7 +102,7 @@ The test fails on new drift and on a closed gap, so the baseline only changes in
 diff. After adding the field to the tool, or to accept a gap on purpose, run:
 
 ```sh
-yarn vitest run -u src/__tests__/handWrittenSchemaDrift.test.ts
+yarn vitest run src/__tests__/handWrittenSchemaDrift.test.ts --update
 ```
 
 A tool that exposes a spec field under another name on purpose (for example `key` for the
