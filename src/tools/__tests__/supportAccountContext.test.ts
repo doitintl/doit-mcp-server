@@ -7,6 +7,19 @@ import { generatedToolsByName } from "../generated/registry.js";
 const cases = [
     { name: "list_tickets", args: { pageSize: 2 }, data: { tickets: [], rowCount: 0 }, path: "/support/v1/tickets" },
     { name: "get_ticket", args: { id: "123" }, data: { id: 123 }, path: "/support/v1/tickets/123" },
+    {
+        name: "list_ticket_comments",
+        args: { ticketId: 123 },
+        data: { comments: [] },
+        path: "/support/v1/tickets/123/comments",
+    },
+    {
+        name: "create_ticket_comment",
+        args: { ticketId: 123, body: "Synthetic" },
+        data: { id: 1 },
+        path: "/support/v1/tickets/123/comments",
+    },
+    { name: "update_user", args: { id: "u1", roleId: "r1" }, data: { message: "ok" }, path: "/iam/v1/users/u1" },
     { name: "list_assets", args: { maxResults: "2" }, data: { assets: [], rowCount: 0 }, path: "/billing/v1/assets" },
     { name: "get_asset", args: { id: "asset-1" }, data: { id: "asset-1" }, path: "/billing/v1/assets/asset-1" },
     { name: "list_invoices", args: {}, data: { invoices: [], rowCount: 0 }, path: "/billing/v1/invoices" },

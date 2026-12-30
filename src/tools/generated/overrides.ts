@@ -95,6 +95,13 @@ export const toolOverrides: Record<string, ToolOverride> = {
     // into continuation pages (src/utils/resultPaging.ts). Operations that page upstream through
     // `after`/`nextCursor` (Attribute) and responses without a record array stay out.
     get_label_assignments: { resultPaged: true },
+    list_account_team: { resultPaged: true },
+    list_organizations: { resultPaged: true },
+    list_platforms: { resultPaged: true },
+    list_products: { resultPaged: true },
+    list_roles: { resultPaged: true },
+    list_ticket_comments: { resultPaged: true },
+    list_users: { resultPaged: true },
     list_billing_transfer_end_customers: { resultPaged: true },
     list_billing_transfer_end_customers_by_reseller: { resultPaged: true },
     list_billing_transfer_reseller_accounts: { resultPaged: true },

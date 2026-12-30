@@ -81,10 +81,8 @@ vi.mock(import("../tools/dimension.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/tickets.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleCreateTicketCommentRequest: vi.fn(),
     handleCreateTicketRequest: vi.fn(),
     handleGetTicketRequest: vi.fn(),
-    handleListTicketCommentsRequest: vi.fn(),
     handleListTicketsRequest: vi.fn(),
 }));
 vi.mock(import("../tools/invoices.js"), async (importOriginal) => ({
@@ -118,17 +116,12 @@ vi.mock(import("../tools/cloudflow.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/organizations.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListOrganizationsRequest: vi.fn(),
 }));
 vi.mock(import("../tools/users.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListUsersRequest: vi.fn(),
-    handleUpdateUserRequest: vi.fn(),
-    handleInviteUserRequest: vi.fn(),
 }));
 vi.mock(import("../tools/roles.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListRolesRequest: vi.fn(),
 }));
 vi.mock(import("../tools/labels.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -192,7 +185,6 @@ import {
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
     handleCreateAllocationRequest,
-    handleCreateTicketCommentRequest,
     handleCreateTicketRequest,
     handleDimensionRequest,
     handleDimensionsRequest,
@@ -209,7 +201,6 @@ import {
     handleListAssetsRequest,
     handleListDatahubDatasetsRequest,
     handleListInvoicesRequest,
-    handleListTicketCommentsRequest,
     handleListTicketsRequest,
     handleReportsRequest,
     handleRunQueryRequest,
@@ -220,7 +211,6 @@ import {
     handleUpdateReportRequest,
     handleValidateUserRequest,
 } from "../server.js";
-import { listAccountTeamTool } from "../tools/accountTeam.js";
 import { createAlertTool, getAlertTool, listAlertsTool, updateAlertTool } from "../tools/alerts.js";
 import {
     createAllocationTool,
@@ -269,11 +259,8 @@ import {
 } from "../tools/insights.js";
 import { getInvoiceTool, listInvoicesTool } from "../tools/invoices.js";
 import { getLabelTool } from "../tools/labels.js";
-import { listOrganizationsTool } from "../tools/organizations.js";
 import { cloudOverviewTool } from "../tools/overview.js";
 import { getResourcePermissionsTool, updateResourcePermissionsTool } from "../tools/permissions.js";
-import { listPlatformsTool } from "../tools/platforms.js";
-import { listProductsTool } from "../tools/products.js";
 import { compareSpendTool, costBreakdownTool, costTrendTool } from "../tools/queryHelpers.js";
 import {
     createReportTool,
@@ -282,7 +269,6 @@ import {
     runQueryTool,
     updateReportTool,
 } from "../tools/reports.js";
-import { listRolesTool } from "../tools/roles.js";
 import { searchCustomersTool } from "../tools/searchCustomers.js";
 import {
     getActiveThemeTool,
@@ -291,14 +277,7 @@ import {
     setActiveThemeTool,
     updateThemeTool,
 } from "../tools/themes.js";
-import {
-    createTicketCommentTool,
-    createTicketTool,
-    getTicketTool,
-    listTicketCommentsTool,
-    listTicketsTool,
-} from "../tools/tickets.js";
-import { inviteUserTool, listUsersTool, updateUserTool } from "../tools/users.js";
+import { createTicketTool, getTicketTool, listTicketsTool } from "../tools/tickets.js";
 import { validateUserTool } from "../tools/validateUser.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
 import * as utilModule from "../utils/util.js";
@@ -466,8 +445,6 @@ describe("tools/list handler", () => {
                 dimensionTool,
                 listTicketsTool,
                 getTicketTool,
-                listTicketCommentsTool,
-                createTicketCommentTool,
                 createTicketTool,
                 listInvoicesTool,
                 getInvoiceTool,
@@ -488,13 +465,6 @@ describe("tools/list handler", () => {
                 updateCloudFlowConnectionTool,
                 refineCloudflowTool,
                 buildCloudflowTool,
-                listOrganizationsTool,
-                listPlatformsTool,
-                listUsersTool,
-                updateUserTool,
-                inviteUserTool,
-                listRolesTool,
-                listProductsTool,
                 getLabelTool,
                 getFolderTool,
                 listThemesTool,
@@ -519,7 +489,6 @@ describe("tools/list handler", () => {
                 createBudgetTool,
                 updateBudgetTool,
                 getAnnotationTool,
-                listAccountTeamTool,
                 getResourcePermissionsTool,
                 updateResourcePermissionsTool,
                 askAvaSyncTool,
@@ -1100,13 +1069,6 @@ describe("tools/call handler", () => {
         ["get_dimension", "get_dimension", { id: "dimension-abc" }, handleDimensionRequest],
         ["list_tickets", "list_tickets", { pageSize: 5 }, handleListTicketsRequest],
         ["get_ticket", "get_ticket", { id: "12345" }, handleGetTicketRequest],
-        ["list_ticket_comments", "list_ticket_comments", { ticketId: "12345" }, handleListTicketCommentsRequest],
-        [
-            "create_ticket_comment",
-            "create_ticket_comment",
-            { ticketId: "12345", body: "test" },
-            handleCreateTicketCommentRequest,
-        ],
         [
             "create_ticket",
             "create_ticket",

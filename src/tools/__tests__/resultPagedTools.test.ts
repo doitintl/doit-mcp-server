@@ -30,12 +30,7 @@ describe("result-paged tools", () => {
     });
 
     it("opts in list tools without upstream paging and leaves single-resource and non-idempotent reads out", () => {
-        for (const name of [
-            "list_users",
-            "list_products",
-            "get_cloud_diagrams_stats",
-            "get_cloud_diagram_components",
-        ]) {
+        for (const name of ["get_cloud_diagrams_stats", "get_cloud_diagram_components"]) {
             expect(RESULT_PAGED_TOOLS.has(name), name).toBe(true);
         }
         for (const name of [

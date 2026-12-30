@@ -21,7 +21,6 @@ export { SERVER_INSTRUCTIONS } from "./docs/serverInstructions.js";
 export { CLOUDFLOW_GUIDE_URI, SKILL_GUIDE_POINTERS, withSkillGuidePointers } from "./docs/skillGuidePointers.js";
 export * from "./prompts/index.js";
 export * from "./skills/index.js";
-export { ListAccountTeamArgumentsSchema, listAccountTeamTool } from "./tools/accountTeam.js";
 export {
     CreateAlertArgumentsSchema,
     createAlertTool,
@@ -152,7 +151,6 @@ export {
     GetLabelArgumentsSchema,
     getLabelTool,
 } from "./tools/labels.js";
-export { ListOrganizationsArgumentsSchema, listOrganizationsTool } from "./tools/organizations.js";
 export { CloudOverviewArgumentsSchema, cloudOverviewTool } from "./tools/overview.js";
 export {
     GetResourcePermissionsArgumentsSchema,
@@ -160,8 +158,6 @@ export {
     UpdateResourcePermissionsArgumentsSchema,
     updateResourcePermissionsTool,
 } from "./tools/permissions.js";
-export { ListPlatformsArgumentsSchema, listPlatformsTool } from "./tools/platforms.js";
-export { ListProductsArgumentsSchema, listProductsTool } from "./tools/products.js";
 export {
     CompareSpendArgumentsSchema,
     CostBreakdownArgumentsSchema,
@@ -182,7 +178,6 @@ export {
     UpdateReportArgumentsSchema,
     updateReportTool,
 } from "./tools/reports.js";
-export { ListRolesArgumentsSchema, listRolesTool } from "./tools/roles.js";
 export { SearchCustomersArgumentsSchema, searchCustomersTool } from "./tools/searchCustomers.js";
 export {
     GetActiveThemeArgumentsSchema,
@@ -198,24 +193,12 @@ export {
 } from "./tools/themes.js";
 export {
     CreateTicketArgumentsSchema,
-    CreateTicketCommentArgumentsSchema,
-    createTicketCommentTool,
     createTicketTool,
     GetTicketArgumentsSchema,
     getTicketTool,
-    ListTicketCommentsArgumentsSchema,
     ListTicketsArgumentsSchema,
-    listTicketCommentsTool,
     listTicketsTool,
 } from "./tools/tickets.js";
-export {
-    InviteUserArgumentsSchema,
-    inviteUserTool,
-    ListUsersArgumentsSchema,
-    listUsersTool,
-    UpdateUserArgumentsSchema,
-    updateUserTool,
-} from "./tools/users.js";
 export {
     handleValidateUserRequest,
     parseValidatedUserResponse,

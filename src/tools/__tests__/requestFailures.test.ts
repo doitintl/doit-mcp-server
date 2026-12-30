@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryApprovalStore } from "../../utils/approval.js";
 import { executeToolHandler } from "../../utils/toolsHandler.js";
 import { handleGeneratedOperationRequest } from "../generated/callOperation.js";
-import { generatedTools } from "../generated/registry.js";
+import { generatedTools, generatedToolsByName } from "../generated/registry.js";
 import { handleUpdateInsightStatusRequest } from "../insights.js";
 
 // Exercise the real request helper, rather than mocking its former null-on-error contract.
@@ -15,7 +15,10 @@ afterEach(() => {
 it("preserves an HTTP error and OAuth metadata before a hosted success adapter", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('{"error":"Token expired"}', { status: 401 })));
     const convertResponse = vi.fn(() => ({ content: [] }));
-    const result = await executeToolHandler("list_organizations", {}, "secret", { convertResponse });
+    const result = await executeToolHandler("list_organizations", {}, "secret", {
+        convertResponse,
+        generatedTools: generatedToolsByName,
+    });
     expect(result).toMatchObject({
         isError: true,
         content: [{ type: "text", text: "HTTP 401: Token expired" }],
@@ -28,7 +31,12 @@ it("still adapts successful reads", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ organizations: [] })));
     const converted = { content: [{ type: "text", text: "adapted success" }] };
     const convertResponse = vi.fn(() => converted);
-    expect(await executeToolHandler("list_organizations", {}, "secret", { convertResponse })).toBe(converted);
+    expect(
+        await executeToolHandler("list_organizations", {}, "secret", {
+            convertResponse,
+            generatedTools: generatedToolsByName,
+        })
+    ).toBe(converted);
     expect(convertResponse).toHaveBeenCalledOnce();
 });
 
@@ -52,8 +60,12 @@ it("keeps concurrent hosted customer contexts and tracking separate through succ
         })
     );
     const [failed, succeeded] = await Promise.all([
-        executeToolHandler("list_organizations", { customerContext: "customer-a" }, "token-a"),
-        executeToolHandler("list_organizations", { customerContext: "customer-b" }, "token-b"),
+        executeToolHandler("list_organizations", { customerContext: "customer-a" }, "token-a", {
+            generatedTools: generatedToolsByName,
+        }),
+        executeToolHandler("list_organizations", { customerContext: "customer-b" }, "token-b", {
+            generatedTools: generatedToolsByName,
+        }),
     ]);
     expect(failed.isError).toBe(true);
     expect(succeeded.isError).not.toBe(true);

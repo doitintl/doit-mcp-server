@@ -1168,11 +1168,12 @@
     }
   },
   "create_ticket_comment": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "body": "string (required)",
+      "customerContext": "string",
       "private": "boolean",
-      "ticketId": "string (required)"
+      "ticketId": "number (required)"
     }
   },
   "create_user_notification": {
@@ -2261,16 +2262,21 @@
     }
   },
   "invite_user": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "email": "string (required)",
+      "firstName": "string",
+      "jobTitle": "enum",
+      "lastName": "string",
       "organizationId": "string",
       "roleId": "string"
     }
   },
   "list_account_team": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string"
     }
   },
@@ -2933,22 +2939,25 @@
     }
   },
   "list_organizations": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string"
     }
   },
   "list_platforms": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string"
     }
   },
   "list_products": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string",
-      "platform": "string (required)"
+      "platform": "string"
     }
   },
   "list_reports": {
@@ -2971,8 +2980,9 @@
     }
   },
   "list_roles": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string"
     }
   },
@@ -3033,10 +3043,11 @@
     }
   },
   "list_ticket_comments": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string",
-      "ticketId": "string (required)"
+      "ticketId": "number (required)"
     }
   },
   "list_ticket_tags": {
@@ -3067,8 +3078,10 @@
     }
   },
   "list_users": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
+      "email": "string",
       "pageToken": "string"
     }
   },
@@ -4424,11 +4437,13 @@
     }
   },
   "update_user": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "firstName": "string",
       "id": "string (required)",
       "jobFunction": "enum",
+      "jobTitle": "enum",
       "language": "enum",
       "lastName": "string",
       "phone": "string",
