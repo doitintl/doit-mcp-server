@@ -665,10 +665,12 @@ describe("tools/list handler", () => {
         const { tools } = await handler({}, legacyCtx);
         const listed = [...tools, changeCustomerTool];
         const names = new Set(listed.map((tool: { name: string }) => tool.name));
-        // Tool-shaped words that are not tools: a column name in the DataHub export description, and
-        // API error codes that the custom metric and DataHub invoice import descriptions document.
+        // Tool-shaped words that are not tools: a column name in the DataHub export description,
+        // API error codes that the custom metric and DataHub invoice import descriptions document,
+        // and an attribution rule value type.
         const notToolNames = new Set([
             "export_time",
+            "set_to",
             "delete_blocked_by_dependencies",
             "import_in_progress",
             "import_partially_written",
