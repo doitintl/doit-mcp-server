@@ -4,6 +4,7 @@ import { z } from "zod";
 import { APPROVAL_GATED_DESCRIPTION } from "../../utils/approval.js";
 import { RESULT_PAGE_TOKEN_SCHEMA } from "../../utils/resultPaging.js";
 import { resolveCustomerContext, TENANT_ID_HEADER } from "../../utils/util.js";
+import { exposedBodyFieldName, pickBodyFields } from "./bodyFields.js";
 import { isExcludedOperation } from "./excludedOperations.js";
 import { type ToolOverride, toolOverrides } from "./overrides.js";
 import { buildRequestPath } from "./requestPath.js";
@@ -130,15 +131,7 @@ function buildApprovalSummary(
         const queryString = queryParams.toString();
         const requestTarget = `${requestPath}${queryString ? `?${queryString}` : ""}`;
 
-        const bodyFields = Object.fromEntries(
-            Object.entries(parsed).filter(
-                ([key]) =>
-                    !metadata.pathParams.includes(key) &&
-                    !metadata.queryParams.includes(key) &&
-                    !metadata.headerParams.includes(key) &&
-                    !(metadata.resultPaged && key === "pageToken")
-            )
-        );
+        const bodyFields = pickBodyFields(metadata, parsed);
         const hasBody = Object.keys(bodyFields).length > 0;
 
         const targetParts = [
@@ -221,11 +214,19 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
             const bodyEncoding: OperationMetadata["bodyEncoding"] = jsonBodySchema ? "json" : "multipart";
             const requestBodySchema = jsonBodySchema ?? multipartBodySchema;
             const multipartFileFields: string[] = [];
+            const renamedBodyFields: Record<string, string> = {};
 
             if (requestBodySchema?.properties) {
+                const parameterNames = new Set([...Object.keys(shape), "customerContext"]);
+                const bodyFieldNames = Object.keys(requestBodySchema.properties);
                 for (const [key, propSchema] of Object.entries(requestBodySchema.properties)) {
                     const zodType = schemaToZod(propSchema);
-                    shape[key] = requestBodySchema.required?.includes(key) ? zodType : zodType.optional();
+                    let argumentName = key;
+                    if (parameterNames.has(key)) {
+                        argumentName = exposedBodyFieldName(key, new Set([...parameterNames, ...bodyFieldNames]));
+                        renamedBodyFields[argumentName] = key;
+                    }
+                    shape[argumentName] = requestBodySchema.required?.includes(key) ? zodType : zodType.optional();
                     if (bodyEncoding === "multipart" && propSchema.format === "binary") {
                         multipartFileFields.push(key);
                     }
@@ -241,6 +242,7 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                 bodyEncoding,
                 contentType: jsonContentType,
                 multipartFileFields,
+                ...(Object.keys(renamedBodyFields).length > 0 ? { renamedBodyFields } : {}),
             };
 
             // Dropping just this operation rather than throwing: generateTools runs at module load

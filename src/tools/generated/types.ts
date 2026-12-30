@@ -17,6 +17,8 @@ export type OperationMetadata = {
     /** The operation has no paging of its own; its pageToken is the server's continuation token. */
     resultPaged?: boolean;
     multipartFileFields: string[];
+    /** Body fields exposed under another argument name (see bodyFields.ts): argument name to API name. */
+    renamedBodyFields?: Record<string, string>;
 };
 
 export type GeneratedTool = {

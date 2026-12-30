@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { DOIT_API_BASE, makeDoitRequest } from "../../../utils/util.js";
+import { COVERED_ENDPOINTS } from "../../handWrittenTools.js";
 import { handleGeneratedOperationRequest } from "../callOperation.js";
+import { generateTools } from "../generateTools.js";
+import { loadGeneratedToolsSpec } from "../loadSpec.js";
 import type { GeneratedTool } from "../types.js";
 
 vi.mock("../../../utils/util.js", async (importOriginal) => {
@@ -155,6 +158,25 @@ describe("handleGeneratedOperationRequest", () => {
         expect(options.headers).toEqual({
             "Content-Type": "application/merge-patch+json",
         });
+    });
+
+    it("reassigns a shared-payer account to a customer other than the one in the path", async () => {
+        (makeDoitRequest as vi.Mock).mockResolvedValue("{}");
+        const tool = generateTools(loadGeneratedToolsSpec(), COVERED_ENDPOINTS).find(
+            ({ name }) => name === "reassign_shared_payer_account"
+        );
+
+        await handleGeneratedOperationRequest(
+            tool as GeneratedTool,
+            { customerId: "reseller", assetId: "asset-1", bodyCustomerId: "end-customer" },
+            mockToken
+        );
+
+        expect(makeDoitRequest).toHaveBeenCalledWith(
+            `${DOIT_API_BASE}/customers/v1/customers/reseller/shared-payer-accounts/asset-1`,
+            mockToken,
+            expect.objectContaining({ method: "PATCH", body: { customerId: "end-customer" } })
+        );
     });
 
     it("sends header params as request headers and excludes them from the body", async () => {
