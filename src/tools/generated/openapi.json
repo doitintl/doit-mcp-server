@@ -108980,7 +108980,7 @@
           "Composer Insights (Beta)"
         ],
         "summary": "Snooze Composer recipe results",
-        "description": "Snoozes up to 100 results of one Composer recipe, with a reason and an optional end date. Snoozed results stop counting as active in the Console and the API. Without `until`, they stay snoozed until someone unsnoozes them.\n\n- Every ID in `resultIds` must belong to this recipe and to your customer. If any doesn't, the call returns `404` and changes nothing.\n- Snoozing a result that is already snoozed replaces its reason and end date.\n- Results and savings update right away. Category counts and trends in the Console update after the next scan.\n- Once a recipe has no active results, `totalPotentialSavings` from `GET /insights/v2/recipes` shows the total recorded on its resolved results, so snoozing the last active result may not bring it to 0.\n- You need the Cloud Insights Manager permission and Composer in your plan. Service-account tokens are accepted.\n- Repeating the same call is safe. After a `429` or `503`, wait for `Retry-After` and send it again.\n- There is no dry run, and an unknown query parameter returns `400`. The request body can be up to 64 KiB. Snooze and unsnooze calls share one per-user rate limit.",
+        "description": "Snoozes up to 100 results of one Composer recipe, with a reason and an optional end date. Snoozed results stop counting as active in the Console and the API. Without `until`, they stay snoozed until someone unsnoozes them.\n\n- Every ID in `resultIds` must belong to this recipe and to your customer. If any doesn't, the call returns `404` and changes nothing.\n- Snoozing a result that is already snoozed replaces its reason and end date.\n- Results, savings and category counts update right away. Trends in the Console update after the next scan.\n- Once a recipe has no active results, `totalPotentialSavings` from `GET /insights/v2/recipes` shows the total recorded on its resolved results, so snoozing the last active result may not bring it to 0.\n- You need the Cloud Insights Manager permission and Composer in your plan. Service-account tokens are accepted.\n- After a `429`, wait for `Retry-After` and send it again. After a `503`, the change may already be saved: wait for `Retry-After`, and retry only if you still want it to replace any changes made since.\n- There is no dry run, and an unknown query parameter returns `400`. The request body can be up to 64 KiB. Snooze and unsnooze calls share one per-user rate limit.",
         "operationId": "snoozeComposerRecipeResults",
         "parameters": [
           {
@@ -109029,6 +109029,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 1000,
+                    "pattern": "^[^\\x00]*[^\\s\\x00][^\\x00]*$",
                     "description": "Why the results are snoozed, shown in the Console. From 1 to 1,000 characters, after spaces at the start and end are removed.",
                     "example": "Accepted until the bucket migration is finished."
                   },
@@ -109176,14 +109177,14 @@
                   "type": "https://developer.doit.com/errors/validation_failed",
                   "title": "Validation failed",
                   "status": 400,
-                  "detail": "until must be in the future. Omit it to snooze with no end date.",
+                  "detail": "resultIds must contain 1 to 100 IDs.",
                   "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
                   "code": "validation_failed",
                   "retryable": false,
                   "details": [
                     {
-                      "field": "until",
-                      "issue": "not_in_future"
+                      "field": "resultIds",
+                      "issue": "invalid_item_count"
                     }
                   ]
                 }
@@ -109962,7 +109963,7 @@
           "Composer Insights (Beta)"
         ],
         "summary": "Unsnooze Composer recipe results",
-        "description": "Ends the snooze on up to 100 results of one Composer recipe and clears their reason and end date. Unresolved results count as active again in the Console and the API.\n\n- Every ID in `resultIds` must belong to this recipe and to your customer. If any doesn't, the call returns `404` and changes nothing.\n- IDs of results that aren't snoozed are accepted and stay as they are.\n- Results and savings update right away. Category counts and trends in the Console update after the next scan.\n- You need the Cloud Insights Manager permission and Composer in your plan. Service-account tokens are accepted.\n- Repeating the same call is safe. After a `429` or `503`, wait for `Retry-After` and send it again.\n- There is no dry run, and an unknown query parameter returns `400`. The request body can be up to 64 KiB. Snooze and unsnooze calls share one per-user rate limit.",
+        "description": "Ends the snooze on up to 100 results of one Composer recipe and clears their reason and end date. Unresolved results count as active again in the Console and the API.\n\n- Every ID in `resultIds` must belong to this recipe and to your customer. If any doesn't, the call returns `404` and changes nothing.\n- IDs of results that aren't snoozed are accepted and stay unsnoozed.\n- Results, savings and category counts update right away. Trends in the Console update after the next scan.\n- You need the Cloud Insights Manager permission and Composer in your plan. Service-account tokens are accepted.\n- After a `429`, wait for `Retry-After` and send it again. After a `503`, the change may already be saved: wait for `Retry-After`, and retry only if you still want it to replace any changes made since.\n- There is no dry run, and an unknown query parameter returns `400`. The request body can be up to 64 KiB. Snooze and unsnooze calls share one per-user rate limit.",
         "operationId": "unsnoozeComposerRecipeResults",
         "parameters": [
           {
@@ -110142,14 +110143,14 @@
                   "type": "https://developer.doit.com/errors/validation_failed",
                   "title": "Validation failed",
                   "status": 400,
-                  "detail": "until must be in the future. Omit it to snooze with no end date.",
+                  "detail": "resultIds must contain 1 to 100 IDs.",
                   "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
                   "code": "validation_failed",
                   "retryable": false,
                   "details": [
                     {
-                      "field": "until",
-                      "issue": "not_in_future"
+                      "field": "resultIds",
+                      "issue": "invalid_item_count"
                     }
                   ]
                 }
