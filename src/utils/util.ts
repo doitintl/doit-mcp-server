@@ -635,7 +635,7 @@ export async function makeConsoleRequest<T>(
         requestOptions.body = JSON.stringify(body);
     }
 
-    debugLog("Console API request URL: ", DebugLevel.VERBOSE, requestUrl);
+    debugLog("Sending Console API request", DebugLevel.VERBOSE);
     const response = await doFetch(requestUrl, requestOptions);
 
     if (!response.ok) {
@@ -671,7 +671,7 @@ export async function* makeDoitSSERequest(
     if (tracking?.mcpProtocolVersion) parsedUrl.searchParams.set("mcpProtocolVersion", tracking.mcpProtocolVersion);
 
     const requestUrl = parsedUrl.href;
-    debugLog("SSE request URL:", DebugLevel.VERBOSE, requestUrl);
+    debugLog("Sending SSE request", DebugLevel.VERBOSE);
 
     const headers: Record<string, string> = {
         Authorization: `Bearer ${authToken}`,
