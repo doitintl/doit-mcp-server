@@ -190,7 +190,7 @@
     },
     {
       "name": "Composer Insights (Beta)",
-      "description": "Beta. List Composer recipes and their results, and create new recipes. A recipe evaluates your cloud resources against a set of conditions; each result is a finding on one affected resource, and published recipes surface as proprietary Insights in the Console."
+      "description": "Beta. List Composer recipes and their results, snooze and unsnooze results, and create new recipes. A recipe evaluates your cloud resources against a set of conditions; each result is a finding on one affected resource, and published recipes surface as proprietary Insights in the Console."
     },
     {
       "name": "Cloud Connect",
@@ -108748,6 +108748,1954 @@
                   "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
                   "code": "composer-api.allocation_not_found",
                   "retryable": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/internal_error",
+                  "title": "Internal server error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "internal_error",
+                  "retryable": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable; retry after the indicated delay.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/service_unavailable",
+                  "title": "Service unavailable",
+                  "status": 503,
+                  "detail": "entitlement check temporarily unavailable",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "service_unavailable",
+                  "retryable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insights/v2/recipes/{recipeId}/results/actions/snooze": {
+      "post": {
+        "tags": [
+          "Composer Insights (Beta)"
+        ],
+        "summary": "Snooze Composer recipe results",
+        "description": "Snoozes up to 100 results of one Composer recipe, with a reason and an optional end date. Snoozed results stop counting as active in the Console and the API. Without `until`, they stay snoozed until someone unsnoozes them.\n\n- Every ID in `resultIds` must belong to this recipe and to your customer. If any doesn't, the call returns `404` and changes nothing.\n- Snoozing a result that is already snoozed replaces its reason and end date.\n- Results and savings update right away. Category counts and trends in the Console update after the next scan.\n- Once a recipe has no active results, `totalPotentialSavings` from `GET /insights/v2/recipes` shows the total recorded on its resolved results, so snoozing the last active result may not bring it to 0.\n- You need the Cloud Insights Manager permission and Composer in your plan. Service-account tokens are accepted.\n- Repeating the same call is safe. After a `429` or `503`, wait for `Retry-After` and send it again.\n- There is no dry run, and an unknown query parameter returns `400`. The request body can be up to 64 KiB. Snooze and unsnooze calls share one per-user rate limit.",
+        "operationId": "snoozeComposerRecipeResults",
+        "parameters": [
+          {
+            "name": "recipeId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the Composer recipe the results belong to. Get recipe IDs from `GET /insights/v2/recipes`.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "description": "ID of the Composer recipe the results belong to. Get recipe IDs from `GET /insights/v2/recipes`.",
+              "example": 42
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "The results to snooze, why, and until when. Unknown fields are rejected.",
+                "additionalProperties": false,
+                "required": [
+                  "resultIds",
+                  "reason"
+                ],
+                "properties": {
+                  "resultIds": {
+                    "type": "array",
+                    "description": "IDs of the results to change, from `GET /insights/v2/recipes/{recipeId}/results`. From 1 to 100 IDs, all from the recipe in the path. Duplicates count once.",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1
+                    },
+                    "example": [
+                      1001,
+                      1002
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "description": "Why the results are snoozed, shown in the Console. From 1 to 1,000 characters, after spaces at the start and end are removed.",
+                    "example": "Accepted until the bucket migration is finished."
+                  },
+                  "until": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the snooze ends. Must be a future RFC 3339 date-time with a time zone. Omit it to snooze with no end date; `null` returns `400`.",
+                    "example": "2027-03-31T00:00:00Z"
+                  }
+                }
+              },
+              "example": {
+                "resultIds": [
+                  1001,
+                  1002
+                ],
+                "reason": "Accepted until the bucket migration is finished.",
+                "until": "2027-03-31T00:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK - The results are snoozed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "How many results the call applied to.",
+                  "required": [
+                    "resultCount"
+                  ],
+                  "properties": {
+                    "resultCount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 1,
+                      "description": "Number of distinct results the call applied to, including any that were already in the requested state.",
+                      "example": 2
+                    }
+                  }
+                },
+                "example": {
+                  "resultCount": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected and no results were changed. Codes:\n- `validation_failed`: a field or query parameter is invalid or unknown, or the body is malformed. `details` names the fields that broke a rule.\n- `composer-api.snooze_not_enabled`: snoozing is not available.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/validation_failed",
+                  "title": "Validation failed",
+                  "status": 400,
+                  "detail": "until must be in the future. Omit it to snooze with no end date.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "validation_failed",
+                  "retryable": false,
+                  "details": [
+                    {
+                      "field": "until",
+                      "issue": "not_in_future"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge per RFC 6750.",
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer realm=\"api.doit.com\""
+                }
+              },
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/unauthorized",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "missing or invalid bearer token",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "unauthorized",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated but not authorized to perform this request.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/forbidden",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "caller does not have permission to access this customer's commitments",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "forbidden",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One or more results don't exist, belong to another recipe or aren't yours. No results were changed.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/not_found",
+                  "title": "Not found",
+                  "status": 404,
+                  "detail": "One or more results were not found for this recipe. No results were changed.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "not_found",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 64 KiB.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/composer-api.request_too_large",
+                  "title": "Request body too large",
+                  "status": 413,
+                  "detail": "The request body must be at most 65536 bytes.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "composer-api.request_too_large",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate limit exceeded; retry after the indicated delay.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/rate_limited",
+                  "title": "Rate limit exceeded",
+                  "status": 429,
+                  "detail": "Request rate limit exceeded.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "rate_limited",
+                  "retryable": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/internal_error",
+                  "title": "Internal server error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "internal_error",
+                  "retryable": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable; retry after the indicated delay.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/service_unavailable",
+                  "title": "Service unavailable",
+                  "status": 503,
+                  "detail": "entitlement check temporarily unavailable",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "service_unavailable",
+                  "retryable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insights/v2/recipes/{recipeId}/results/actions/unsnooze": {
+      "post": {
+        "tags": [
+          "Composer Insights (Beta)"
+        ],
+        "summary": "Unsnooze Composer recipe results",
+        "description": "Ends the snooze on up to 100 results of one Composer recipe and clears their reason and end date. Unresolved results count as active again in the Console and the API.\n\n- Every ID in `resultIds` must belong to this recipe and to your customer. If any doesn't, the call returns `404` and changes nothing.\n- IDs of results that aren't snoozed are accepted and stay as they are.\n- Results and savings update right away. Category counts and trends in the Console update after the next scan.\n- You need the Cloud Insights Manager permission and Composer in your plan. Service-account tokens are accepted.\n- Repeating the same call is safe. After a `429` or `503`, wait for `Retry-After` and send it again.\n- There is no dry run, and an unknown query parameter returns `400`. The request body can be up to 64 KiB. Snooze and unsnooze calls share one per-user rate limit.",
+        "operationId": "unsnoozeComposerRecipeResults",
+        "parameters": [
+          {
+            "name": "recipeId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the Composer recipe the results belong to. Get recipe IDs from `GET /insights/v2/recipes`.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "description": "ID of the Composer recipe the results belong to. Get recipe IDs from `GET /insights/v2/recipes`.",
+              "example": 42
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "The results to unsnooze. Unknown fields are rejected.",
+                "additionalProperties": false,
+                "required": [
+                  "resultIds"
+                ],
+                "properties": {
+                  "resultIds": {
+                    "type": "array",
+                    "description": "IDs of the results to change, from `GET /insights/v2/recipes/{recipeId}/results`. From 1 to 100 IDs, all from the recipe in the path. Duplicates count once.",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1
+                    },
+                    "example": [
+                      1001,
+                      1002
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "resultIds": [
+                  1001,
+                  1002
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK - The results are no longer snoozed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "How many results the call applied to.",
+                  "required": [
+                    "resultCount"
+                  ],
+                  "properties": {
+                    "resultCount": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": 1,
+                      "description": "Number of distinct results the call applied to, including any that were already in the requested state.",
+                      "example": 2
+                    }
+                  }
+                },
+                "example": {
+                  "resultCount": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected and no results were changed. Codes:\n- `validation_failed`: a field or query parameter is invalid or unknown, or the body is malformed. `details` names the fields that broke a rule.\n- `composer-api.snooze_not_enabled`: snoozing is not available.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/validation_failed",
+                  "title": "Validation failed",
+                  "status": 400,
+                  "detail": "until must be in the future. Omit it to snooze with no end date.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "validation_failed",
+                  "retryable": false,
+                  "details": [
+                    {
+                      "field": "until",
+                      "issue": "not_in_future"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge per RFC 6750.",
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer realm=\"api.doit.com\""
+                }
+              },
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/unauthorized",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "missing or invalid bearer token",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "unauthorized",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated but not authorized to perform this request.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/forbidden",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "caller does not have permission to access this customer's commitments",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "forbidden",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One or more results don't exist, belong to another recipe or aren't yours. No results were changed.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/not_found",
+                  "title": "Not found",
+                  "status": 404,
+                  "detail": "One or more results were not found for this recipe. No results were changed.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "not_found",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 64 KiB.",
+            "headers": {
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/composer-api.request_too_large",
+                  "title": "Request body too large",
+                  "status": 413,
+                  "detail": "The request body must be at most 65536 bytes.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "composer-api.request_too_large",
+                  "retryable": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate limit exceeded; retry after the indicated delay.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "Request-Id": {
+                "description": "DoiT request identifier for support and log correlation. Format `req_<ULID>`.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$",
+                  "example": "req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                }
+              },
+              "Content-Language": {
+                "description": "Language of the response body. Always `en` for this API.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "en"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "retryable"
+                  ],
+                  "additionalProperties": true,
+                  "description": "RFC 9457 Problem Details — standard DoiT error envelope for all non-2xx responses.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://developer.doit.com/errors/not_found"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Resource not found"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 404
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "customer not found"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^([a-z][a-z0-9_]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9_]*)$",
+                      "example": "not_found"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "issue"
+                        ],
+                        "properties": {
+                          "issue": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          "field": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "docsUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "type": "https://developer.doit.com/errors/rate_limited",
+                  "title": "Rate limit exceeded",
+                  "status": 429,
+                  "detail": "Request rate limit exceeded.",
+                  "instance": "https://api.doit.com/requests/req_01HX9P2KQVJ8Z3M4T5N6V7W8Y9",
+                  "code": "rate_limited",
+                  "retryable": true
                 }
               }
             }
