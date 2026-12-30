@@ -637,9 +637,13 @@ describe("tools/list handler", () => {
         const handler = setRequestHandlerMock.mock.calls.find((call) => call[0] === "tools/list")?.[1];
         const { tools } = await handler({}, legacyCtx);
         // Generated from upstream OpenAPI descriptions that say "Agents should present consentUrl …
-        // and poll" and "call again after a few seconds". The fix belongs in the spec; remove each
-        // entry once the snapshot is refreshed from a spec without that wording.
-        const upstreamSpecExceptions = new Set(["create_signup_request", "get_datahub_invoice_import"]);
+        // and poll", "call again after a few seconds" and "Ask the user to confirm". The fix belongs
+        // in the spec; remove each entry once the snapshot is refreshed from a spec without that wording.
+        const upstreamSpecExceptions = new Set([
+            "create_signup_request",
+            "get_datahub_invoice_import",
+            "delete_attribute_attribution_set",
+        ]);
         // The shared sparse-fieldset `fields` parameter says the server "ALWAYS returns" `id` and
         // `etag`: a statement about the response, not an instruction, but capitalised. Remove each
         // path once the spec lowercases it.
@@ -665,13 +669,15 @@ describe("tools/list handler", () => {
         const { tools } = await handler({}, legacyCtx);
         const listed = [...tools, changeCustomerTool];
         const names = new Set(listed.map((tool: { name: string }) => tool.name));
-        // Tool-shaped words that are not tools: a column name in the DataHub export description, and
-        // API error codes that the custom metric and DataHub invoice import descriptions document.
+        // Tool-shaped words that are not tools: a column name in the DataHub export description, API
+        // error codes that the custom metric and DataHub invoice import descriptions document, and an
+        // attribution rule action.
         const notToolNames = new Set([
             "export_time",
             "delete_blocked_by_dependencies",
             "import_in_progress",
             "import_partially_written",
+            "set_to",
         ]);
         const toolLike =
             /\b(?:list|get|create|update|delete|run|search|find|send|trigger|refine|build|export|import|test_run|set|assign|invite|validate|ask|confirm|change|post)_[a-z0-9_]+\b/g;
