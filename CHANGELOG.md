@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.2.1 (2026-12-30)
+
+**Full diff:** [`v7.2.0...v7.2.1`](../../compare/v7.2.0...v7.2.1)
+
+### Bug Fixes
+
+- fix(generated): send body fields that share a name with a parameter (`be56307`)
+
+### Other Changes
+
+- test: allow new API spec wording so the snapshot refresh passes (`60bfdef`)
 ## v7.2.0 (2026-12-30)
 
 **Full diff:** [`v7.1.0...v7.2.0`](../../compare/v7.1.0...v7.2.0)
