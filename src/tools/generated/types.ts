@@ -19,6 +19,8 @@ export type OperationMetadata = {
     multipartFileFields: string[];
     /** Body fields exposed under another argument name (see bodyFields.ts): argument name to API name. */
     renamedBodyFields?: Record<string, string>;
+    /** Result text when the API succeeds with an empty body (see overrides.ts). */
+    emptyResponseText?: string;
 };
 
 export type GeneratedTool = {

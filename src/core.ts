@@ -43,14 +43,8 @@ export {
     updateAllocationTool,
 } from "./tools/allocations.js";
 export {
-    CreateAnnotationArgumentsSchema,
-    createAnnotationTool,
     GetAnnotationArgumentsSchema,
     getAnnotationTool,
-    ListAnnotationsArgumentsSchema,
-    listAnnotationsTool,
-    UpdateAnnotationArgumentsSchema,
-    updateAnnotationTool,
 } from "./tools/annotations.js";
 export {
     AnomaliesArgumentsSchema,
@@ -130,14 +124,8 @@ export { SendDatahubEventsArgumentsSchema, sendDatahubEventsTool } from "./tools
 export { DimensionArgumentsSchema, dimensionTool } from "./tools/dimension.js";
 export { DimensionsArgumentsSchema, dimensionsTool } from "./tools/dimensions.js";
 export {
-    CreateFolderArgumentsSchema,
-    createFolderTool,
     GetFolderArgumentsSchema,
     getFolderTool,
-    ListFoldersArgumentsSchema,
-    listFoldersTool,
-    UpdateFolderArgumentsSchema,
-    updateFolderTool,
 } from "./tools/folders.js";
 export { generateTools } from "./tools/generated/generateTools.js";
 export type { GeneratedTool } from "./tools/generated/types.js";
@@ -161,18 +149,8 @@ export {
     listInvoicesTool,
 } from "./tools/invoices.js";
 export {
-    AssignObjectsToLabelArgumentsSchema,
-    assignObjectsToLabelTool,
-    CreateLabelArgumentsSchema,
-    createLabelTool,
     GetLabelArgumentsSchema,
-    GetLabelAssignmentsArgumentsSchema,
-    getLabelAssignmentsTool,
     getLabelTool,
-    ListLabelsArgumentsSchema,
-    listLabelsTool,
-    UpdateLabelArgumentsSchema,
-    updateLabelTool,
 } from "./tools/labels.js";
 export { ListOrganizationsArgumentsSchema, listOrganizationsTool } from "./tools/organizations.js";
 export { CloudOverviewArgumentsSchema, cloudOverviewTool } from "./tools/overview.js";

@@ -89,8 +89,8 @@ try {
   assert((await call('get_label_assignments',{id:label.id})).assignments.some(a=>a.objectId===note.id));
   await call('assign_objects_to_label',{id:label.id,remove:[{objectId:note.id,objectType:'annotation'}]});
   assert(!(await call('get_label_assignments',{id:label.id})).assignments.some(a=>a.objectId===note.id));
-  for(const sortBy of ['id','content','timestamp']) { const page=await call('list_annotations',{maxResults:'1',sortBy,filter:`content:${saved.content}`});assert.equal(page.annotations[0]?.id,note.id); }
-  const wrongCase=await call('list_annotations',{maxResults:'1',filter:`content:${saved.content.toUpperCase()}`});assert.equal(wrongCase.annotations.length,0);
+  for(const sortBy of ['id','content','timestamp']) { const page=await call('list_annotations',{maxResults:1,sortBy,filter:`content:${saved.content}`});assert.equal(page.annotations[0]?.id,note.id); }
+  const wrongCase=await call('list_annotations',{maxResults:1,filter:`content:${saved.content.toUpperCase()}`});assert.equal(wrongCase.annotations.length,0);
  });
  await check('folder description clearing, omitted parent and owned-resource move',async()=>{
   const parent=await create('folder','create_folder',{name:`${prefix}-parent`,description:'Parent'});

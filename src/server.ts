@@ -30,12 +30,7 @@ import {
     handleListAllocationsRequest,
     handleUpdateAllocationRequest,
 } from "./tools/allocations.js";
-import {
-    handleCreateAnnotationRequest,
-    handleGetAnnotationRequest,
-    handleListAnnotationsRequest,
-    handleUpdateAnnotationRequest,
-} from "./tools/annotations.js";
+import { handleGetAnnotationRequest } from "./tools/annotations.js";
 import { handleAnomaliesRequest, handleAnomalyRequest } from "./tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "./tools/assets.js";
 import { handleAskAvaSyncRequest } from "./tools/ava.js";
@@ -71,23 +66,11 @@ import {
 import { handleSendDatahubEventsRequest } from "./tools/datahubEvents.js";
 import { handleDimensionRequest } from "./tools/dimension.js";
 import { handleDimensionsRequest } from "./tools/dimensions.js";
-import {
-    handleCreateFolderRequest,
-    handleGetFolderRequest,
-    handleListFoldersRequest,
-    handleUpdateFolderRequest,
-} from "./tools/folders.js";
+import { handleGetFolderRequest } from "./tools/folders.js";
 import { generatedTools, generatedToolsByName } from "./tools/generated/registry.js";
 import { HAND_WRITTEN_TOOLS } from "./tools/handWrittenTools.js";
 import { handleGetInvoiceRequest, handleListInvoicesRequest } from "./tools/invoices.js";
-import {
-    handleAssignObjectsToLabelRequest,
-    handleCreateLabelRequest,
-    handleGetLabelAssignmentsRequest,
-    handleGetLabelRequest,
-    handleListLabelsRequest,
-    handleUpdateLabelRequest,
-} from "./tools/labels.js";
+import { handleGetLabelRequest } from "./tools/labels.js";
 import { handleListOrganizationsRequest } from "./tools/organizations.js";
 import { handleGetResourcePermissionsRequest, handleUpdateResourcePermissionsRequest } from "./tools/permissions.js";
 import { handleListPlatformsRequest } from "./tools/platforms.js";
@@ -355,17 +338,13 @@ export {
     handleAnomaliesRequest,
     handleAnomalyRequest,
     handleAskAvaSyncRequest,
-    handleAssignObjectsToLabelRequest,
     handleBuildCloudflowRequest,
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
     handleCreateAlertRequest,
     handleCreateAllocationRequest,
-    handleCreateAnnotationRequest,
     handleCreateBudgetRequest,
     handleCreateCloudFlowConnectionRequest,
-    handleCreateFolderRequest,
-    handleCreateLabelRequest,
     handleCreateReportRequest,
     handleCreateTicketCommentRequest,
     handleCreateTicketRequest,
@@ -386,7 +365,6 @@ export {
     handleGetDatahubDatasetRequest,
     handleGetFolderRequest,
     handleGetInvoiceRequest,
-    handleGetLabelAssignmentsRequest,
     handleGetLabelRequest,
     handleGetReportResultsRequest,
     handleGetResourcePermissionsRequest,
@@ -396,15 +374,12 @@ export {
     handleListAccountTeamRequest,
     handleListAlertsRequest,
     handleListAllocationsRequest,
-    handleListAnnotationsRequest,
     handleListAssetsRequest,
     handleListBudgetsRequest,
     handleListCloudDiagramActivityGroupsRequest,
     handleListCloudDiagramNodeActivitiesRequest,
     handleListDatahubDatasetsRequest,
-    handleListFoldersRequest,
     handleListInvoicesRequest,
-    handleListLabelsRequest,
     handleListOrganizationsRequest,
     handleListPlatformsRequest,
     handleListProductsRequest,
@@ -423,12 +398,9 @@ export {
     handleTriggerCloudFlowRequest,
     handleUpdateAlertRequest,
     handleUpdateAllocationRequest,
-    handleUpdateAnnotationRequest,
     handleUpdateBudgetRequest,
     handleUpdateCloudFlowConnectionRequest,
     handleUpdateDatahubDatasetRequest,
-    handleUpdateFolderRequest,
-    handleUpdateLabelRequest,
     handleUpdateReportRequest,
     handleUpdateResourcePermissionsRequest,
     handleUpdateThemeRequest,

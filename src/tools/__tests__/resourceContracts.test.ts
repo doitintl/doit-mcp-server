@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeDoitRequest } from "../../utils/util.js";
 import * as allocations from "../allocations.js";
-import * as annotations from "../annotations.js";
 import * as themes from "../themes.js";
 
 vi.mock("../../utils/util.js", async (importOriginal) => ({
@@ -10,29 +9,6 @@ vi.mock("../../utils/util.js", async (importOriginal) => ({
 }));
 const request = vi.mocked(makeDoitRequest);
 beforeEach(() => request.mockReset());
-
-describe("annotation regressions", () => {
-    it.each(["timeCreated", "timeModified", "createTime", "updateTime"])("rejects nonfunctional sort %s", (sortBy) => {
-        expect(annotations.ListAnnotationsArgumentsSchema.safeParse({ sortBy }).success).toBe(false);
-    });
-    it.each([
-        ["2026-01-15T01:00:00.123+01:00", true],
-        ["2026-01-15T00:00Z", false],
-        ["2026-01-15T00:00:00", false],
-    ])("supports RFC 3339 offsets without accepting incomplete timestamps: %s", (timestamp, valid) => {
-        for (const schema of [
-            annotations.CreateAnnotationArgumentsSchema,
-            annotations.UpdateAnnotationArgumentsSchema,
-        ]) {
-            expect(schema.safeParse({ id: "a", content: "Note", timestamp }).success).toBe(valid);
-        }
-    });
-    it("rejects empty content even when an update includes other fields", async () => {
-        const result = await annotations.handleUpdateAnnotationRequest({ id: "a", content: "", labels: [] }, "token");
-        expect(result.isError).toBe(true);
-        expect(request).not.toHaveBeenCalled();
-    });
-});
 
 describe("theme contract boundaries", () => {
     it("accepts all supported hex formats and both palette size boundaries", () => {

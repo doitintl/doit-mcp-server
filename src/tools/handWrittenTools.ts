@@ -2,7 +2,7 @@ import { needsResultPageToken, withResultPageTokenInputSchema } from "../utils/r
 import { listAccountTeamTool } from "./accountTeam.js";
 import { createAlertTool, getAlertTool, listAlertsTool, updateAlertTool } from "./alerts.js";
 import { createAllocationTool, getAllocationTool, listAllocationsTool, updateAllocationTool } from "./allocations.js";
-import { createAnnotationTool, getAnnotationTool, listAnnotationsTool, updateAnnotationTool } from "./annotations.js";
+import { getAnnotationTool } from "./annotations.js";
 import { anomaliesTool, anomalyTool } from "./anomalies.js";
 import { getAssetTool, listAssetsTool } from "./assets.js";
 import { askAvaSyncTool } from "./ava.js";
@@ -31,7 +31,7 @@ import { getDatahubDatasetTool, listDatahubDatasetsTool, updateDatahubDatasetToo
 import { sendDatahubEventsTool } from "./datahubEvents.js";
 import { dimensionTool } from "./dimension.js";
 import { dimensionsTool } from "./dimensions.js";
-import { createFolderTool, getFolderTool, listFoldersTool, updateFolderTool } from "./folders.js";
+import { getFolderTool } from "./folders.js";
 import {
     getInsightResourcesTool,
     getInsightTool,
@@ -40,14 +40,7 @@ import {
     updateInsightStatusTool,
 } from "./insights.js";
 import { getInvoiceTool, listInvoicesTool } from "./invoices.js";
-import {
-    assignObjectsToLabelTool,
-    createLabelTool,
-    getLabelAssignmentsTool,
-    getLabelTool,
-    listLabelsTool,
-    updateLabelTool,
-} from "./labels.js";
+import { getLabelTool } from "./labels.js";
 import { listOrganizationsTool } from "./organizations.js";
 import { cloudOverviewTool } from "./overview.js";
 import { getResourcePermissionsTool, updateResourcePermissionsTool } from "./permissions.js";
@@ -137,16 +130,8 @@ export const RAW_HAND_WRITTEN_TOOLS: HandWrittenTool[] = [
     inviteUserTool,
     listRolesTool,
     listProductsTool,
-    listLabelsTool,
     getLabelTool,
-    createLabelTool,
-    updateLabelTool,
-    getLabelAssignmentsTool,
-    assignObjectsToLabelTool,
-    listFoldersTool,
     getFolderTool,
-    createFolderTool,
-    updateFolderTool,
     listThemesTool,
     getThemeTool,
     getActiveThemeTool,
@@ -168,10 +153,7 @@ export const RAW_HAND_WRITTEN_TOOLS: HandWrittenTool[] = [
     getBudgetTool,
     createBudgetTool,
     updateBudgetTool,
-    listAnnotationsTool,
     getAnnotationTool,
-    createAnnotationTool,
-    updateAnnotationTool,
     listAccountTeamTool,
     getResourcePermissionsTool,
     updateResourcePermissionsTool,

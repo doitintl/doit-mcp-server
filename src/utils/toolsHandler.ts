@@ -12,12 +12,7 @@ import {
     handleListAllocationsRequest,
     handleUpdateAllocationRequest,
 } from "../tools/allocations.js";
-import {
-    handleCreateAnnotationRequest,
-    handleGetAnnotationRequest,
-    handleListAnnotationsRequest,
-    handleUpdateAnnotationRequest,
-} from "../tools/annotations.js";
+import { handleGetAnnotationRequest } from "../tools/annotations.js";
 import { handleAnomaliesRequest, handleAnomalyRequest } from "../tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "../tools/assets.js";
 import { handleAskAvaSyncRequest } from "../tools/ava.js";
@@ -59,12 +54,7 @@ import {
 import { handleSendDatahubEventsRequest } from "../tools/datahubEvents.js";
 import { handleDimensionRequest } from "../tools/dimension.js";
 import { handleDimensionsRequest } from "../tools/dimensions.js";
-import {
-    handleCreateFolderRequest,
-    handleGetFolderRequest,
-    handleListFoldersRequest,
-    handleUpdateFolderRequest,
-} from "../tools/folders.js";
+import { handleGetFolderRequest } from "../tools/folders.js";
 import { handleGeneratedOperationRequest } from "../tools/generated/callOperation.js";
 import type { GeneratedTool } from "../tools/generated/types.js";
 import { HAND_WRITTEN_TOOLS, RESULT_PAGED_TOOLS } from "../tools/handWrittenTools.js";
@@ -76,14 +66,7 @@ import {
     handleUpdateInsightStatusRequest,
 } from "../tools/insights.js";
 import { handleGetInvoiceRequest, handleListInvoicesRequest } from "../tools/invoices.js";
-import {
-    handleAssignObjectsToLabelRequest,
-    handleCreateLabelRequest,
-    handleGetLabelAssignmentsRequest,
-    handleGetLabelRequest,
-    handleListLabelsRequest,
-    handleUpdateLabelRequest,
-} from "../tools/labels.js";
+import { handleGetLabelRequest } from "../tools/labels.js";
 import { handleListOrganizationsRequest } from "../tools/organizations.js";
 import { handleCloudOverviewRequest } from "../tools/overview.js";
 import { handleGetResourcePermissionsRequest, handleUpdateResourcePermissionsRequest } from "../tools/permissions.js";
@@ -554,35 +537,11 @@ async function runOriginalDispatch(
         case "list_products":
             result = await handleListProductsRequest(args, token);
             break;
-        case "list_labels":
-            result = await handleListLabelsRequest(args, token);
-            break;
         case "get_label":
             result = await handleGetLabelRequest(args, token);
             break;
-        case "create_label":
-            result = await handleCreateLabelRequest(args, token);
-            break;
-        case "update_label":
-            result = await handleUpdateLabelRequest(args, token);
-            break;
-        case "get_label_assignments":
-            result = await handleGetLabelAssignmentsRequest(args, token);
-            break;
-        case "assign_objects_to_label":
-            result = await handleAssignObjectsToLabelRequest(args, token);
-            break;
-        case "list_folders":
-            result = await handleListFoldersRequest(args, token);
-            break;
         case "get_folder":
             result = await handleGetFolderRequest(args, token);
-            break;
-        case "create_folder":
-            result = await handleCreateFolderRequest(args, token);
-            break;
-        case "update_folder":
-            result = await handleUpdateFolderRequest(args, token);
             break;
         case "list_themes":
             result = await handleListThemesRequest(args, token);
@@ -647,17 +606,8 @@ async function runOriginalDispatch(
         case "update_budget":
             result = await handleUpdateBudgetRequest(args, token);
             break;
-        case "list_annotations":
-            result = await handleListAnnotationsRequest(args, token);
-            break;
         case "get_annotation":
             result = await handleGetAnnotationRequest(args, token);
-            break;
-        case "create_annotation":
-            result = await handleCreateAnnotationRequest(args, token);
-            break;
-        case "update_annotation":
-            result = await handleUpdateAnnotationRequest(args, token);
             break;
         case "ask_ava_sync":
             result = await handleAskAvaSyncRequest(args, token);

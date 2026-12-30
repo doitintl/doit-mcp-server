@@ -132,12 +132,7 @@ vi.mock(import("../tools/roles.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/labels.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListLabelsRequest: vi.fn(),
     handleGetLabelRequest: vi.fn(),
-    handleCreateLabelRequest: vi.fn(),
-    handleUpdateLabelRequest: vi.fn(),
-    handleGetLabelAssignmentsRequest: vi.fn(),
-    handleAssignObjectsToLabelRequest: vi.fn(),
 }));
 vi.mock(import("../tools/datahubDatasets.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -162,10 +157,7 @@ vi.mock(import("../tools/budgets.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/annotations.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListAnnotationsRequest: vi.fn(),
     handleGetAnnotationRequest: vi.fn(),
-    handleCreateAnnotationRequest: vi.fn(),
-    handleUpdateAnnotationRequest: vi.fn(),
 }));
 vi.mock(import("../utils/util.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -197,11 +189,9 @@ import {
     handleAnomaliesRequest,
     handleAnomalyRequest,
     handleAskAvaSyncRequest,
-    handleAssignObjectsToLabelRequest,
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
     handleCreateAllocationRequest,
-    handleCreateLabelRequest,
     handleCreateTicketCommentRequest,
     handleCreateTicketRequest,
     handleDimensionRequest,
@@ -212,7 +202,6 @@ import {
     handleGetAssetRequest,
     handleGetDatahubDatasetRequest,
     handleGetInvoiceRequest,
-    handleGetLabelAssignmentsRequest,
     handleGetReportResultsRequest,
     handleGetTicketRequest,
     handleListAlertsRequest,
@@ -228,7 +217,6 @@ import {
     handleTriggerCloudFlowRequest,
     handleUpdateAllocationRequest,
     handleUpdateDatahubDatasetRequest,
-    handleUpdateLabelRequest,
     handleUpdateReportRequest,
     handleValidateUserRequest,
 } from "../server.js";
@@ -240,12 +228,7 @@ import {
     listAllocationsTool,
     updateAllocationTool,
 } from "../tools/allocations.js";
-import {
-    createAnnotationTool,
-    getAnnotationTool,
-    listAnnotationsTool,
-    updateAnnotationTool,
-} from "../tools/annotations.js";
+import { getAnnotationTool } from "../tools/annotations.js";
 import { anomaliesTool, anomalyTool } from "../tools/anomalies.js";
 import { getAssetTool, listAssetsTool } from "../tools/assets.js";
 import { askAvaSyncTool } from "../tools/ava.js";
@@ -275,7 +258,7 @@ import { getDatahubDatasetTool, listDatahubDatasetsTool, updateDatahubDatasetToo
 import { sendDatahubEventsTool } from "../tools/datahubEvents.js";
 import { dimensionTool } from "../tools/dimension.js";
 import { dimensionsTool } from "../tools/dimensions.js";
-import { createFolderTool, getFolderTool, listFoldersTool, updateFolderTool } from "../tools/folders.js";
+import { getFolderTool } from "../tools/folders.js";
 import { generatedTools } from "../tools/generated/registry.js";
 import {
     getInsightResourcesTool,
@@ -285,14 +268,7 @@ import {
     updateInsightStatusTool,
 } from "../tools/insights.js";
 import { getInvoiceTool, listInvoicesTool } from "../tools/invoices.js";
-import {
-    assignObjectsToLabelTool,
-    createLabelTool,
-    getLabelAssignmentsTool,
-    getLabelTool,
-    listLabelsTool,
-    updateLabelTool,
-} from "../tools/labels.js";
+import { getLabelTool } from "../tools/labels.js";
 import { listOrganizationsTool } from "../tools/organizations.js";
 import { cloudOverviewTool } from "../tools/overview.js";
 import { getResourcePermissionsTool, updateResourcePermissionsTool } from "../tools/permissions.js";
@@ -519,16 +495,8 @@ describe("tools/list handler", () => {
                 inviteUserTool,
                 listRolesTool,
                 listProductsTool,
-                listLabelsTool,
                 getLabelTool,
-                createLabelTool,
-                updateLabelTool,
-                getLabelAssignmentsTool,
-                assignObjectsToLabelTool,
-                listFoldersTool,
                 getFolderTool,
-                createFolderTool,
-                updateFolderTool,
                 listThemesTool,
                 getThemeTool,
                 getActiveThemeTool,
@@ -550,10 +518,7 @@ describe("tools/list handler", () => {
                 getBudgetTool,
                 createBudgetTool,
                 updateBudgetTool,
-                listAnnotationsTool,
                 getAnnotationTool,
-                createAnnotationTool,
-                updateAnnotationTool,
                 listAccountTeamTool,
                 getResourcePermissionsTool,
                 updateResourcePermissionsTool,
@@ -1181,15 +1146,6 @@ describe("tools/call handler", () => {
         ["get_asset", "get_asset", { id: "asset-123" }, handleGetAssetRequest],
         ["list_alerts", "list_alerts", { sortBy: "name", sortOrder: "asc" }, handleListAlertsRequest],
         ["get_alert", "get_alert", { id: "alert-123" }, handleGetAlertRequest],
-        ["create_label", "create_label", { name: "Test", color: "blue" }, handleCreateLabelRequest],
-        ["update_label", "update_label", { id: "label-1", name: "Updated" }, handleUpdateLabelRequest],
-        ["get_label_assignments", "get_label_assignments", { id: "label-1" }, handleGetLabelAssignmentsRequest],
-        [
-            "assign_objects_to_label",
-            "assign_objects_to_label",
-            { id: "label-1", add: [{ objectId: "report-1", objectType: "report" }] },
-            handleAssignObjectsToLabelRequest,
-        ],
         ["list_datahub_datasets", "list_datahub_datasets", {}, handleListDatahubDatasetsRequest],
         ["get_datahub_dataset", "get_datahub_dataset", { name: "My Custom Dataset" }, handleGetDatahubDatasetRequest],
         [

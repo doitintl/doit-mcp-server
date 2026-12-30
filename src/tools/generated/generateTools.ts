@@ -271,6 +271,9 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
             if (override?.responsePageTokenHeader) {
                 metadata.responsePageTokenHeader = override.responsePageTokenHeader;
             }
+            if (override?.emptyResponseText) {
+                metadata.emptyResponseText = override.emptyResponseText;
+            }
             if (override?.queryDefaults) {
                 metadata.queryDefaults = override.queryDefaults;
             }

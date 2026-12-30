@@ -121,6 +121,7 @@ export async function handleGeneratedOperationRequest(tool: GeneratedTool, args:
         if (data === null) {
             return createErrorResponse(`Failed to call ${metadata.method.toUpperCase()} ${metadata.pathTemplate}`);
         }
+        if (data === "" && metadata.emptyResponseText) return createSuccessResponse(metadata.emptyResponseText);
         return createSuccessResponse(metadata.responsePageTokenHeader ? JSON.stringify({ data, pageToken }) : data);
     } catch (error) {
         if (error instanceof z.ZodError) {

@@ -25,16 +25,16 @@ transport.stderr?.on("data", (chunk) => { stderr += chunk.toString(); });
 const textOf = (result) => result.content?.find((item) => item.type === "text")?.text ?? "";
 try {
     await client.connect(transport);
-    const invalid = await client.callTool({ name: "list_labels", arguments: { maxResults: "1", filter: "invalid_read_filter:validation" } });
+    const invalid = await client.callTool({ name: "list_labels", arguments: { maxResults: 1, filter: "invalid_read_filter:validation" } });
     const reason = textOf(invalid);
     assert.equal(invalid.isError, true, "Invalid filter must be an MCP tool error.");
     assert.ok(/^HTTP 400: /i.test(reason), "Invalid filter must preserve HTTP 400.");
     assert.ok(/filter/i.test(reason), "Invalid filter must preserve an actionable API filter reason.");
     assert.ok(!reason.includes(key), "The API key must never appear in a tool error.");
     // The invalid input is synthetic; no customer response data is printed.
-    console.log(JSON.stringify({ tool: "list_labels", input: { maxResults: "1", filter: "invalid_read_filter:validation" }, isError: true, reason }));
+    console.log(JSON.stringify({ tool: "list_labels", input: { maxResults: 1, filter: "invalid_read_filter:validation" }, isError: true, reason }));
 
-    const success = await client.callTool({ name: "list_labels", arguments: { maxResults: "1" } });
+    const success = await client.callTool({ name: "list_labels", arguments: { maxResults: 1 } });
     assert.ok(!success.isError, "The bounded successful read must remain successful.");
     const data = JSON.parse(textOf(success));
     assert.ok(Array.isArray(data.labels), "Successful read must return the labels collection.");
@@ -44,7 +44,7 @@ try {
     for (const label of data.labels) {
         if (label.name) assert.ok(!stderr.includes(label.name), "Customer response data must not appear on stderr.");
     }
-    console.log(JSON.stringify({ tool: "list_labels", input: { maxResults: "1" }, isError: false, assertions: ["labels array", "at most one item", "credential and response-data log checks passed"], customerData: "omitted" }));
+    console.log(JSON.stringify({ tool: "list_labels", input: { maxResults: 1 }, isError: false, assertions: ["labels array", "at most one item", "credential and response-data log checks passed"], customerData: "omitted" }));
 } finally {
     await client.close();
 }
