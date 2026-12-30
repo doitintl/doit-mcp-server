@@ -23,12 +23,19 @@ export type ToolOverride = {
     resultPaged?: true;
     /** Result text when the API succeeds with an empty body, which would otherwise be an empty result. */
     emptyResponseText?: string;
+    /**
+     * Argument names this tool used to accept, mapped to the spec's names. A call that still sends
+     * an old name is rejected instead of running without it (see withRenamedFields).
+     */
+    renamedFields?: Record<string, string>;
     /** Require two-step server-side approval for non-DELETE operations (or opt out). */
     approvalGated?: boolean;
     isDryRun?: (args: Record<string, unknown>) => boolean;
     approvalLabel?: string;
     approvalWarning?: (args: Record<string, unknown>) => string | undefined;
 };
+
+const RENAMED_ALLOCATION_FIELDS = { inverse_selection: "inverse", include_null: "includeNull" };
 
 /**
  * MCP-specific overrides, keyed by the snake_cased tool name
@@ -41,6 +48,17 @@ export type ToolOverride = {
  * operation upstream fails the build instead of silently dropping the guidance.
  */
 export const toolOverrides: Record<string, ToolOverride> = {
+    list_reports: { renamedFields: { name: "nameContains" } },
+    list_budgets: { renamedFields: { name: "nameContains" } },
+    list_allocations: { renamedFields: { name: "nameContains" } },
+    // The API's default page of 50 cuts the dimension list short for callers that read one page.
+    list_dimensions: {
+        queryDefaults: { maxResults: 200 },
+        descriptionSuffix:
+            "This tool requests 200 dimensions per page unless maxResults is set (the API's own default is 50).",
+    },
+    create_allocation: { renamedFields: RENAMED_ALLOCATION_FIELDS },
+    update_allocation: { renamedFields: RENAMED_ALLOCATION_FIELDS },
     export_datahub_dataset_records: {
         responsePageTokenHeader: "X-Next-Page-Token",
         descriptionSuffix:

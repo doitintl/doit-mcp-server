@@ -5,8 +5,6 @@ import {
     ALERT_SCOPE_MODE_VALUES,
     ALERT_SCOPE_TYPE_VALUES,
     ALERT_TIME_INTERVAL_VALUES,
-    ALERTS_SORT_BY_VALUES,
-    ALERTS_SORT_ORDER_VALUES,
 } from "../types/alerts.js";
 import { CURRENCY_VALUES } from "../types/budgets.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
@@ -22,52 +20,6 @@ import {
 } from "../utils/util.js";
 
 export const ALERTS_BASE_URL = `${DOIT_API_BASE}/analytics/v1/alerts`;
-const DEFAULT_LIST_ALERTS_MAX_RESULTS = 40;
-
-// Schema definitions
-export const ListAlertsArgumentsSchema = z.object({
-    sortBy: z.enum(ALERTS_SORT_BY_VALUES).optional().describe("A field by which the results will be sorted."),
-    sortOrder: z
-        .enum(ALERTS_SORT_ORDER_VALUES)
-        .optional()
-        .describe("Sort order: ascending (asc) or descending (desc)."),
-    maxResults: z
-        .string()
-        .optional()
-        .describe(
-            "Maximum results per page. Tool default 40; valid range 1–500. Out-of-range values fall back to 50 at the API."
-        ),
-    pageToken: z
-        .string()
-        .optional()
-        .describe("Page token returned by a previous call to request the next page of results."),
-    filter: z
-        .string()
-        .optional()
-        .describe(
-            "Exact, case-sensitive filters: owner (email) or name. Use key:value and join distinct keys with | (AND). Repeated keys are rejected. Example: owner:user@example.com|name:Daily costs."
-        ),
-});
-
-// Tool metadata
-export const listAlertsTool = {
-    name: "list_alerts",
-    title: "List alerts",
-    coversEndpoint: "get:/analytics/v1/alerts",
-    description:
-        "Use this when the user wants to see their cost alerts or check alert configurations. Returns a paginated list of alerts. Do NOT use this for anomaly detection (use get_anomalies) or budget tracking (use list_budgets).",
-    inputSchema: zodToMcpInputSchema(ListAlertsArgumentsSchema),
-    annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Loading alerts...",
-        "openai/toolInvocation/invoked": "Alerts loaded",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data"] }],
-};
 
 // Schema and metadata for get alert
 export const GetAlertArgumentsSchema = z
@@ -134,53 +86,6 @@ export async function handleGetAlertRequest(args: any, token: string) {
             return createErrorResponse(formatZodError(error));
         }
         return handleGeneralError(error, "handling get alert request");
-    }
-}
-
-// Handle list alerts request
-export async function handleListAlertsRequest(args: any, token: string) {
-    try {
-        const { sortBy, sortOrder, maxResults, pageToken, filter } = ListAlertsArgumentsSchema.parse(args);
-        const maxResultsValue = maxResults ? parseInt(maxResults, 10) : DEFAULT_LIST_ALERTS_MAX_RESULTS;
-        const { customerContext } = args;
-
-        const params = new URLSearchParams({
-            maxResults: maxResultsValue.toString(),
-        });
-        if (sortBy) params.append("sortBy", sortBy);
-        if (sortOrder) params.append("sortOrder", sortOrder);
-        if (pageToken) params.append("pageToken", pageToken);
-        if (filter) params.append("filter", filter);
-
-        const alertsUrl = params.toString() ? `${ALERTS_BASE_URL}?${params.toString()}` : ALERTS_BASE_URL;
-
-        try {
-            const alertsData = await makeDoitRequest<AlertsResponse>(alertsUrl, token, {
-                method: "GET",
-                customerContext,
-            });
-
-            if (!alertsData) {
-                return createErrorResponse("Failed to retrieve list of alerts from the API");
-            }
-
-            const alerts = alertsData.alerts || [];
-
-            const responseData = {
-                ...(alertsData.pageToken !== undefined && { pageToken: alertsData.pageToken }),
-                rowCount: alertsData.rowCount || 0,
-                alerts,
-            };
-
-            return createSuccessResponse(JSON.stringify(responseData, null, 2));
-        } catch (error) {
-            return handleGeneralError(error, "calling list alerts API");
-        }
-    } catch (error) {
-        if (error instanceof z.ZodError) {
-            return createErrorResponse(formatZodError(error));
-        }
-        return handleGeneralError(error, "handling list alerts request");
     }
 }
 

@@ -1,5 +1,6 @@
 import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
+import { generatedToolsByName } from "../../../src/tools/generated/registry.js";
 import { executeToolHandler } from "../../../src/utils/toolsHandler.js";
 import { createTestClient, getTextContent } from "../helpers.js";
 import { mswServer } from "../setup.js";
@@ -199,8 +200,13 @@ describe("customer context through shared tool dispatch", () => {
             { resourceResults: [], rowCount: 0 },
         ],
         ["get_anomaly", { id: "test" }, "/anomalies/v1/test", { actualCost: 10, resourceData: [] }],
-        ["list_alerts", { maxResults: "1" }, "/analytics/v1/alerts", { alerts: [], rowCount: 0 }],
-        ["list_budgets", { name: "test", maxResults: "1" }, "/analytics/v1/budgets", { budgets: [], rowCount: 0 }],
+        ["list_alerts", { maxResults: 1 }, "/analytics/v1/alerts", { alerts: [], rowCount: 0 }],
+        [
+            "list_budgets",
+            { nameContains: "test", maxResults: 1 },
+            "/analytics/v1/budgets",
+            { budgets: [], rowCount: 0 },
+        ],
         [
             "get_cloud_incidents",
             { platform: "google-cloud" },
@@ -220,7 +226,8 @@ describe("customer context through shared tool dispatch", () => {
         const result = await executeToolHandler(
             name,
             { ...args, customerContext: "switched-fixture" },
-            "fixture-token"
+            "fixture-token",
+            { generatedTools: generatedToolsByName }
         );
         expect(called).toBe(true);
         expect(result.isError).not.toBe(true);

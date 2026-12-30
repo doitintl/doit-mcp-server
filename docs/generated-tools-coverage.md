@@ -18,9 +18,9 @@ Every hand-written tool object can declare an optional `coversEndpoint` field na
 OpenAPI operation it duplicates, as a `"method:path"` string:
 
 ```ts
-export const listAlertsTool = {
-    name: "list_alerts",
-    coversEndpoint: "get:/analytics/v1/alerts",
+export const createAlertTool = {
+    name: "create_alert",
+    coversEndpoint: "post:/analytics/v1/alerts",
     description: "...",
     // ...
 };

@@ -430,10 +430,10 @@ export async function makeDoitRequest<T>(
     // If the token is DEMO_TOKEN here, the user already passed that gate.
     if (token === DEMO_TOKEN) {
         if (!parseResponse) return {} as T;
-        const demo = getDemoResponse(url, method, body);
-        if (demo !== null) return demo as T;
         // No fixture for this endpoint — return empty success so the tool doesn't error.
-        return {} as T;
+        const demo = getDemoResponse(url, method, body) ?? {};
+        // Generated tools read the body as text and return it as is.
+        return (parseAs === "text" ? JSON.stringify(demo) : demo) as T;
     }
 
     // FormData bodies (generated multipart tools) must NOT get a JSON Content-Type or be

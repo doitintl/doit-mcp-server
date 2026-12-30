@@ -114,7 +114,6 @@ it.each([
 });
 
 it.each([
-    ["list_reports", {}, "filter parameter"],
     ["run_query", { config: {} }, "list_allocations"],
     [
         "run_query",

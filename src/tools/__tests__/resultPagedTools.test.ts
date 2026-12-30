@@ -33,14 +33,7 @@ describe("result-paged tools", () => {
         for (const name of ["get_cloud_diagrams_stats", "get_cloud_diagram_components"]) {
             expect(RESULT_PAGED_TOOLS.has(name), name).toBe(true);
         }
-        for (const name of [
-            "list_tickets",
-            "list_reports",
-            "get_ticket",
-            "get_theme",
-            "validate_user",
-            "ask_ava_sync",
-        ]) {
+        for (const name of ["list_tickets", "get_ticket", "get_theme", "validate_user", "ask_ava_sync"]) {
             expect(RESULT_PAGED_TOOLS.has(name), name).toBe(false);
             expect(properties(handWritten(name))?.pageToken?.description).not.toBe(RESULT_PAGE_TOKEN_DESCRIPTION);
         }

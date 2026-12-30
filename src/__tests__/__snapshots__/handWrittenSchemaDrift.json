@@ -1,20 +1,5 @@
 {
   "missingFields": {
-    "create_allocation": [
-      "anomalyDetection",
-      "folderId",
-      "rule.components[].caseInsensitive",
-      "rule.components[].includeNull",
-      "rule.components[].inverse",
-      "rule.validityPeriods",
-      "rule.valueExtraction",
-      "rules[].components[].caseInsensitive",
-      "rules[].components[].includeNull",
-      "rules[].components[].inverse",
-      "rules[].validityPeriods",
-      "rules[].valueExtraction",
-      "splits"
-    ],
     "create_cloudflow_connection": [
       "awsConfig.permissions.actions",
       "awsConfig.permissions.awsManagedPolicies"
@@ -59,56 +44,11 @@
       "startDate",
       "timeRange"
     ],
-    "list_alerts": [
-      "nameContains"
-    ],
-    "list_allocations": [
-      "filter",
-      "maxResults",
-      "nameContains",
-      "sortBy",
-      "sortOrder"
-    ],
-    "list_budgets": [
-      "nameContains"
-    ],
-    "list_dimensions": [
-      "maxResults",
-      "sortBy",
-      "sortOrder"
-    ],
-    "list_invoices": [
-      "filter",
-      "maxCreationTime",
-      "maxResults",
-      "minCreationTime"
-    ],
     "list_optimization_recommendations": [
       "cloudFlows",
       "cloudProvider",
       "source",
       "tag"
-    ],
-    "list_reports": [
-      "maxCreationTime",
-      "maxResults",
-      "minCreationTime",
-      "nameContains"
-    ],
-    "update_allocation": [
-      "anomalyDetection",
-      "folderId",
-      "rule.components[].caseInsensitive",
-      "rule.components[].includeNull",
-      "rule.components[].inverse",
-      "rule.validityPeriods",
-      "rule.valueExtraction",
-      "rules[].components[].caseInsensitive",
-      "rules[].components[].includeNull",
-      "rules[].components[].inverse",
-      "rules[].validityPeriods",
-      "rules[].valueExtraction",
-      "splits"
     ],
     "update_cloudflow_connection": [
       "awsConfig.permissions.actions",

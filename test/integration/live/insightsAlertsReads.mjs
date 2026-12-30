@@ -201,20 +201,20 @@ try {
         ["list_alerts", "get_alert", "alerts", "name"],
         ["list_budgets", "get_budget", "budgets", "budgetName"],
     ]) {
-        const data = await read(listTool, { maxResults: "2" });
+        const data = await read(listTool, { maxResults: 2 });
         if (!data) continue;
         check(`${listTool}: bounded page`, Array.isArray(data[field]) && data[field].length <= 2);
-        await continuePage(listTool, { maxResults: "2" }, data, field);
+        await continuePage(listTool, { maxResults: 2 }, data, field);
         const item = data[field]?.[0];
         if (item) {
             await read(detailTool, { id: item.id }, { id: "<returned id>" });
             const args =
                 listTool === "list_budgets"
-                    ? { name: item[nameField], maxResults: "1" }
-                    : { filter: `name:${item[nameField]}`, maxResults: "1" };
+                    ? { nameContains: item[nameField], maxResults: 1 }
+                    : { filter: `name:${item[nameField]}`, maxResults: 1 };
             const filtered = await read(listTool, args, {
-                [listTool === "list_budgets" ? "name" : "filter"]: "<returned name>",
-                maxResults: "1",
+                [listTool === "list_budgets" ? "nameContains" : "filter"]: "<returned name>",
+                maxResults: 1,
             });
             if (filtered)
                 check(

@@ -18,6 +18,8 @@ export type JsonSchema = {
     minLength?: number;
     maxLength?: number;
     pattern?: string;
+    /** Set by withRenamedFields: the field was renamed, and any value is rejected with this message. */
+    renamedTo?: string;
 };
 
 function isStringEnum(values: unknown[]): values is string[] {
@@ -47,9 +49,41 @@ function normalizeSchemaType(type: JsonSchema["type"]): { primaryType?: string; 
     return { types: nonNullTypes, nullable };
 }
 
+/**
+ * Zod drops unknown keys, so a call that still sends a renamed field would run without it: an
+ * allocation component with the old `inverse_selection: true` would include what it should
+ * exclude. Declares each old name next to the new one, wherever the new one occurs in the
+ * schema, so that sending it fails instead.
+ */
+export function withRenamedFields(schema: JsonSchema, renamedFields: Record<string, string>): JsonSchema {
+    const visit = (child: JsonSchema) => withRenamedFields(child, renamedFields);
+    const result: JsonSchema = { ...schema };
+    if (schema.items) result.items = visit(schema.items);
+    if (schema.oneOf) result.oneOf = schema.oneOf.map(visit);
+    if (schema.anyOf) result.anyOf = schema.anyOf.map(visit);
+    if (schema.allOf) result.allOf = schema.allOf.map(visit);
+    if (schema.properties) {
+        const properties = Object.fromEntries(
+            Object.entries(schema.properties).map(([key, property]) => [key, visit(property)])
+        );
+        for (const [oldName, newName] of Object.entries(renamedFields)) {
+            if (newName in properties && !(oldName in properties)) properties[oldName] = { renamedTo: newName };
+        }
+        result.properties = properties;
+    }
+    return result;
+}
+
+export function renamedFieldSchema(newName: string): ZodTypeAny {
+    return z.never({ error: `Renamed to ${newName}.` }).describe(`Renamed to ${newName}; any value is rejected.`);
+}
+
 export function schemaToZod(schema: JsonSchema | undefined): ZodTypeAny {
     if (!schema) {
         return z.unknown();
+    }
+    if (schema.renamedTo) {
+        return renamedFieldSchema(schema.renamedTo);
     }
 
     let zodType: ZodTypeAny;

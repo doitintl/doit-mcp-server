@@ -17,28 +17,13 @@ import { CLOUDFLOW_GUIDE_URI, withSkillGuidePointers } from "./docs/skillGuidePo
 import { applyPromptMessageArguments, filterPromptArgs, prompts, resolvePromptMessages } from "./prompts/index.js";
 import { registerSkillHandlers } from "./skillRegistration.js";
 import { SKILL_EXTENSION_CAPABILITY, SKILL_REGISTRY, type SkillRegistry, supportsSkills } from "./skills/index.js";
-import {
-    handleCreateAlertRequest,
-    handleGetAlertRequest,
-    handleListAlertsRequest,
-    handleUpdateAlertRequest,
-} from "./tools/alerts.js";
-import {
-    handleCreateAllocationRequest,
-    handleGetAllocationRequest,
-    handleListAllocationsRequest,
-    handleUpdateAllocationRequest,
-} from "./tools/allocations.js";
+import { handleCreateAlertRequest, handleGetAlertRequest, handleUpdateAlertRequest } from "./tools/alerts.js";
+import { handleGetAllocationRequest } from "./tools/allocations.js";
 import { handleGetAnnotationRequest } from "./tools/annotations.js";
 import { handleAnomaliesRequest, handleAnomalyRequest } from "./tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "./tools/assets.js";
 import { handleAskAvaSyncRequest } from "./tools/ava.js";
-import {
-    handleCreateBudgetRequest,
-    handleGetBudgetRequest,
-    handleListBudgetsRequest,
-    handleUpdateBudgetRequest,
-} from "./tools/budgets.js";
+import { handleCreateBudgetRequest, handleGetBudgetRequest, handleUpdateBudgetRequest } from "./tools/budgets.js";
 import {
     handleFindCloudDiagramsRequest,
     handleGetCloudDiagramComponentsRequest,
@@ -64,17 +49,15 @@ import {
 } from "./tools/datahubDatasets.js";
 import { handleSendDatahubEventsRequest } from "./tools/datahubEvents.js";
 import { handleDimensionRequest } from "./tools/dimension.js";
-import { handleDimensionsRequest } from "./tools/dimensions.js";
 import { handleGetFolderRequest } from "./tools/folders.js";
 import { generatedTools, generatedToolsByName } from "./tools/generated/registry.js";
 import { HAND_WRITTEN_TOOLS } from "./tools/handWrittenTools.js";
-import { handleGetInvoiceRequest, handleListInvoicesRequest } from "./tools/invoices.js";
+import { handleGetInvoiceRequest } from "./tools/invoices.js";
 import { handleGetLabelRequest } from "./tools/labels.js";
 import { handleGetResourcePermissionsRequest, handleUpdateResourcePermissionsRequest } from "./tools/permissions.js";
 import {
     handleCreateReportRequest,
     handleGetReportResultsRequest,
-    handleReportsRequest,
     handleRunQueryRequest,
     handleUpdateReportRequest,
 } from "./tools/reports.js";
@@ -330,13 +313,11 @@ export {
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
     handleCreateAlertRequest,
-    handleCreateAllocationRequest,
     handleCreateBudgetRequest,
     handleCreateCloudFlowConnectionRequest,
     handleCreateReportRequest,
     handleCreateTicketRequest,
     handleDimensionRequest,
-    handleDimensionsRequest,
     handleFindCloudDiagramsRequest,
     handleGeneralError,
     handleGetActiveThemeRequest,
@@ -357,18 +338,13 @@ export {
     handleGetResourcePermissionsRequest,
     handleGetThemeRequest,
     handleGetTicketRequest,
-    handleListAlertsRequest,
-    handleListAllocationsRequest,
     handleListAssetsRequest,
-    handleListBudgetsRequest,
     handleListCloudDiagramActivityGroupsRequest,
     handleListCloudDiagramNodeActivitiesRequest,
     handleListDatahubDatasetsRequest,
-    handleListInvoicesRequest,
     handleListThemesRequest,
     handleListTicketsRequest,
     handleRefineCloudflowRequest,
-    handleReportsRequest,
     handleRunQueryRequest,
     handleSearchCloudDiagramsRequest,
     handleSearchCustomersRequest,
@@ -376,7 +352,6 @@ export {
     handleSetActiveThemeRequest,
     handleTriggerCloudFlowRequest,
     handleUpdateAlertRequest,
-    handleUpdateAllocationRequest,
     handleUpdateBudgetRequest,
     handleUpdateCloudFlowConnectionRequest,
     handleUpdateDatahubDatasetRequest,
