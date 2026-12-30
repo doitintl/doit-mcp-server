@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.2.0 (2026-12-30)
+
+**Full diff:** [`v7.1.0...v7.2.0`](../../compare/v7.1.0...v7.2.0)
+
+### Features
+
+- feat(composer): add tools to snooze and unsnooze recipe results (`234d5dc`)
+
+### Bug Fixes
+
+- fix(composer): correct the retry advice on the snooze tools (`e584f72`)
 ## v7.1.0 (2026-12-29)
 
 **Full diff:** [`v7.0.0...v7.1.0`](../../compare/v7.0.0...v7.1.0)
