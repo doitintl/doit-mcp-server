@@ -1,6 +1,9 @@
 import { z } from "zod";
 import {
     AGGREGATION_VALUES,
+    ATTRIBUTE_WORKLOADS_CHART_VALUES,
+    ATTRIBUTE_WORKLOADS_DIMENSION_VALUES,
+    ATTRIBUTE_WORKLOADS_TOP_VALUES,
     COUNT_FIELD_TYPE_VALUES,
     DATA_SOURCE_VALUES,
     DIMENSION_TYPE_VALUES,
@@ -493,14 +496,46 @@ const DisplaySettingsSchema = z.object({
         ),
 });
 
+const AttributeWorkloadsSchema = z
+    .object({
+        dimension: z
+            .enum(ATTRIBUTE_WORKLOADS_DIMENSION_VALUES)
+            .describe(
+                `Field the cost is grouped by (the Workloads page's Group by). Accepted values: ${formatEnumValues(ATTRIBUTE_WORKLOADS_DIMENSION_VALUES)}.`
+            ),
+        top: z
+            .union([z.literal(5), z.literal(10), z.literal(20)])
+            .describe(
+                `Number of groups the chart shows; the rest are summed into Others when showOthers is true. Accepted values: ${ATTRIBUTE_WORKLOADS_TOP_VALUES.join(", ")}.`
+            ),
+        showOthers: z.boolean().optional().describe("Show the groups after the top N as one Others series."),
+        sort: z
+            .object({
+                column: z.string().min(1).describe("Table column the page sorts by, such as name or platform_name."),
+                direction: z.enum(["asc", "desc"]).describe("Accepted values: asc, desc."),
+            })
+            .optional()
+            .describe("Sort of the page's table. It does not change the report results."),
+        chart: z
+            .enum(ATTRIBUTE_WORKLOADS_CHART_VALUES)
+            .optional()
+            .describe(
+                `Chart type, kept when the report renders a table. Accepted values: ${formatEnumValues(ATTRIBUTE_WORKLOADS_CHART_VALUES)}.`
+            ),
+    })
+    .describe(
+        "Workloads page settings of an attribute-workloads report. Required with that data source and refused with any other (400). Omit on update to keep the saved settings."
+    );
+
 const ReportConfigPatchSchema = z
     .object({
         dataSource: z
             .enum(DATA_SOURCE_VALUES)
             .optional()
             .describe(
-                `Data source; defaults to billing, or billing-datahub when the customer has DataHub metrics. Accepted values: ${formatEnumValues(DATA_SOURCE_VALUES)}. Use attribution for the cost of one attribution: it requires an attribution_tier_1, attribution_tier_2 or attribution_tier_3 dimension in group, dimensions or filters, all from the same attribution (list_dimensions with filter type:attribution_tier_1 lists them). A null tier value is cost no rule attributed.`
+                `Data source; defaults to billing, or billing-datahub when the customer has DataHub metrics. Accepted values: ${formatEnumValues(DATA_SOURCE_VALUES)}. Use attribution for the cost of one attribution: it requires an attribution_tier_1, attribution_tier_2 or attribution_tier_3 dimension in group, dimensions or filters, all from the same attribution (list_dimensions with filter type:attribution_tier_1 lists them). A null tier value is cost no rule attributed. Use attribute-workloads for a Workloads report (as saved from the Workloads page) with create_report or update_report: it needs attributeWorkloads and allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, metricFilter, limitByChange, displayValues or count. run_query refuses it (400); read its results with get_report_results. An update that sends config must send dataSource attribute-workloads again.`
             ),
+        attributeWorkloads: AttributeWorkloadsSchema.optional(),
         metrics: z
             .array(ExternalMetricSchema)
             .max(4)

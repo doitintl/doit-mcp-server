@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://api.doit.com"
+      "url": "${API_BASE_URL}"
     }
   ],
   "security": [
@@ -12324,7 +12324,7 @@
           "Reports Settings"
         ],
         "summary": "Set the active theme",
-        "description": "Sets the theme active for the authenticated user. Send the reserved\nsentinel `themeId: \"default\"` to clear the active theme and fall back\nto the built-in default. Returns the updated active theme.",
+        "description": "Sets the theme active for the authenticated user. Send the reserved\nsentinel `themeId: \"default\"` to clear the active theme and fall back\nto the built-in default. Returns the updated active theme.\n`themeId` must be `\"default\"`, a preset theme ID or the ID of one of the\ncustomer's custom themes; any other ID returns 404, and a missing or empty\n`themeId` returns 400. Requires Cloud Analytics User or Admin permission\n(read-only users get 403).",
         "operationId": "setActiveTheme",
         "requestBody": {
           "content": {
@@ -27249,8 +27249,31 @@
           "Reports"
         ],
         "summary": "Create a report",
-        "description": "Creates a new report.",
+        "description": "Creates a new report. Use ?dryRun=true to validate the report without saving it. A dry run does not check that the caller may file the report in `folderId` or that the `labelsIds` exist.",
         "operationId": "createReport",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "description": "If true, validates the request and returns the would-be result without applying it. The response then carries the X-Dry-Run header.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "description": "Optional client-generated key (UUID v4 or ULID recommended). Send a new key for each new report, and the same key when you retry the request. Retrying with the same key and request within 24 hours returns the stored response instead of creating a second report."
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -28082,19 +28105,93 @@
                               "billing",
                               "bqlens",
                               "billing-datahub",
-                              "kubernetes-utilization"
+                              "kubernetes-utilization",
+                              "attribute-workloads"
                             ],
                             "x-enumDescriptions": {
                               "billing": "Standard Cloud Analytics billing data only.",
                               "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                               "bqlens": "BigQuery Lens data.",
-                              "kubernetes-utilization": "Kubernetes utilization data."
+                              "kubernetes-utilization": "Kubernetes utilization data.",
+                              "attribute-workloads": "A Workloads report, as saved from the Attribute Workloads page. Needs `attributeWorkloads` (400 without it) and an Attribute plan (403 otherwise). A new Workloads report is refused (400) while the customer cannot add Workloads views to dashboards. Its config allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, `metricFilter`, `limitByChange`, `displayValues` or `count` (400 otherwise). An update that sends `config` must send `dataSource: attribute-workloads` again: without it the default data source applies and the update is refused (400)."
                             }
                           },
                           {
                             "description": "Data source of the report.\nWhen omitted on create, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source.\nThe `attribution` data source is read only and is available on `POST /analytics/v1/reports/query` only."
                           }
                         ]
+                      },
+                      "attributeWorkloads": {
+                        "type": "object",
+                        "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                        "required": [
+                          "dimension",
+                          "top"
+                        ],
+                        "properties": {
+                          "dimension": {
+                            "type": "string",
+                            "description": "The field the cost is grouped by (the page's \"Group by\").",
+                            "enum": [
+                              "workload",
+                              "resourceType",
+                              "resource",
+                              "namespace",
+                              "platform",
+                              "workloadName",
+                              "accountId",
+                              "workloadType",
+                              "costDescription",
+                              "platformCloudProvider",
+                              "resourceRegion",
+                              "resourceCloudProvider",
+                              "resourceAccount"
+                            ]
+                          },
+                          "top": {
+                            "type": "integer",
+                            "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                            "enum": [
+                              5,
+                              10,
+                              20
+                            ]
+                          },
+                          "showOthers": {
+                            "type": "boolean",
+                            "description": "Whether the groups after the top N are shown as one Others series."
+                          },
+                          "sort": {
+                            "type": "object",
+                            "description": "The sort of the page's table. It does not change the report results.",
+                            "required": [
+                              "column",
+                              "direction"
+                            ],
+                            "properties": {
+                              "column": {
+                                "type": "string",
+                                "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ]
+                              }
+                            }
+                          },
+                          "chart": {
+                            "type": "string",
+                            "description": "The page's chart type, kept when the report renders a table.",
+                            "enum": [
+                              "stacked",
+                              "column",
+                              "line"
+                            ]
+                          }
+                        }
                       },
                       "splits": {
                         "type": "array",
@@ -28479,6 +28576,1328 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Dry-run preview: the report as it would be created, without an `id`. Nothing was saved.",
+            "headers": {
+              "X-Dry-Run": {
+                "description": "Present with the value `true` when the request ran as a dry run and nothing was changed.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object",
+                  "description": "Configuration and metadata of a stored report.",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Report ID."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Report name."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Report description."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Report type.",
+                      "enum": [
+                        "custom",
+                        "preset",
+                        "managed"
+                      ]
+                    },
+                    "config": {
+                      "type": "object",
+                      "description": "Report configuration.",
+                      "properties": {
+                        "metrics": {
+                          "type": "array",
+                          "description": "The list of metrics to apply to the report. Custom metric can be used only once. Maximum number of metrics is 4.",
+                          "items": {
+                            "description": "Metric selector used in reports and filters.",
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "value"
+                            ],
+                            "properties": {
+                              "type": {
+                                "description": "Type of metric to use.",
+                                "type": "string",
+                                "enum": [
+                                  "basic",
+                                  "custom",
+                                  "extended"
+                                ]
+                              },
+                              "value": {
+                                "type": "string",
+                                "description": "For basic metrics, the value can be one of: [\"cost\", \"usage\", \"savings\"]\nIf using custom metrics, the value must refer to an existing custom metric ID."
+                              }
+                            },
+                            "example": {
+                              "type": "basic",
+                              "value": "cost"
+                            }
+                          }
+                        },
+                        "metricFilter": {
+                          "allOf": [
+                            {
+                              "description": "Metric filter to limit report rows by metric value.\nOn PATCH, omit to preserve the existing filter; send null to remove it.",
+                              "type": "object",
+                              "required": [
+                                "metric",
+                                "operator",
+                                "values"
+                              ],
+                              "properties": {
+                                "metric": {
+                                  "description": "Metric selector used in reports and filters.",
+                                  "type": "object",
+                                  "required": [
+                                    "type",
+                                    "value"
+                                  ],
+                                  "properties": {
+                                    "type": {
+                                      "description": "Type of metric to use.",
+                                      "type": "string",
+                                      "enum": [
+                                        "basic",
+                                        "custom",
+                                        "extended"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "description": "For basic metrics, the value can be one of: [\"cost\", \"usage\", \"savings\"]\nIf using custom metrics, the value must refer to an existing custom metric ID."
+                                    }
+                                  },
+                                  "example": {
+                                    "type": "basic",
+                                    "value": "cost"
+                                  }
+                                },
+                                "operator": {
+                                  "description": "Comparison operator for filtering metric values: `gt` (Greater Than), `lt` (Less\nThan), `lte` (Less Than or Equals), `gte` (Greater Than or Equals), `b` (Between),\n`nb` (Not Between), `e` (Equals), `ne` (Not Equals).",
+                                  "type": "string",
+                                  "enum": [
+                                    "gt",
+                                    "lt",
+                                    "lte",
+                                    "gte",
+                                    "b",
+                                    "nb",
+                                    "e",
+                                    "ne"
+                                  ]
+                                },
+                                "values": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "format": "double"
+                                  }
+                                },
+                                "operand": {
+                                  "type": "string",
+                                  "description": "Whether the threshold applies to each value (default) or the series total.\nSame field as the DoiT Console metric filter `operand` (`OperandSingleValue` /\n`OperandSeriesTotal`). On input, omitted defaults to `single_value`. GET responses\necho the effective value (`single_value` or `series_total`).",
+                                  "enum": [
+                                    "single_value",
+                                    "series_total"
+                                  ],
+                                  "default": "single_value"
+                                }
+                              },
+                              "example": {
+                                "metric": {
+                                  "type": "basic",
+                                  "value": "cost"
+                                },
+                                "operator": "gt",
+                                "values": [
+                                  50
+                                ]
+                              }
+                            }
+                          ],
+                          "nullable": true
+                        },
+                        "limitAggregation": {
+                          "type": "string",
+                          "description": "Controls how rows excluded by limits are rendered. Applies when any limit type is active\n(`metricFilter`, `limitByChange`, or a `group` entry with a `limit`). A report may configure\nat most two of those three limit types — not all three. When `displayValues` is not\n`actuals_only`, this field must be `none` (or omitted, which defaults to `none`).",
+                          "enum": [
+                            "none",
+                            "top",
+                            "all"
+                          ],
+                          "default": "none"
+                        },
+                        "limitByChange": {
+                          "allOf": [
+                            {
+                              "description": "Limit by change filter; a report may configure at most two of `metricFilter`,\n`limitByChange` and rank `group` limits. Without `secondaryTimeRange` the change is\na period-over-period delta between adjacent time buckets. With it, each row's\nprimary-range total is compared with its secondary-range total, so column dimensions\n(`dimensions`, which `timeInterval` fills implicitly when omitted) only add buckets\nto those totals, while `group` gives every row its own change. A percentage change\nis comparable while both periods hold the same number of buckets; an absolute change\nis their plain difference and so scales with the bucket count. A row present in only\none range counts as zero there, so a percentage threshold cannot be met from zero. A\npercentage-typed custom metric, or count aggregation, is rejected with\n`LIMIT_BY_CHANGE_METRIC_NOT_ADDITIVE_WITH_SECONDARY`.\nOn PATCH, omit to preserve the existing limit; send null to remove it.",
+                              "type": "object",
+                              "required": [
+                                "metric",
+                                "changeType",
+                                "operator",
+                                "values",
+                                "includeIncompleteData"
+                              ],
+                              "properties": {
+                                "metric": {
+                                  "allOf": [
+                                    {
+                                      "description": "Metric selector used in reports and filters.",
+                                      "type": "object",
+                                      "required": [
+                                        "type",
+                                        "value"
+                                      ],
+                                      "properties": {
+                                        "type": {
+                                          "description": "Type of metric to use.",
+                                          "type": "string",
+                                          "enum": [
+                                            "basic",
+                                            "custom",
+                                            "extended"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string",
+                                          "description": "For basic metrics, the value can be one of: [\"cost\", \"usage\", \"savings\"]\nIf using custom metrics, the value must refer to an existing custom metric ID."
+                                        }
+                                      },
+                                      "example": {
+                                        "type": "basic",
+                                        "value": "cost"
+                                      }
+                                    }
+                                  ],
+                                  "description": "The metric the change is measured on. It must also be listed in the report's\n`config.metrics`; otherwise the request is rejected with a 400 and nothing is saved."
+                                },
+                                "changeType": {
+                                  "type": "string",
+                                  "enum": [
+                                    "percentage",
+                                    "absolute"
+                                  ]
+                                },
+                                "operator": {
+                                  "type": "string",
+                                  "description": "Comparison operator for period-over-period deltas: `gt` (Greater Than), `gte`\n(Greater Than or Equals), `lt` (Less Than), `lte` (Less Than or Equals), `b`\n(Between), `nb` (Not Between).",
+                                  "enum": [
+                                    "gt",
+                                    "gte",
+                                    "lt",
+                                    "lte",
+                                    "b",
+                                    "nb"
+                                  ]
+                                },
+                                "values": {
+                                  "type": "array",
+                                  "description": "Threshold value(s). Unary operators (`gt`, `gte`, `lt`, `lte`) use one entry; the range\noperators (`b`, `nb`) require two ordered entries.",
+                                  "items": {
+                                    "type": "number",
+                                    "format": "double"
+                                  }
+                                },
+                                "includeIncompleteData": {
+                                  "type": "boolean",
+                                  "description": "When true, keeps rows whose deltas could not be evaluated."
+                                }
+                              },
+                              "example": {
+                                "metric": {
+                                  "type": "basic",
+                                  "value": "cost"
+                                },
+                                "changeType": "percentage",
+                                "operator": "gte",
+                                "values": [
+                                  50
+                                ],
+                                "includeIncompleteData": false
+                              }
+                            }
+                          ],
+                          "nullable": true
+                        },
+                        "aggregation": {
+                          "description": "How to aggregate data values in the report.",
+                          "type": "string",
+                          "enum": [
+                            "total",
+                            "percent_total",
+                            "percent_col",
+                            "percent_row",
+                            "total_over_total",
+                            "count"
+                          ]
+                        },
+                        "advancedAnalysis": {
+                          "type": "object",
+                          "description": "Advanced analysis options. Each can be set independently.",
+                          "properties": {
+                            "forecast": {
+                              "type": "boolean"
+                            },
+                            "notTrending": {
+                              "type": "boolean"
+                            },
+                            "trendingDown": {
+                              "type": "boolean"
+                            },
+                            "trendingUp": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "forecastSettings": {
+                          "allOf": [
+                            {
+                              "type": "object",
+                              "description": "Settings for cost forecasting on the report.\nHistorical fields choose which past data the model learns from.\nFuture fields choose how far ahead predicted costs are projected.\nWhen a custom date range is set for a side, it takes precedence over the corresponding interval count.\nfutureCustomDateRange is converted to futureTimeIntervals using the report timeInterval.\nProviding forecastSettings enables forecast (advancedAnalysis.forecast) automatically.\nOn PATCH, omit forecastSettings to leave forecasting unchanged; send forecastSettings: null to clear/disable forecasting\n(also removes the forecast feature flag). An empty object enables forecast with default mode totals.\nInterval counts outside the allowed min/max for the report timeInterval are rejected with a validation error that includes the allowed range.",
+                              "properties": {
+                                "mode": {
+                                  "type": "string",
+                                  "description": "Forecast granularity mode.",
+                                  "enum": [
+                                    "totals",
+                                    "grouping"
+                                  ],
+                                  "default": "totals"
+                                },
+                                "historicalTimeIntervals": {
+                                  "type": "integer",
+                                  "format": "int64",
+                                  "description": "How many past timeInterval periods of data the model learns from.\nAllowed ranges by timeInterval: hour 2-1000, day 2-500, week 2-100, month 2-36, quarter 2-12, year 2-6."
+                                },
+                                "futureTimeIntervals": {
+                                  "type": "integer",
+                                  "format": "int64",
+                                  "description": "How many future timeInterval periods of predicted costs to project.\nAllowed ranges by timeInterval: hour 1-1000, day 1-100, week 1-52, month 1-12, quarter 1-4, year 1-3."
+                                },
+                                "historicalCustomDateRange": {
+                                  "description": "Past date range of billed data the model learns from. Takes precedence over historicalTimeIntervals.",
+                                  "allOf": [
+                                    {
+                                      "type": "object",
+                                      "description": "Start and end timestamps in RFC3339 format.",
+                                      "properties": {
+                                        "from": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "description": "Start timestamp in RFC3339 format.",
+                                          "example": "2026-07-10T00:00:00Z"
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "description": "End timestamp in RFC3339 format.",
+                                          "example": "2026-09-30T23:59:59Z"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "futureCustomDateRange": {
+                                  "description": "Date range for how far ahead to project predicted costs. Takes precedence over futureTimeIntervals.\nThe range must resolve to a futureTimeIntervals count within the allowed min/max for the report timeInterval.",
+                                  "allOf": [
+                                    {
+                                      "type": "object",
+                                      "description": "Start and end timestamps in RFC3339 format.",
+                                      "properties": {
+                                        "from": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "description": "Start timestamp in RFC3339 format.",
+                                          "example": "2026-07-10T00:00:00Z"
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "description": "End timestamp in RFC3339 format.",
+                                          "example": "2026-09-30T23:59:59Z"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "example": {
+                                "mode": "totals",
+                                "futureCustomDateRange": {
+                                  "from": "2026-07-10T00:00:00Z",
+                                  "to": "2026-09-30T23:59:59Z"
+                                }
+                              }
+                            }
+                          ],
+                          "nullable": true,
+                          "description": "Forecast configuration. On PATCH, omit to preserve existing settings; send null to clear/disable forecasting."
+                        },
+                        "timeInterval": {
+                          "description": "Time interval for grouping data in the report.",
+                          "type": "string",
+                          "enum": [
+                            "hour",
+                            "day",
+                            "dayCumSum",
+                            "week",
+                            "isoweek",
+                            "month",
+                            "quarter",
+                            "year",
+                            "week_day"
+                          ]
+                        },
+                        "dimensions": {
+                          "description": "See [Dimensions](https://help.doit.com/docs/cloud-analytics/reports/editing-your-cloud-report#dimensions).",
+                          "type": "array",
+                          "items": {
+                            "description": "Definition of a report dimension.",
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "The identifier of the dimension."
+                              },
+                              "type": {
+                                "description": "Dimension filter type. Always pair `type` with `id` on scope filters. Discover valid `id` + `type` pairs for your account with `GET /analytics/v1/dimensions`. `allocation_rule` replaces `attribution`; `allocation` replaces `attribution_group`.",
+                                "type": "string",
+                                "enum": [
+                                  "datetime",
+                                  "fixed",
+                                  "optional",
+                                  "label",
+                                  "tag",
+                                  "project_label",
+                                  "system_label",
+                                  "attribution",
+                                  "attribution_group",
+                                  "allocation",
+                                  "allocation_rule",
+                                  "gke",
+                                  "gke_label",
+                                  "attribution_tier_1",
+                                  "attribution_tier_2",
+                                  "attribution_tier_3",
+                                  "attribution_mapping"
+                                ],
+                                "x-enumDescriptions": {
+                                  "fixed": "Standard built-in billing dimensions (Service, Provider, Project/Account ID, SKU, Region, etc.).",
+                                  "label": "Customer-defined resource labels; id is the label key, values are label values.",
+                                  "tag": "AWS cost allocation tags; id is the tag key.",
+                                  "project_label": "Google Cloud project-level labels; id is the label key.",
+                                  "system_label": "DoiT- or provider-generated system labels; id is the system label key.",
+                                  "optional": "Console grouping for label/tag keys; use label, tag, project_label, or system_label in API scopes.",
+                                  "datetime": "Time dimensions (Year, Month, Day) for date-based filtering or grouping.",
+                                  "allocation_rule": "Allocation rule filter; id must be allocation_rule, values are rule IDs.",
+                                  "allocation": "Allocation group filter; id is the allocation group ID.",
+                                  "gke": "Google Kubernetes Engine cost-allocation dimensions.",
+                                  "gke_label": "GKE workload labels; id is the label key.",
+                                  "attribution": "Deprecated. Use allocation_rule.",
+                                  "attribution_group": "Deprecated. Use allocation.",
+                                  "attribution_tier_1": "Tier 1 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_tier_2": "Tier 2 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_tier_3": "Tier 3 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_mapping": "A field of the customer's Attribute attribution mapping, joined to an attribution on its tier 1 value; id is the field's name. Cost whose tier 1 value has no mapping row has a null value. Only for report queries with dataSource attribution, in group and filters; not accepted in alert or budget scopes."
+                                }
+                              }
+                            },
+                            "example": {
+                              "id": "sku_description",
+                              "type": "fixed"
+                            }
+                          }
+                        },
+                        "timeRange": {
+                          "type": "object",
+                          "description": "Specify a predefined or custom time range for the report.\nFor example, to specify a custom time range of \"last 2 days\", set the mode to `last`, the amount to `2`, and the unit to `day`. If `includeCurrent` is `true`, the range will be yesterday and today; otherwise, the range will be yesterday and the day before yesterday.\nIf \"custom\" type is specified, you need to provide a custom time range in the `customTimeRange` field.",
+                          "properties": {
+                            "amount": {
+                              "description": "Number of time units to include in the time range.",
+                              "maximum": 5000,
+                              "minimum": 0,
+                              "type": "integer",
+                              "format": "int64"
+                            },
+                            "includeCurrent": {
+                              "description": "Whether to include the current time period.",
+                              "type": "boolean"
+                            },
+                            "mode": {
+                              "description": "Time range mode (last N periods, current period, or custom).",
+                              "type": "string",
+                              "enum": [
+                                "last",
+                                "current",
+                                "custom"
+                              ]
+                            },
+                            "unit": {
+                              "description": "Time unit for the time range.",
+                              "type": "string",
+                              "enum": [
+                                "day",
+                                "week",
+                                "month",
+                                "quarter",
+                                "year"
+                              ]
+                            }
+                          },
+                          "example": {
+                            "amount": 3,
+                            "includeCurrent": false,
+                            "mode": "last",
+                            "unit": "month"
+                          }
+                        },
+                        "secondaryTimeRange": {
+                          "type": "object",
+                          "description": "Secondary time range for comparative reports.",
+                          "properties": {
+                            "amount": {
+                              "description": "Number of periods to shift back.",
+                              "type": "integer",
+                              "format": "int64"
+                            },
+                            "includeCurrent": {
+                              "description": "Whether to align to complete previous periods (full year/quarter/month) vs shifting dates by amount.\n    When `true`, selects complete periods (e.g., full previous year Jan 1-Dec 31, not up to today).\n    When `false`, shifts dates by amount, which may result in partial periods extending to today.",
+                              "type": "boolean"
+                            },
+                            "unit": {
+                              "description": "Time interval unit for shifting.",
+                              "type": "string",
+                              "enum": [
+                                "day",
+                                "month",
+                                "quarter",
+                                "year"
+                              ]
+                            },
+                            "customTimeRange": {
+                              "description": "Custom date range for the secondary time range.",
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Start date."
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "End date."
+                                }
+                              }
+                            }
+                          },
+                          "example": {
+                            "amount": 1,
+                            "includeCurrent": false,
+                            "unit": "year"
+                          }
+                        },
+                        "includePromotionalCredits": {
+                          "type": "boolean",
+                          "description": "Whether to include [promotional credits](https://help.doit.com/docs/cloud-analytics/reports/editing-your-cloud-report#promotional-credits).\nIf set to **true**, the report must use time interval `month`, `quarter`, or `year`."
+                        },
+                        "includeSubtotals": {
+                          "type": "boolean",
+                          "description": "Whether to include subgroup totals in the report. This option has no impact when reading a report via API.",
+                          "default": false
+                        },
+                        "excludePartialIntervals": {
+                          "type": "boolean",
+                          "description": "Whether to [exclude partial intervals](https://help.doit.com/docs/cloud-analytics/reports/editing-your-cloud-report#exclude-partial-intervals). If set to **true** and the time range reaches into the current, in-progress interval, the range ends at the last complete interval of `timeInterval` instead:\n\n- `hour` and `day`: yesterday from 18:00 UTC, or the day before yesterday before 18:00 UTC.\n- `week`: the previous Sunday.\n- `month`: the last day of the previous month. With `secondaryTimeRange` set, the `day` rule applies.\n- `quarter` and `year`: the last day of the previous quarter or year.\n\nThe same rule applies to `secondaryTimeRange`. The rule is calendar-based: it does not check whether billing data for the remaining intervals is complete. A time range that starts inside the current interval has no complete interval. Running such a report returns `404` with `no complete interval found`. When `secondaryTimeRange` is set, creating, updating or querying the report returns a `400` validation error instead. For `hour` and `day`, a range from yesterday to today returns no rows before 18:00 UTC. If omitted, a new report or query uses **false** and an update keeps the current value.",
+                          "default": false
+                        },
+                        "filters": {
+                          "type": "array",
+                          "description": "The filters to apply to the report.",
+                          "items": {
+                            "description": "To include or exclude certain values.\nWhen using allocation rules as a filter, both the type and the ID must be \"allocation_rule\", and the values array contains the allocation rule IDs.\nWhen using allocations as a filter, the type must be \"allocation\" and the ID is the actual allocation group ID.",
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "type"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Dimension key to filter on. Must pair with `type` and match a dimension returned by `GET /analytics/v1/dimensions` (for example, `service_description` with `type: fixed`). For `allocation_rule`, use `allocation_rule`. For `allocation`, use the allocation group ID. See `DimensionsTypes` for how each `type` uses `id`."
+                              },
+                              "type": {
+                                "description": "Dimension filter type. Always pair `type` with `id` on scope filters. Discover valid `id` + `type` pairs for your account with `GET /analytics/v1/dimensions`. `allocation_rule` replaces `attribution`; `allocation` replaces `attribution_group`.",
+                                "type": "string",
+                                "enum": [
+                                  "datetime",
+                                  "fixed",
+                                  "optional",
+                                  "label",
+                                  "tag",
+                                  "project_label",
+                                  "system_label",
+                                  "attribution",
+                                  "attribution_group",
+                                  "allocation",
+                                  "allocation_rule",
+                                  "gke",
+                                  "gke_label",
+                                  "attribution_tier_1",
+                                  "attribution_tier_2",
+                                  "attribution_tier_3",
+                                  "attribution_mapping"
+                                ],
+                                "x-enumDescriptions": {
+                                  "fixed": "Standard built-in billing dimensions (Service, Provider, Project/Account ID, SKU, Region, etc.).",
+                                  "label": "Customer-defined resource labels; id is the label key, values are label values.",
+                                  "tag": "AWS cost allocation tags; id is the tag key.",
+                                  "project_label": "Google Cloud project-level labels; id is the label key.",
+                                  "system_label": "DoiT- or provider-generated system labels; id is the system label key.",
+                                  "optional": "Console grouping for label/tag keys; use label, tag, project_label, or system_label in API scopes.",
+                                  "datetime": "Time dimensions (Year, Month, Day) for date-based filtering or grouping.",
+                                  "allocation_rule": "Allocation rule filter; id must be allocation_rule, values are rule IDs.",
+                                  "allocation": "Allocation group filter; id is the allocation group ID.",
+                                  "gke": "Google Kubernetes Engine cost-allocation dimensions.",
+                                  "gke_label": "GKE workload labels; id is the label key.",
+                                  "attribution": "Deprecated. Use allocation_rule.",
+                                  "attribution_group": "Deprecated. Use allocation.",
+                                  "attribution_tier_1": "Tier 1 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_tier_2": "Tier 2 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_tier_3": "Tier 3 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_mapping": "A field of the customer's Attribute attribution mapping, joined to an attribution on its tier 1 value; id is the field's name. Cost whose tier 1 value has no mapping row has a null value. Only for report queries with dataSource attribution, in group and filters; not accepted in alert or budget scopes."
+                                }
+                              },
+                              "values": {
+                                "type": "array",
+                                "description": "List of values to include or exclude. Must match exact strings from your billing or DataHub data for the dimension (for example, `Amazon Simple Storage Service` for AWS S3 on `service_description`). For `allocation_rule`, use allocation rule IDs.",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mode": {
+                                "type": "string",
+                                "description": "Controls how the dimension’s `values` are matched when the alert query runs. If mode is omitted, behavior defaults to is.",
+                                "enum": [
+                                  "is",
+                                  "starts_with",
+                                  "ends_with",
+                                  "contains",
+                                  "regexp"
+                                ],
+                                "x-enumDescriptions": {
+                                  "is": "Exact match on one or more values.",
+                                  "starts_with": "Value starts with the given string(s).",
+                                  "ends_with": "Value ends with the given string(s).",
+                                  "contains": "Value contains the given string(s).",
+                                  "regexp": "Value matches the regular expression in `values` (exactly one pattern)."
+                                }
+                              },
+                              "inverse": {
+                                "type": "boolean",
+                                "description": "Set to `true` to exclude the set values. If inverse is omitted, behavior defaults to `false`."
+                              },
+                              "caseInsensitive": {
+                                "type": "boolean",
+                                "description": "If true, string matching is case-insensitive. Effective only for starts_with, ends_with, and contains modes; ignored otherwise.",
+                                "default": false
+                              },
+                              "includeNull": {
+                                "type": "boolean",
+                                "description": "Include rows where the dimension is null. If includeNull is omitted, behavior defaults to `false`.",
+                                "default": false
+                              }
+                            },
+                            "example": {
+                              "id": "cloud_provider",
+                              "type": "fixed",
+                              "inverse": false,
+                              "values": [
+                                "google-cloud"
+                              ]
+                            }
+                          }
+                        },
+                        "group": {
+                          "type": "array",
+                          "description": "The rows that appear in the tabular format of the report. See [Group by](https://help.doit.com/docs/cloud-analytics/reports/editing-your-cloud-report#group-by).",
+                          "items": {
+                            "description": "The dimension that defines a row in the report.",
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Dimension ID.",
+                                "example": "service_description"
+                              },
+                              "limit": {
+                                "type": "object",
+                                "description": "To limit the number of results based on ranking. See [Limit by rank](https://help.doit.com/docs/cloud-analytics/reports/editing-your-cloud-report#limit-by-topbottom).",
+                                "required": [
+                                  "metric"
+                                ],
+                                "properties": {
+                                  "metric": {
+                                    "description": "Metric selector used in reports and filters.",
+                                    "type": "object",
+                                    "required": [
+                                      "type",
+                                      "value"
+                                    ],
+                                    "properties": {
+                                      "type": {
+                                        "description": "Type of metric to use.",
+                                        "type": "string",
+                                        "enum": [
+                                          "basic",
+                                          "custom",
+                                          "extended"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "description": "For basic metrics, the value can be one of: [\"cost\", \"usage\", \"savings\"]\nIf using custom metrics, the value must refer to an existing custom metric ID."
+                                      }
+                                    },
+                                    "example": {
+                                      "type": "basic",
+                                      "value": "cost"
+                                    }
+                                  },
+                                  "sort": {
+                                    "description": "Sort order for ranking results.",
+                                    "type": "string",
+                                    "enum": [
+                                      "a_to_z",
+                                      "asc",
+                                      "desc"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "integer",
+                                    "description": "The number of items to show",
+                                    "format": "int64"
+                                  }
+                                },
+                                "example": {
+                                  "value": 3,
+                                  "sort": "desc",
+                                  "metric": {
+                                    "type": "basic",
+                                    "value": "cost"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "description": "Dimension filter type. Always pair `type` with `id` on scope filters. Discover valid `id` + `type` pairs for your account with `GET /analytics/v1/dimensions`. `allocation_rule` replaces `attribution`; `allocation` replaces `attribution_group`.",
+                                "type": "string",
+                                "enum": [
+                                  "datetime",
+                                  "fixed",
+                                  "optional",
+                                  "label",
+                                  "tag",
+                                  "project_label",
+                                  "system_label",
+                                  "attribution",
+                                  "attribution_group",
+                                  "allocation",
+                                  "allocation_rule",
+                                  "gke",
+                                  "gke_label",
+                                  "attribution_tier_1",
+                                  "attribution_tier_2",
+                                  "attribution_tier_3",
+                                  "attribution_mapping"
+                                ],
+                                "x-enumDescriptions": {
+                                  "fixed": "Standard built-in billing dimensions (Service, Provider, Project/Account ID, SKU, Region, etc.).",
+                                  "label": "Customer-defined resource labels; id is the label key, values are label values.",
+                                  "tag": "AWS cost allocation tags; id is the tag key.",
+                                  "project_label": "Google Cloud project-level labels; id is the label key.",
+                                  "system_label": "DoiT- or provider-generated system labels; id is the system label key.",
+                                  "optional": "Console grouping for label/tag keys; use label, tag, project_label, or system_label in API scopes.",
+                                  "datetime": "Time dimensions (Year, Month, Day) for date-based filtering or grouping.",
+                                  "allocation_rule": "Allocation rule filter; id must be allocation_rule, values are rule IDs.",
+                                  "allocation": "Allocation group filter; id is the allocation group ID.",
+                                  "gke": "Google Kubernetes Engine cost-allocation dimensions.",
+                                  "gke_label": "GKE workload labels; id is the label key.",
+                                  "attribution": "Deprecated. Use allocation_rule.",
+                                  "attribution_group": "Deprecated. Use allocation.",
+                                  "attribution_tier_1": "Tier 1 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_tier_2": "Tier 2 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_tier_3": "Tier 3 values of an Attribute attribution; id is the attribution set ID with `-` replaced by `_`. Only for report queries with dataSource attribution; not accepted in alert or budget scopes.",
+                                  "attribution_mapping": "A field of the customer's Attribute attribution mapping, joined to an attribution on its tier 1 value; id is the field's name. Cost whose tier 1 value has no mapping row has a null value. Only for report queries with dataSource attribution, in group and filters; not accepted in alert or budget scopes."
+                                }
+                              }
+                            },
+                            "example": {
+                              "id": "service_description",
+                              "type": "fixed",
+                              "limit": {
+                                "value": 3,
+                                "sort": "desc",
+                                "metric": {
+                                  "type": "basic",
+                                  "value": "cost"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "layout": {
+                          "type": "string",
+                          "description": "Type of visualization or output format. cumulative_comparison requires daily datetime dimensions (year, month, day), total aggregation, one metric, a secondary time range, and no comparative or forecast.",
+                          "enum": [
+                            "column_chart",
+                            "stacked_column_chart",
+                            "bar_chart",
+                            "stacked_bar_chart",
+                            "line_chart",
+                            "spline_chart",
+                            "area_chart",
+                            "area_spline_chart",
+                            "stacked_area_chart",
+                            "treemap_chart",
+                            "sankey_chart",
+                            "table",
+                            "table_heatmap",
+                            "table_row_heatmap",
+                            "table_col_heatmap",
+                            "column_and_line_chart",
+                            "trend_board",
+                            "cumulative_comparison"
+                          ]
+                        },
+                        "displayValues": {
+                          "type": "string",
+                          "description": "See [View data as (Comparative report)](https://help.doit.com/docs/cloud-analytics/reports/editing-your-cloud-report#view-as).",
+                          "enum": [
+                            "actuals_only",
+                            "absolute_change",
+                            "percentage_change",
+                            "absolute_and_percentage"
+                          ]
+                        },
+                        "currency": {
+                          "description": "Currency code for monetary values.",
+                          "type": "string",
+                          "enum": [
+                            "USD",
+                            "ILS",
+                            "EUR",
+                            "AUD",
+                            "CAD",
+                            "GBP",
+                            "DKK",
+                            "NOK",
+                            "SEK",
+                            "BRL",
+                            "SGD",
+                            "MXN",
+                            "CHF",
+                            "MYR",
+                            "TWD",
+                            "EGP",
+                            "ZAR",
+                            "JPY",
+                            "IDR",
+                            "AED",
+                            "THB",
+                            "COP"
+                          ]
+                        },
+                        "sortGroups": {
+                          "type": "string",
+                          "default": "asc",
+                          "enum": [
+                            "asc",
+                            "desc",
+                            "a_to_z"
+                          ],
+                          "description": "Orders the rows produced by `group`, both in the console and in a rendered `fileOutput`\nexport. `a_to_z` orders them by the dimension value, `asc`/`desc` by the metric. It does\nnot reorder the `rows` of a JSON result."
+                        },
+                        "sortDimensions": {
+                          "type": "string",
+                          "default": "desc",
+                          "enum": [
+                            "asc",
+                            "desc",
+                            "a_to_z"
+                          ],
+                          "description": "Orders the columns produced by `dimensions`, both in the console and in a rendered\n`fileOutput` export. It does not reorder the `rows` of a JSON result.\n`a_to_z` orders the columns by the dimension value, which for the `year`/`month`/`day`\ndimensions of a time series means chronologically. The default `desc` orders them by the\nmetric instead, so a monthly report charts its priciest month first rather than in time\norder — set `a_to_z` for a time series you intend to export.\nA report with a forecast is always charted chronologically and ignores this field, and a\ncomparative `displayValues` mode requires `a_to_z`."
+                        },
+                        "dataSource": {
+                          "allOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "billing",
+                                "bqlens",
+                                "billing-datahub",
+                                "kubernetes-utilization",
+                                "attribution",
+                                "attribute-workloads"
+                              ],
+                              "x-enumDescriptions": {
+                                "billing": "Standard Cloud Analytics billing data only.",
+                                "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
+                                "bqlens": "BigQuery Lens data.",
+                                "kubernetes-utilization": "Kubernetes utilization data.",
+                                "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
+                                "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
+                              }
+                            },
+                            {
+                              "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
+                            }
+                          ]
+                        },
+                        "attributeWorkloads": {
+                          "type": "object",
+                          "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                          "required": [
+                            "dimension",
+                            "top"
+                          ],
+                          "properties": {
+                            "dimension": {
+                              "type": "string",
+                              "description": "The field the cost is grouped by (the page's \"Group by\").",
+                              "enum": [
+                                "workload",
+                                "resourceType",
+                                "resource",
+                                "namespace",
+                                "platform",
+                                "workloadName",
+                                "accountId",
+                                "workloadType",
+                                "costDescription",
+                                "platformCloudProvider",
+                                "resourceRegion",
+                                "resourceCloudProvider",
+                                "resourceAccount"
+                              ]
+                            },
+                            "top": {
+                              "type": "integer",
+                              "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                              "enum": [
+                                5,
+                                10,
+                                20
+                              ]
+                            },
+                            "showOthers": {
+                              "type": "boolean",
+                              "description": "Whether the groups after the top N are shown as one Others series."
+                            },
+                            "sort": {
+                              "type": "object",
+                              "description": "The sort of the page's table. It does not change the report results.",
+                              "required": [
+                                "column",
+                                "direction"
+                              ],
+                              "properties": {
+                                "column": {
+                                  "type": "string",
+                                  "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                                },
+                                "direction": {
+                                  "type": "string",
+                                  "enum": [
+                                    "asc",
+                                    "desc"
+                                  ]
+                                }
+                              }
+                            },
+                            "chart": {
+                              "type": "string",
+                              "description": "The page's chart type, kept when the report renders a table.",
+                              "enum": [
+                                "stacked",
+                                "column",
+                                "line"
+                              ]
+                            }
+                          }
+                        },
+                        "splits": {
+                          "type": "array",
+                          "description": "The splits to use in the report.",
+                          "items": {
+                            "type": "object",
+                            "description": "Specification of how to split costs.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "ID of the field to split."
+                              },
+                              "includeOrigin": {
+                                "type": "boolean",
+                                "description": "Indicate whether to include the origin."
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "even",
+                                  "custom",
+                                  "proportional"
+                                ]
+                              },
+                              "origin": {
+                                "type": "object",
+                                "description": "Origin info for cost splitting.",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "description": "ID of the origin."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Type of the origin.",
+                                    "example": "attribution",
+                                    "enum": [
+                                      "datetime",
+                                      "fixed",
+                                      "optional",
+                                      "label",
+                                      "tag",
+                                      "project_label",
+                                      "system_label",
+                                      "attribution",
+                                      "attribution_group",
+                                      "allocation_rule",
+                                      "allocation",
+                                      "gke",
+                                      "gke_label",
+                                      "unallocated"
+                                    ]
+                                  }
+                                }
+                              },
+                              "targets": {
+                                "type": "array",
+                                "description": "Targets for the split.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Target and value of a split definition.",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "description": "ID of the target."
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "description": "Type of the target.\nIf split type is \"allocation\" (or \"attribution_group\"), then target type must be \"allocation_rule\" (or \"attribution\").\nOtherwise split types and target types must be the same.",
+                                      "example": "attribution",
+                                      "enum": [
+                                        "datetime",
+                                        "fixed",
+                                        "optional",
+                                        "label",
+                                        "tag",
+                                        "project_label",
+                                        "system_label",
+                                        "attribution",
+                                        "attribution_group",
+                                        "allocation_rule",
+                                        "allocation",
+                                        "gke",
+                                        "gke_label"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "number",
+                                      "description": "Percent of the target, represented in float format. E.g. 30% is 0.3. Required only if the Split Mode is custom.",
+                                      "format": "double"
+                                    }
+                                  }
+                                }
+                              },
+                              "type": {
+                                "type": "string",
+                                "description": "Type of the split.",
+                                "example": "attribution_group",
+                                "enum": [
+                                  "datetime",
+                                  "fixed",
+                                  "optional",
+                                  "label",
+                                  "tag",
+                                  "project_label",
+                                  "system_label",
+                                  "attribution",
+                                  "attribution_group",
+                                  "allocation_rule",
+                                  "allocation",
+                                  "gke",
+                                  "gke_label"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "displaySettings": {
+                          "type": "object",
+                          "description": "Display settings for the report.",
+                          "properties": {
+                            "themeId": {
+                              "type": "string",
+                              "default": "default",
+                              "description": "Identifier of the theme applied to the report. The reserved\nsentinel `\"default\"` is returned on GET when no theme is stored\nand clears the stored value on PATCH. Omit the field on PATCH\nto leave the stored value unchanged."
+                            },
+                            "dataLabelFontSize": {
+                              "type": "string",
+                              "description": "Font size used for data labels on charts.",
+                              "enum": [
+                                "auto",
+                                "small",
+                                "medium",
+                                "large"
+                              ]
+                            },
+                            "axisLabelFontSize": {
+                              "type": "string",
+                              "description": "Font size used for axis labels on charts.",
+                              "enum": [
+                                "auto",
+                                "small",
+                                "medium",
+                                "large"
+                              ]
+                            },
+                            "numberScale": {
+                              "type": "string",
+                              "description": "Scale applied to numeric values when rendering the report.",
+                              "enum": [
+                                "auto",
+                                "thousands",
+                                "millions",
+                                "billions",
+                                "raw"
+                              ]
+                            },
+                            "decimalPrecision": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 8,
+                              "description": "Number of decimal places shown for numeric values."
+                            },
+                            "showDataLabels": {
+                              "type": "boolean",
+                              "description": "Show value labels on chart data points (the console's \"Show labels\"\nchart option). Stacked layouts never draw data labels. `false` is\nalso returned for reports that never set the option; the console\nthen picks labels based on the layout and series count. Omit on\nPATCH to leave the stored value unchanged. Has no effect on query\nresults."
+                            },
+                            "logarithmicScale": {
+                              "type": "boolean",
+                              "description": "Plot the value axis on a logarithmic scale (the console's\n\"Logarithmic scale\" chart option). Applies to `line_chart`,\n`spline_chart`, `bar_chart` and `column_chart`; other layouts\nignore it. Omit on PATCH to leave the stored value unchanged. Has\nno effect on query results."
+                            },
+                            "showTotalsPanel": {
+                              "type": "boolean",
+                              "description": "Open the series totals panel beside the chart when the report\nloads in the console (the \"Show totals panel\" chart option).\nApplies to line, area, bar and column layouts, stacked or not;\ndashboard widgets and exports never show it. Omit on PATCH to leave the stored value\nunchanged. Has no effect on query results."
+                            }
+                          }
+                        },
+                        "customTimeRange": {
+                          "description": "Required when the time range is set to \"custom\". On PATCH, omit to preserve the existing range; send null to remove it.\nA PATCH that sets `timeRange` to a mode other than \"custom\" without sending `customTimeRange` removes it.\nSending null while `timeRange.mode` stays \"custom\" is rejected.",
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "from": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "The start timestamp of the time range in RFC3339 format.",
+                              "example": "2024-03-10T23:00:00Z"
+                            },
+                            "to": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "The end timestamp of the time range in RFC3339 format.",
+                              "example": "2024-03-12T23:00:00Z"
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "The field to count distinct values of. Only applicable when aggregation is set to \"count\".\nOn PATCH, omit to preserve the existing field; send null to remove it.\nA PATCH that sets `aggregation` to a value other than \"count\" without sending `count` removes it.",
+                          "required": [
+                            "id",
+                            "type"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "The field identifier to count distinct values of."
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "fixed",
+                                "label",
+                                "tag",
+                                "project_label",
+                                "system_label"
+                              ],
+                              "description": "The metadata field type."
+                            }
+                          }
+                        }
+                      },
+                      "example": {
+                        "metrics": [
+                          {
+                            "type": "basic",
+                            "value": "cost"
+                          },
+                          {
+                            "type": "basic",
+                            "value": "usage"
+                          },
+                          {
+                            "type": "extended",
+                            "value": "amortized_cost"
+                          }
+                        ],
+                        "metricFilter": {
+                          "metric": {
+                            "type": "basic",
+                            "value": "cost"
+                          },
+                          "operator": "nb",
+                          "values": [
+                            -1,
+                            1
+                          ],
+                          "operand": "series_total"
+                        },
+                        "limitAggregation": "top",
+                        "limitByChange": {
+                          "metric": {
+                            "type": "basic",
+                            "value": "cost"
+                          },
+                          "changeType": "percentage",
+                          "operator": "gte",
+                          "values": [
+                            50
+                          ],
+                          "includeIncompleteData": false
+                        },
+                        "aggregation": "total",
+                        "advancedAnalysis": {
+                          "forecast": false,
+                          "notTrending": false,
+                          "trendingDown": false,
+                          "trendingUp": false
+                        },
+                        "forecastSettings": {
+                          "mode": "totals",
+                          "futureTimeIntervals": 3
+                        },
+                        "timeInterval": "month",
+                        "dimensions": [
+                          {
+                            "id": "year",
+                            "type": "datetime"
+                          },
+                          {
+                            "id": "month",
+                            "type": "datetime"
+                          }
+                        ],
+                        "timeRange": {
+                          "amount": 3,
+                          "includeCurrent": false,
+                          "mode": "last",
+                          "unit": "month"
+                        },
+                        "includePromotionalCredits": false,
+                        "includeSubtotals": false,
+                        "excludePartialIntervals": false,
+                        "filters": [
+                          {
+                            "id": "attribution",
+                            "type": "attribution",
+                            "values": [
+                              "RB8DndcxODriK83IBXXf",
+                              "D7r4znsTj2UC95zGnunW"
+                            ],
+                            "inverse": true
+                          },
+                          {
+                            "id": "cloud_provider",
+                            "type": "fixed",
+                            "values": [
+                              "amazon-web-services",
+                              "google-cloud",
+                              "microsoft-azure"
+                            ]
+                          }
+                        ],
+                        "group": [
+                          {
+                            "id": "service_description",
+                            "limit": {
+                              "metric": {
+                                "type": "basic",
+                                "value": "cost"
+                              },
+                              "sort": "a_to_z",
+                              "value": 0
+                            },
+                            "type": "fixed"
+                          }
+                        ],
+                        "layout": "table",
+                        "displayValues": "actuals_only",
+                        "currency": "USD",
+                        "sortGroups": "a_to_z",
+                        "sortDimensions": "a_to_z"
+                      }
+                    },
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of label IDs assigned to the report"
+                    },
+                    "folderId": {
+                      "type": "string",
+                      "description": "Identifier of the folder that contains the report. Set to \"root\" if the report is at the top level (not in a folder).",
+                      "default": "root",
+                      "example": "root"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "201": {
             "description": "Created - The request succeeded.",
             "content": {
@@ -29349,13 +30768,15 @@
                                 "bqlens",
                                 "billing-datahub",
                                 "kubernetes-utilization",
-                                "attribution"
+                                "attribution",
+                                "attribute-workloads"
                               ],
                               "x-enumDescriptions": {
                                 "billing": "Standard Cloud Analytics billing data only.",
                                 "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                                 "bqlens": "BigQuery Lens data.",
                                 "kubernetes-utilization": "Kubernetes utilization data.",
+                                "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                                 "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                               }
                             },
@@ -29363,6 +30784,78 @@
                               "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
                             }
                           ]
+                        },
+                        "attributeWorkloads": {
+                          "type": "object",
+                          "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                          "required": [
+                            "dimension",
+                            "top"
+                          ],
+                          "properties": {
+                            "dimension": {
+                              "type": "string",
+                              "description": "The field the cost is grouped by (the page's \"Group by\").",
+                              "enum": [
+                                "workload",
+                                "resourceType",
+                                "resource",
+                                "namespace",
+                                "platform",
+                                "workloadName",
+                                "accountId",
+                                "workloadType",
+                                "costDescription",
+                                "platformCloudProvider",
+                                "resourceRegion",
+                                "resourceCloudProvider",
+                                "resourceAccount"
+                              ]
+                            },
+                            "top": {
+                              "type": "integer",
+                              "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                              "enum": [
+                                5,
+                                10,
+                                20
+                              ]
+                            },
+                            "showOthers": {
+                              "type": "boolean",
+                              "description": "Whether the groups after the top N are shown as one Others series."
+                            },
+                            "sort": {
+                              "type": "object",
+                              "description": "The sort of the page's table. It does not change the report results.",
+                              "required": [
+                                "column",
+                                "direction"
+                              ],
+                              "properties": {
+                                "column": {
+                                  "type": "string",
+                                  "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                                },
+                                "direction": {
+                                  "type": "string",
+                                  "enum": [
+                                    "asc",
+                                    "desc"
+                                  ]
+                                }
+                              }
+                            },
+                            "chart": {
+                              "type": "string",
+                              "description": "The page's chart type, kept when the report renders a table.",
+                              "enum": [
+                                "stacked",
+                                "column",
+                                "line"
+                              ]
+                            }
+                          }
                         },
                         "splits": {
                           "type": "array",
@@ -30672,13 +32165,15 @@
                               "bqlens",
                               "billing-datahub",
                               "kubernetes-utilization",
-                              "attribution"
+                              "attribution",
+                              "attribute-workloads"
                             ],
                             "x-enumDescriptions": {
                               "billing": "Standard Cloud Analytics billing data only.",
                               "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                               "bqlens": "BigQuery Lens data.",
                               "kubernetes-utilization": "Kubernetes utilization data.",
+                              "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                               "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                             }
                           },
@@ -30686,6 +32181,78 @@
                             "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
                           }
                         ]
+                      },
+                      "attributeWorkloads": {
+                        "type": "object",
+                        "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                        "required": [
+                          "dimension",
+                          "top"
+                        ],
+                        "properties": {
+                          "dimension": {
+                            "type": "string",
+                            "description": "The field the cost is grouped by (the page's \"Group by\").",
+                            "enum": [
+                              "workload",
+                              "resourceType",
+                              "resource",
+                              "namespace",
+                              "platform",
+                              "workloadName",
+                              "accountId",
+                              "workloadType",
+                              "costDescription",
+                              "platformCloudProvider",
+                              "resourceRegion",
+                              "resourceCloudProvider",
+                              "resourceAccount"
+                            ]
+                          },
+                          "top": {
+                            "type": "integer",
+                            "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                            "enum": [
+                              5,
+                              10,
+                              20
+                            ]
+                          },
+                          "showOthers": {
+                            "type": "boolean",
+                            "description": "Whether the groups after the top N are shown as one Others series."
+                          },
+                          "sort": {
+                            "type": "object",
+                            "description": "The sort of the page's table. It does not change the report results.",
+                            "required": [
+                              "column",
+                              "direction"
+                            ],
+                            "properties": {
+                              "column": {
+                                "type": "string",
+                                "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ]
+                              }
+                            }
+                          },
+                          "chart": {
+                            "type": "string",
+                            "description": "The page's chart type, kept when the report renders a table.",
+                            "enum": [
+                              "stacked",
+                              "column",
+                              "line"
+                            ]
+                          }
+                        }
                       },
                       "splits": {
                         "type": "array",
@@ -31845,7 +33412,7 @@
           "Reports"
         ],
         "summary": "Update a report",
-        "description": "Updates a report with the specified configuration.\n\nOnly specified fields will be updated.",
+        "description": "Updates a report with the specified configuration.\n\nOnly specified fields will be updated.\n\nUse ?dryRun=true to validate the change without saving it: the response is the report as it\nwould be saved, with the `X-Dry-Run` header. A dry run does not check a folder move or that the\n`labelsIds` exist.",
         "operationId": "updateReport",
         "parameters": [
           {
@@ -31855,6 +33422,16 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "description": "If true, validates the request and returns the would-be result without applying it. The response then carries the X-Dry-Run header.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -32678,19 +34255,93 @@
                               "billing",
                               "bqlens",
                               "billing-datahub",
-                              "kubernetes-utilization"
+                              "kubernetes-utilization",
+                              "attribute-workloads"
                             ],
                             "x-enumDescriptions": {
                               "billing": "Standard Cloud Analytics billing data only.",
                               "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                               "bqlens": "BigQuery Lens data.",
-                              "kubernetes-utilization": "Kubernetes utilization data."
+                              "kubernetes-utilization": "Kubernetes utilization data.",
+                              "attribute-workloads": "A Workloads report, as saved from the Attribute Workloads page. Needs `attributeWorkloads` (400 without it) and an Attribute plan (403 otherwise). A new Workloads report is refused (400) while the customer cannot add Workloads views to dashboards. Its config allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, `metricFilter`, `limitByChange`, `displayValues` or `count` (400 otherwise). An update that sends `config` must send `dataSource: attribute-workloads` again: without it the default data source applies and the update is refused (400)."
                             }
                           },
                           {
                             "description": "Data source of the report.\nWhen omitted on create, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source.\nThe `attribution` data source is read only and is available on `POST /analytics/v1/reports/query` only."
                           }
                         ]
+                      },
+                      "attributeWorkloads": {
+                        "type": "object",
+                        "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                        "required": [
+                          "dimension",
+                          "top"
+                        ],
+                        "properties": {
+                          "dimension": {
+                            "type": "string",
+                            "description": "The field the cost is grouped by (the page's \"Group by\").",
+                            "enum": [
+                              "workload",
+                              "resourceType",
+                              "resource",
+                              "namespace",
+                              "platform",
+                              "workloadName",
+                              "accountId",
+                              "workloadType",
+                              "costDescription",
+                              "platformCloudProvider",
+                              "resourceRegion",
+                              "resourceCloudProvider",
+                              "resourceAccount"
+                            ]
+                          },
+                          "top": {
+                            "type": "integer",
+                            "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                            "enum": [
+                              5,
+                              10,
+                              20
+                            ]
+                          },
+                          "showOthers": {
+                            "type": "boolean",
+                            "description": "Whether the groups after the top N are shown as one Others series."
+                          },
+                          "sort": {
+                            "type": "object",
+                            "description": "The sort of the page's table. It does not change the report results.",
+                            "required": [
+                              "column",
+                              "direction"
+                            ],
+                            "properties": {
+                              "column": {
+                                "type": "string",
+                                "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ]
+                              }
+                            }
+                          },
+                          "chart": {
+                            "type": "string",
+                            "description": "The page's chart type, kept when the report renders a table.",
+                            "enum": [
+                              "stacked",
+                              "column",
+                              "line"
+                            ]
+                          }
+                        }
                       },
                       "splits": {
                         "type": "array",
@@ -33070,7 +34721,18 @@
         },
         "responses": {
           "200": {
-            "description": "OK - Report updated.",
+            "description": "OK - Report updated, or with ?dryRun=true the report as it would be saved.",
+            "headers": {
+              "X-Dry-Run": {
+                "description": "Present with the value `true` when the request ran as a dry run and nothing was changed.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -33939,13 +35601,15 @@
                                 "bqlens",
                                 "billing-datahub",
                                 "kubernetes-utilization",
-                                "attribution"
+                                "attribution",
+                                "attribute-workloads"
                               ],
                               "x-enumDescriptions": {
                                 "billing": "Standard Cloud Analytics billing data only.",
                                 "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                                 "bqlens": "BigQuery Lens data.",
                                 "kubernetes-utilization": "Kubernetes utilization data.",
+                                "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                                 "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                               }
                             },
@@ -33953,6 +35617,78 @@
                               "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
                             }
                           ]
+                        },
+                        "attributeWorkloads": {
+                          "type": "object",
+                          "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                          "required": [
+                            "dimension",
+                            "top"
+                          ],
+                          "properties": {
+                            "dimension": {
+                              "type": "string",
+                              "description": "The field the cost is grouped by (the page's \"Group by\").",
+                              "enum": [
+                                "workload",
+                                "resourceType",
+                                "resource",
+                                "namespace",
+                                "platform",
+                                "workloadName",
+                                "accountId",
+                                "workloadType",
+                                "costDescription",
+                                "platformCloudProvider",
+                                "resourceRegion",
+                                "resourceCloudProvider",
+                                "resourceAccount"
+                              ]
+                            },
+                            "top": {
+                              "type": "integer",
+                              "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                              "enum": [
+                                5,
+                                10,
+                                20
+                              ]
+                            },
+                            "showOthers": {
+                              "type": "boolean",
+                              "description": "Whether the groups after the top N are shown as one Others series."
+                            },
+                            "sort": {
+                              "type": "object",
+                              "description": "The sort of the page's table. It does not change the report results.",
+                              "required": [
+                                "column",
+                                "direction"
+                              ],
+                              "properties": {
+                                "column": {
+                                  "type": "string",
+                                  "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                                },
+                                "direction": {
+                                  "type": "string",
+                                  "enum": [
+                                    "asc",
+                                    "desc"
+                                  ]
+                                }
+                              }
+                            },
+                            "chart": {
+                              "type": "string",
+                              "description": "The page's chart type, kept when the report renders a table.",
+                              "enum": [
+                                "stacked",
+                                "column",
+                                "line"
+                              ]
+                            }
+                          }
                         },
                         "splits": {
                           "type": "array",
@@ -35294,13 +37030,15 @@
                                 "bqlens",
                                 "billing-datahub",
                                 "kubernetes-utilization",
-                                "attribution"
+                                "attribution",
+                                "attribute-workloads"
                               ],
                               "x-enumDescriptions": {
                                 "billing": "Standard Cloud Analytics billing data only.",
                                 "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                                 "bqlens": "BigQuery Lens data.",
                                 "kubernetes-utilization": "Kubernetes utilization data.",
+                                "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                                 "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                               }
                             },
@@ -35308,6 +37046,78 @@
                               "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
                             }
                           ]
+                        },
+                        "attributeWorkloads": {
+                          "type": "object",
+                          "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                          "required": [
+                            "dimension",
+                            "top"
+                          ],
+                          "properties": {
+                            "dimension": {
+                              "type": "string",
+                              "description": "The field the cost is grouped by (the page's \"Group by\").",
+                              "enum": [
+                                "workload",
+                                "resourceType",
+                                "resource",
+                                "namespace",
+                                "platform",
+                                "workloadName",
+                                "accountId",
+                                "workloadType",
+                                "costDescription",
+                                "platformCloudProvider",
+                                "resourceRegion",
+                                "resourceCloudProvider",
+                                "resourceAccount"
+                              ]
+                            },
+                            "top": {
+                              "type": "integer",
+                              "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                              "enum": [
+                                5,
+                                10,
+                                20
+                              ]
+                            },
+                            "showOthers": {
+                              "type": "boolean",
+                              "description": "Whether the groups after the top N are shown as one Others series."
+                            },
+                            "sort": {
+                              "type": "object",
+                              "description": "The sort of the page's table. It does not change the report results.",
+                              "required": [
+                                "column",
+                                "direction"
+                              ],
+                              "properties": {
+                                "column": {
+                                  "type": "string",
+                                  "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                                },
+                                "direction": {
+                                  "type": "string",
+                                  "enum": [
+                                    "asc",
+                                    "desc"
+                                  ]
+                                }
+                              }
+                            },
+                            "chart": {
+                              "type": "string",
+                              "description": "The page's chart type, kept when the report renders a table.",
+                              "enum": [
+                                "stacked",
+                                "column",
+                                "line"
+                              ]
+                            }
+                          }
                         },
                         "splits": {
                           "type": "array",
@@ -36636,13 +38446,15 @@
                               "bqlens",
                               "billing-datahub",
                               "kubernetes-utilization",
-                              "attribution"
+                              "attribution",
+                              "attribute-workloads"
                             ],
                             "x-enumDescriptions": {
                               "billing": "Standard Cloud Analytics billing data only.",
                               "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                               "bqlens": "BigQuery Lens data.",
                               "kubernetes-utilization": "Kubernetes utilization data.",
+                              "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                               "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                             }
                           },
@@ -36650,6 +38462,78 @@
                             "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
                           }
                         ]
+                      },
+                      "attributeWorkloads": {
+                        "type": "object",
+                        "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                        "required": [
+                          "dimension",
+                          "top"
+                        ],
+                        "properties": {
+                          "dimension": {
+                            "type": "string",
+                            "description": "The field the cost is grouped by (the page's \"Group by\").",
+                            "enum": [
+                              "workload",
+                              "resourceType",
+                              "resource",
+                              "namespace",
+                              "platform",
+                              "workloadName",
+                              "accountId",
+                              "workloadType",
+                              "costDescription",
+                              "platformCloudProvider",
+                              "resourceRegion",
+                              "resourceCloudProvider",
+                              "resourceAccount"
+                            ]
+                          },
+                          "top": {
+                            "type": "integer",
+                            "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                            "enum": [
+                              5,
+                              10,
+                              20
+                            ]
+                          },
+                          "showOthers": {
+                            "type": "boolean",
+                            "description": "Whether the groups after the top N are shown as one Others series."
+                          },
+                          "sort": {
+                            "type": "object",
+                            "description": "The sort of the page's table. It does not change the report results.",
+                            "required": [
+                              "column",
+                              "direction"
+                            ],
+                            "properties": {
+                              "column": {
+                                "type": "string",
+                                "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ]
+                              }
+                            }
+                          },
+                          "chart": {
+                            "type": "string",
+                            "description": "The page's chart type, kept when the report renders a table.",
+                            "enum": [
+                              "stacked",
+                              "column",
+                              "line"
+                            ]
+                          }
+                        }
                       },
                       "splits": {
                         "type": "array",
@@ -42596,7 +44480,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "A unique identifier of the anomaly.",
+            "description": "The anomaly ID, as returned in `id` by the anomaly list. An ID that belongs to another customer returns 404.",
             "required": true,
             "schema": {
               "type": "string"
@@ -45307,7 +47191,7 @@
           "DataHub"
         ],
         "summary": "List datasets",
-        "description": "Returns a list of all DataHub datasets for the customer.",
+        "description": "Returns a list of all DataHub datasets for the customer. The list is not paged.\nRequires the DataHub Admin permission and the DataHub entitlement.",
         "operationId": "listDatahubDatasets",
         "responses": {
           "200": {
@@ -45510,7 +47394,7 @@
                   },
                   "displayName": {
                     "type": "string",
-                    "description": "Optional human-readable name shown in the DoiT console and in report results instead of `name`. 1-64 characters after trimming; must not be unique. Ingest always uses `name`.",
+                    "description": "Optional human-readable name shown in the DoiT console and in report results instead of `name`. 1-64 characters after trimming; need not be unique. Ingest always uses `name`.",
                     "example": "Datadog (prod)",
                     "maxLength": 64
                   },
@@ -45542,7 +47426,7 @@
                   },
                   "anomalyDetection": {
                     "type": "boolean",
-                    "description": "Set to `true` to turn on cost anomaly detection for the dataset when it is created. Same requirements as on update: the `governance:costAnomalies` entitlement, and a `name` with no two consecutive underscores and no leading or trailing underscore. Defaults to off.",
+                    "description": "Set to `true` to turn on cost anomaly detection for the dataset when it is created. Same requirements as on update: the `governance:costAnomalies` entitlement, a `name` with no two consecutive underscores and no leading or trailing underscore, and a schema template other than FOCUS. Defaults to off.",
                     "example": true
                   }
                 }
@@ -46204,7 +48088,7 @@
           "DataHub"
         ],
         "summary": "Update dataset",
-        "description": "Updates an existing DataHub dataset's metadata. The `description`, `displayName`, `logoName` and `anomalyDetection` fields can be updated.\nOnly the fields present in the request body are changed; an omitted field keeps its stored value, and an empty string clears it.\nThe dataset `name` is immutable and serves as the resource identifier and the ingest `provider` value. To change how a dataset is displayed in the console and in report results, set `displayName`; saved reports, budgets, alerts and filters keep working because they reference `name`.\nIf `name` is included in the request body, it must match the dataset name in the URL path. A mismatched name will be rejected with a 400 error.",
+        "description": "Updates an existing DataHub dataset's metadata. The `description`, `displayName`, `logoName` and `anomalyDetection` fields can be updated.\nOnly the fields present in the request body are changed; an omitted field keeps its stored value, and an empty string clears it.\nThe dataset `name` is immutable and serves as the resource identifier and the ingest `provider` value. To change how a dataset is displayed in the console and in report results, set `displayName`; saved reports, budgets, alerts and filters keep working because they reference `name`.\nIf `name` is included in the request body, it must match the dataset name in the URL path. A mismatched name will be rejected with a 400 error.\nA JSON `null` is treated like an omitted field. Unknown fields return 400. Setting `anomalyDetection` to `true` requires a dataset `name` without `__`\nand without a leading or trailing `_` (400), and the cost anomalies entitlement (403).\nRequires the DataHub Admin permission and the DataHub entitlement.",
         "operationId": "updateDatahubDataset",
         "parameters": [
           {
@@ -46228,7 +48112,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Must match the dataset name in the URL path. Included for idempotency; the name cannot be changed.",
+                    "description": "Optional check: when non-empty, must match the dataset name in the URL path (a different name returns 400). An empty string is ignored. The name cannot be changed.",
                     "example": "My Custom Dataset"
                   },
                   "description": {
@@ -46238,7 +48122,7 @@
                   },
                   "displayName": {
                     "type": "string",
-                    "description": "Human-readable name shown in the DoiT console and in report results instead of `name`. 1-64 characters after trimming; must not be unique. Omit to keep the current display name; send an empty string to clear it and fall back to `name`.",
+                    "description": "Human-readable name shown in the DoiT console and in report results instead of `name`. 1-64 characters after trimming; need not be unique. Omit to keep the current display name; send an empty string (or only whitespace) to clear it and fall back to `name`.",
                     "example": "Datadog (prod)",
                     "maxLength": 64
                   },
@@ -46271,7 +48155,7 @@
                   },
                   "anomalyDetection": {
                     "type": "boolean",
-                    "description": "Turns cost anomaly detection for the dataset on or off. Omit to keep the current setting. Turning it on requires the `governance:costAnomalies` entitlement (`403` otherwise) and a dataset name with no two consecutive underscores and no leading or trailing underscore (`400` otherwise). Detection starts within a few hours for a dataset with at least 14 days of history; turning it off keeps anomalies already raised.",
+                    "description": "Turns cost anomaly detection for the dataset on or off. Omit to keep the current setting. Turning it on requires the `governance:costAnomalies` entitlement (`403` otherwise), a dataset name with no two consecutive underscores and no leading or trailing underscore, and a schema template other than FOCUS (`400` otherwise). Detection starts within a few hours for a dataset with at least 14 days of history; turning it off keeps anomalies already raised.",
                     "example": true
                   }
                 }
@@ -94873,7 +96757,7 @@
           "Cloud Diagrams"
         ],
         "summary": "Find diagrams",
-        "description": "Returns diagram URLs matching the provided resource IDs.",
+        "description": "Returns diagram URLs for the customer's infrastructure diagrams that contain any of the provided\ncloud resource IDs, matched against each node's `cld_id` or `props.id`. An empty list or no match\nreturns `[]`.\nThis is not a read-only lookup: every call creates new diagram filters and queues an image render,\nand `imageUrl` points to a placeholder image until the render finishes.",
         "operationId": "findCloudDiagrams",
         "requestBody": {
           "required": true,
@@ -94998,7 +96882,7 @@
           "Cloud Diagrams"
         ],
         "summary": "Get diagrams with stats",
-        "description": "Returns a list of all diagrams with activity stats for the given time period.",
+        "description": "Returns the customer's diagrams that have an infrastructure layer, with activity stats for the given\ntime period. Diagrams without one are left out. The list is not paged. `changes` counts node create,\nupdate and delete activity, excluding autoscaled changes. The period is not validated: an `end` before\n`start` returns zero changes.",
         "operationId": "getCloudDiagramsStats",
         "parameters": [
           {
@@ -99302,14 +101186,14 @@
           "Cloud Diagrams"
         ],
         "summary": "List activity groups for a layer",
-        "description": "Returns snapshot activity groups for the specified diagram layer,\nordered by timestamp descending. Each group contains a snapshot reference\nand the individual activity records that belong to it.",
+        "description": "Returns activity groups for the specified diagram layer, ordered by timestamp\ndescending: alarm, commit, event and snapshot groups. A snapshot group contains a\nsnapshot reference and the individual activity records that belong to it.\nSupplying `tags` restricts the results to snapshot groups with those tags.\nPage with `offset` and `limit`; past the last group the response is `[]`, as it\nis for a layer ID that matches no diagram.",
         "operationId": "listCloudDiagramActivityGroups",
         "parameters": [
           {
             "name": "ss_id",
             "in": "query",
             "required": true,
-            "description": "Layer ID.",
+            "description": "Layer ID (a 24-character hex object ID); any other format returns 400.",
             "schema": {
               "type": "string"
             }
@@ -99335,7 +101219,7 @@
           {
             "name": "tags",
             "in": "query",
-            "description": "Filter by tags.",
+            "description": "Snapshot tags to filter by. Supplying any tag restricts the results to snapshot groups.",
             "schema": {
               "type": "array",
               "items": {
@@ -99527,14 +101411,14 @@
           "Cloud Diagrams"
         ],
         "summary": "List node activities",
-        "description": "Returns individual activity records for the specified component node, ordered by timestamp descending.",
+        "description": "Returns individual activity records for the specified component node, ordered by timestamp descending.\nPage with `offset` and `limit`; past the last record the response is `[]`.",
         "operationId": "listCloudDiagramNodeActivities",
         "parameters": [
           {
             "name": "ss_id",
             "in": "query",
             "required": true,
-            "description": "Layer ID.",
+            "description": "Layer ID (a 24-character hex object ID); any other format returns 400.",
             "schema": {
               "type": "string"
             }
@@ -99543,7 +101427,7 @@
             "name": "nodeId",
             "in": "query",
             "required": true,
-            "description": "Node component ID.",
+            "description": "Node component ID (a 24-character hex object ID); any other format returns 400.",
             "schema": {
               "type": "string"
             }
@@ -111579,13 +113463,13 @@
           "Cloud Connect"
         ],
         "summary": "Get supported features for a connected account",
-        "description": "Returns the list of supported features and their permission status for a cloud account connected via CloudConnect.\nThe account must belong to the authenticated customer. Supports AWS and Azure accounts.",
+        "description": "Returns the list of supported features and their permission status for an AWS account connected via CloudConnect.\nThe account must belong to the authenticated customer. Only AWS accounts are supported; any other ID returns 404.",
         "operationId": "getCloudConnectSupportedFeatures",
         "parameters": [
           {
             "name": "accountID",
             "in": "path",
-            "description": "The cloud provider account ID (AWS account ID or Azure tenant ID).",
+            "description": "The 12-digit AWS account ID.",
             "required": true,
             "schema": {
               "type": "string"
@@ -113030,7 +114914,7 @@
           "Connections"
         ],
         "summary": "Create a connection",
-        "description": "Creates a new cloud provider connection. Exactly one of `gcpConfig` or `awsConfig` must be supplied.\nReturns `400 invalid_connection_config` when both or neither are present.\n\nWhen `collaborators` lists no owner, the caller is added as the owner (or promoted to owner when\nalready listed), so a connection created without `collaborators` stays manageable by its creator.",
+        "description": "Creates a new cloud provider connection. Exactly one of `gcpConfig` or `awsConfig` must be supplied.\nReturns `400 invalid_connection_config` when both or neither are present.\n\nWhen `collaborators` lists no owner, the caller is added as the owner (or promoted to owner when\nalready listed), so a connection created without `collaborators` stays manageable by its creator.\n\nRequires the CloudFlow Manager permission. An AWS connection needs a non-empty `awsConfig.context`\nwith an `accountId` in each entry, and a `roleName`; a GCP connection needs a `serviceAccountName`,\na `projectId`, and the organization or folder IDs its `level` requires. A duplicate connection name,\nAWS role on the same account or GCP service account on the same project returns 400, and a GCP\nproject or organization that does not belong to the customer returns 403.\n`awsConfig.permissions` is stored for setting up the role; the API does not grant or verify it.\nA retry with the same `Idempotency-Key` and request replays the stored response, errors included;\nthe same key with a different request returns 422, and while the first request is still running, 409.",
         "operationId": "createCloudflowConnection",
         "parameters": [
           {
@@ -113546,6 +115430,46 @@
           },
           "403": {
             "description": "Forbidden - The client is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Standard error response structure.",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Detailed error message."
+                    }
+                  },
+                  "example": {
+                    "error": "The request could not be completed."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Standard error response structure.",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Detailed error message."
+                    }
+                  },
+                  "example": {
+                    "error": "The request could not be completed."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - The request is well-formed but semantically invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -115149,7 +117073,7 @@
           "CloudFlow"
         ],
         "summary": "List templates",
-        "description": "Returns the catalogue of available CloudFlow templates (blueprints). Templates are\nread-only. To create a flow from a template, use `POST /flows` with a `templateId`.",
+        "description": "Returns the catalogue of available CloudFlow templates (blueprints). Templates are\nread-only. Creating a flow from a template is not available through the API.",
         "operationId": "listCloudflowTemplates",
         "parameters": [
           {
@@ -115188,7 +117112,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "description": "A read-only CloudFlow template (blueprint). Use `POST /flows` with `templateId` to create a new flow initialised from this template.",
+                        "description": "A read-only CloudFlow template (blueprint).",
                         "required": [
                           "id",
                           "name",
@@ -115350,7 +117274,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "A read-only CloudFlow template (blueprint). Use `POST /flows` with `templateId` to create a new flow initialised from this template.",
+                  "description": "A read-only CloudFlow template (blueprint).",
                   "required": [
                     "id",
                     "name",
@@ -185048,13 +186972,15 @@
           "bqlens",
           "billing-datahub",
           "kubernetes-utilization",
-          "attribution"
+          "attribution",
+          "attribute-workloads"
         ],
         "x-enumDescriptions": {
           "billing": "Standard Cloud Analytics billing data only.",
           "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
           "bqlens": "BigQuery Lens data.",
           "kubernetes-utilization": "Kubernetes utilization data.",
+          "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
           "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
         }
       },
@@ -185067,13 +186993,15 @@
               "bqlens",
               "billing-datahub",
               "kubernetes-utilization",
-              "attribution"
+              "attribution",
+              "attribute-workloads"
             ],
             "x-enumDescriptions": {
               "billing": "Standard Cloud Analytics billing data only.",
               "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
               "bqlens": "BigQuery Lens data.",
               "kubernetes-utilization": "Kubernetes utilization data.",
+              "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
               "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
             }
           },
@@ -185088,13 +187016,15 @@
           "billing",
           "bqlens",
           "billing-datahub",
-          "kubernetes-utilization"
+          "kubernetes-utilization",
+          "attribute-workloads"
         ],
         "x-enumDescriptions": {
           "billing": "Standard Cloud Analytics billing data only.",
           "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
           "bqlens": "BigQuery Lens data.",
-          "kubernetes-utilization": "Kubernetes utilization data."
+          "kubernetes-utilization": "Kubernetes utilization data.",
+          "attribute-workloads": "A Workloads report, as saved from the Attribute Workloads page. Needs `attributeWorkloads` (400 without it) and an Attribute plan (403 otherwise). A new Workloads report is refused (400) while the customer cannot add Workloads views to dashboards. Its config allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, `metricFilter`, `limitByChange`, `displayValues` or `count` (400 otherwise). An update that sends `config` must send `dataSource: attribute-workloads` again: without it the default data source applies and the update is refused (400)."
         }
       },
       "CloudAnalyticsExternalConfigWriteDataSource": {
@@ -185105,13 +187035,15 @@
               "billing",
               "bqlens",
               "billing-datahub",
-              "kubernetes-utilization"
+              "kubernetes-utilization",
+              "attribute-workloads"
             ],
             "x-enumDescriptions": {
               "billing": "Standard Cloud Analytics billing data only.",
               "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
               "bqlens": "BigQuery Lens data.",
-              "kubernetes-utilization": "Kubernetes utilization data."
+              "kubernetes-utilization": "Kubernetes utilization data.",
+              "attribute-workloads": "A Workloads report, as saved from the Attribute Workloads page. Needs `attributeWorkloads` (400 without it) and an Attribute plan (403 otherwise). A new Workloads report is refused (400) while the customer cannot add Workloads views to dashboards. Its config allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, `metricFilter`, `limitByChange`, `displayValues` or `count` (400 otherwise). An update that sends `config` must send `dataSource: attribute-workloads` again: without it the default data source applies and the update is refused (400)."
             }
           },
           {
@@ -201016,7 +202948,7 @@
       },
       "CloudflowTemplate": {
         "type": "object",
-        "description": "A read-only CloudFlow template (blueprint). Use `POST /flows` with `templateId` to create a new flow initialised from this template.",
+        "description": "A read-only CloudFlow template (blueprint).",
         "required": [
           "id",
           "name",
@@ -203463,7 +205395,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "description": "A read-only CloudFlow template (blueprint). Use `POST /flows` with `templateId` to create a new flow initialised from this template.",
+              "description": "A read-only CloudFlow template (blueprint).",
               "required": [
                 "id",
                 "name",
@@ -221347,13 +223279,15 @@
                   "bqlens",
                   "billing-datahub",
                   "kubernetes-utilization",
-                  "attribution"
+                  "attribution",
+                  "attribute-workloads"
                 ],
                 "x-enumDescriptions": {
                   "billing": "Standard Cloud Analytics billing data only.",
                   "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                   "bqlens": "BigQuery Lens data.",
                   "kubernetes-utilization": "Kubernetes utilization data.",
+                  "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                   "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                 }
               },
@@ -221361,6 +223295,78 @@
                 "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
               }
             ]
+          },
+          "attributeWorkloads": {
+            "type": "object",
+            "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+            "required": [
+              "dimension",
+              "top"
+            ],
+            "properties": {
+              "dimension": {
+                "type": "string",
+                "description": "The field the cost is grouped by (the page's \"Group by\").",
+                "enum": [
+                  "workload",
+                  "resourceType",
+                  "resource",
+                  "namespace",
+                  "platform",
+                  "workloadName",
+                  "accountId",
+                  "workloadType",
+                  "costDescription",
+                  "platformCloudProvider",
+                  "resourceRegion",
+                  "resourceCloudProvider",
+                  "resourceAccount"
+                ]
+              },
+              "top": {
+                "type": "integer",
+                "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                "enum": [
+                  5,
+                  10,
+                  20
+                ]
+              },
+              "showOthers": {
+                "type": "boolean",
+                "description": "Whether the groups after the top N are shown as one Others series."
+              },
+              "sort": {
+                "type": "object",
+                "description": "The sort of the page's table. It does not change the report results.",
+                "required": [
+                  "column",
+                  "direction"
+                ],
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ]
+                  }
+                }
+              },
+              "chart": {
+                "type": "string",
+                "description": "The page's chart type, kept when the report renders a table.",
+                "enum": [
+                  "stacked",
+                  "column",
+                  "line"
+                ]
+              }
+            }
           },
           "splits": {
             "type": "array",
@@ -222509,19 +224515,93 @@
                   "billing",
                   "bqlens",
                   "billing-datahub",
-                  "kubernetes-utilization"
+                  "kubernetes-utilization",
+                  "attribute-workloads"
                 ],
                 "x-enumDescriptions": {
                   "billing": "Standard Cloud Analytics billing data only.",
                   "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                   "bqlens": "BigQuery Lens data.",
-                  "kubernetes-utilization": "Kubernetes utilization data."
+                  "kubernetes-utilization": "Kubernetes utilization data.",
+                  "attribute-workloads": "A Workloads report, as saved from the Attribute Workloads page. Needs `attributeWorkloads` (400 without it) and an Attribute plan (403 otherwise). A new Workloads report is refused (400) while the customer cannot add Workloads views to dashboards. Its config allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, `metricFilter`, `limitByChange`, `displayValues` or `count` (400 otherwise). An update that sends `config` must send `dataSource: attribute-workloads` again: without it the default data source applies and the update is refused (400)."
                 }
               },
               {
                 "description": "Data source of the report.\nWhen omitted on create, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source.\nThe `attribution` data source is read only and is available on `POST /analytics/v1/reports/query` only."
               }
             ]
+          },
+          "attributeWorkloads": {
+            "type": "object",
+            "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+            "required": [
+              "dimension",
+              "top"
+            ],
+            "properties": {
+              "dimension": {
+                "type": "string",
+                "description": "The field the cost is grouped by (the page's \"Group by\").",
+                "enum": [
+                  "workload",
+                  "resourceType",
+                  "resource",
+                  "namespace",
+                  "platform",
+                  "workloadName",
+                  "accountId",
+                  "workloadType",
+                  "costDescription",
+                  "platformCloudProvider",
+                  "resourceRegion",
+                  "resourceCloudProvider",
+                  "resourceAccount"
+                ]
+              },
+              "top": {
+                "type": "integer",
+                "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                "enum": [
+                  5,
+                  10,
+                  20
+                ]
+              },
+              "showOthers": {
+                "type": "boolean",
+                "description": "Whether the groups after the top N are shown as one Others series."
+              },
+              "sort": {
+                "type": "object",
+                "description": "The sort of the page's table. It does not change the report results.",
+                "required": [
+                  "column",
+                  "direction"
+                ],
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ]
+                  }
+                }
+              },
+              "chart": {
+                "type": "string",
+                "description": "The page's chart type, kept when the report renders a table.",
+                "enum": [
+                  "stacked",
+                  "column",
+                  "line"
+                ]
+              }
+            }
           },
           "splits": {
             "type": "array",
@@ -222855,6 +224935,78 @@
           "currency": "USD",
           "sortGroups": "a_to_z",
           "sortDimensions": "a_to_z"
+        }
+      },
+      "ExternalAttributeWorkloads": {
+        "type": "object",
+        "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+        "required": [
+          "dimension",
+          "top"
+        ],
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "description": "The field the cost is grouped by (the page's \"Group by\").",
+            "enum": [
+              "workload",
+              "resourceType",
+              "resource",
+              "namespace",
+              "platform",
+              "workloadName",
+              "accountId",
+              "workloadType",
+              "costDescription",
+              "platformCloudProvider",
+              "resourceRegion",
+              "resourceCloudProvider",
+              "resourceAccount"
+            ]
+          },
+          "top": {
+            "type": "integer",
+            "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+            "enum": [
+              5,
+              10,
+              20
+            ]
+          },
+          "showOthers": {
+            "type": "boolean",
+            "description": "Whether the groups after the top N are shown as one Others series."
+          },
+          "sort": {
+            "type": "object",
+            "description": "The sort of the page's table. It does not change the report results.",
+            "required": [
+              "column",
+              "direction"
+            ],
+            "properties": {
+              "column": {
+                "type": "string",
+                "description": "The table column the page sorts by, such as `name` or `platform_name`."
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            }
+          },
+          "chart": {
+            "type": "string",
+            "description": "The page's chart type, kept when the report renders a table.",
+            "enum": [
+              "stacked",
+              "column",
+              "line"
+            ]
+          }
         }
       },
       "ExternalDisplaySettings": {
@@ -224296,13 +226448,15 @@
                       "bqlens",
                       "billing-datahub",
                       "kubernetes-utilization",
-                      "attribution"
+                      "attribution",
+                      "attribute-workloads"
                     ],
                     "x-enumDescriptions": {
                       "billing": "Standard Cloud Analytics billing data only.",
                       "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                       "bqlens": "BigQuery Lens data.",
                       "kubernetes-utilization": "Kubernetes utilization data.",
+                      "attribute-workloads": "A Workloads report: a view saved from the Attribute Workloads page, with its settings in `attributeWorkloads`. `GET /analytics/v1/reports/{id}` and `POST /analytics/v1/reports/{id}/actions/run` return the chart its dashboard widget shows: cost by `attributeWorkloads.dimension` over time, with the top N groups and Others. Needs an Attribute plan (403 otherwise). Saved reports only: `POST /analytics/v1/reports/query` and `POST /analytics/v1/reports/actions/run` refuse it (400); `POST /attribute/v1/workloads/query` queries workload cost directly.",
                       "attribution": "The cost of one Attribute attribution. Requires an `attribution_tier_1`, `attribution_tier_2` or `attribution_tier_3` dimension in group, dimensions or filters, and every tier dimension must belong to the same attribution. The tier id is the attribution set ID with `-` replaced by `_`; `GET /analytics/v1/dimensions` lists the tier dimensions of every attribution that has data. Cost that no rule attributed has a null tier value. Needs an Attribute plan (403 otherwise). Read only: run it with the report query; reports cannot be created or updated with it (400)."
                     }
                   },
@@ -224310,6 +226464,78 @@
                     "description": "Data source of the report.\nWhen omitted on create or on an ad-hoc query, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source."
                   }
                 ]
+              },
+              "attributeWorkloads": {
+                "type": "object",
+                "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                "required": [
+                  "dimension",
+                  "top"
+                ],
+                "properties": {
+                  "dimension": {
+                    "type": "string",
+                    "description": "The field the cost is grouped by (the page's \"Group by\").",
+                    "enum": [
+                      "workload",
+                      "resourceType",
+                      "resource",
+                      "namespace",
+                      "platform",
+                      "workloadName",
+                      "accountId",
+                      "workloadType",
+                      "costDescription",
+                      "platformCloudProvider",
+                      "resourceRegion",
+                      "resourceCloudProvider",
+                      "resourceAccount"
+                    ]
+                  },
+                  "top": {
+                    "type": "integer",
+                    "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                    "enum": [
+                      5,
+                      10,
+                      20
+                    ]
+                  },
+                  "showOthers": {
+                    "type": "boolean",
+                    "description": "Whether the groups after the top N are shown as one Others series."
+                  },
+                  "sort": {
+                    "type": "object",
+                    "description": "The sort of the page's table. It does not change the report results.",
+                    "required": [
+                      "column",
+                      "direction"
+                    ],
+                    "properties": {
+                      "column": {
+                        "type": "string",
+                        "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "asc",
+                          "desc"
+                        ]
+                      }
+                    }
+                  },
+                  "chart": {
+                    "type": "string",
+                    "description": "The page's chart type, kept when the report renders a table.",
+                    "enum": [
+                      "stacked",
+                      "column",
+                      "line"
+                    ]
+                  }
+                }
               },
               "splits": {
                 "type": "array",
@@ -225624,19 +227850,93 @@
                       "billing",
                       "bqlens",
                       "billing-datahub",
-                      "kubernetes-utilization"
+                      "kubernetes-utilization",
+                      "attribute-workloads"
                     ],
                     "x-enumDescriptions": {
                       "billing": "Standard Cloud Analytics billing data only.",
                       "billing-datahub": "Billing data plus DataHub custom dimensions and metrics (requires a DataHub subscription).",
                       "bqlens": "BigQuery Lens data.",
-                      "kubernetes-utilization": "Kubernetes utilization data."
+                      "kubernetes-utilization": "Kubernetes utilization data.",
+                      "attribute-workloads": "A Workloads report, as saved from the Attribute Workloads page. Needs `attributeWorkloads` (400 without it) and an Attribute plan (403 otherwise). A new Workloads report is refused (400) while the customer cannot add Workloads views to dashboards. Its config allows only the basic cost metric and the total aggregation, with no advanced analysis, splits, `metricFilter`, `limitByChange`, `displayValues` or `count` (400 otherwise). An update that sends `config` must send `dataSource: attribute-workloads` again: without it the default data source applies and the update is refused (400)."
                     }
                   },
                   {
                     "description": "Data source of the report.\nWhen omitted on create, the API resolves the data source to `billing-datahub` if the customer has DataHub metrics configured, otherwise `billing`.\nOn report update (PATCH), omission preserves the saved data source.\nThe `attribution` data source is read only and is available on `POST /analytics/v1/reports/query` only."
                   }
                 ]
+              },
+              "attributeWorkloads": {
+                "type": "object",
+                "description": "The Workloads page settings of an `attribute-workloads` report. Required with that data source and refused with any other (400). Omit on PATCH to keep the saved settings.",
+                "required": [
+                  "dimension",
+                  "top"
+                ],
+                "properties": {
+                  "dimension": {
+                    "type": "string",
+                    "description": "The field the cost is grouped by (the page's \"Group by\").",
+                    "enum": [
+                      "workload",
+                      "resourceType",
+                      "resource",
+                      "namespace",
+                      "platform",
+                      "workloadName",
+                      "accountId",
+                      "workloadType",
+                      "costDescription",
+                      "platformCloudProvider",
+                      "resourceRegion",
+                      "resourceCloudProvider",
+                      "resourceAccount"
+                    ]
+                  },
+                  "top": {
+                    "type": "integer",
+                    "description": "How many groups the chart shows; the rest are summed into Others when `showOthers` is true.",
+                    "enum": [
+                      5,
+                      10,
+                      20
+                    ]
+                  },
+                  "showOthers": {
+                    "type": "boolean",
+                    "description": "Whether the groups after the top N are shown as one Others series."
+                  },
+                  "sort": {
+                    "type": "object",
+                    "description": "The sort of the page's table. It does not change the report results.",
+                    "required": [
+                      "column",
+                      "direction"
+                    ],
+                    "properties": {
+                      "column": {
+                        "type": "string",
+                        "description": "The table column the page sorts by, such as `name` or `platform_name`."
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "asc",
+                          "desc"
+                        ]
+                      }
+                    }
+                  },
+                  "chart": {
+                    "type": "string",
+                    "description": "The page's chart type, kept when the report renders a table.",
+                    "enum": [
+                      "stacked",
+                      "column",
+                      "line"
+                    ]
+                  }
+                }
               },
               "splits": {
                 "type": "array",
@@ -273585,8 +275885,8 @@
         "type": "oauth2",
         "flows": {
           "authorizationCode": {
-            "authorizationUrl": "https://console.doit.com/sign-in/oauth",
-            "tokenUrl": "https://console.doit.com/api/auth/token",
+            "authorizationUrl": "${CONSOLE_BASE_URL}/sign-in/oauth",
+            "tokenUrl": "${CONSOLE_BASE_URL}/api/auth/token",
             "scopes": {
               "dci": "Access All Data"
             }

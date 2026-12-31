@@ -19,6 +19,10 @@
       "awsConfig.permissions.actions",
       "awsConfig.permissions.awsManagedPolicies"
     ],
+    "create_report": [
+      "Idempotency-Key",
+      "dryRun"
+    ],
     "create_ticket": [
       "ticket.requester"
     ],
@@ -127,6 +131,9 @@
     ],
     "update_datahub_dataset": [
       "anomalyDetection"
+    ],
+    "update_report": [
+      "dryRun"
     ],
     "update_user": [
       "jobTitle"
