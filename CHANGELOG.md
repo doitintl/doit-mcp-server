@@ -1,5 +1,41 @@
 # Changelog
 
+## v7.2.0 (2026-12-30)
+
+**Full diff:** [`v7.1.0...v7.2.0`](../../compare/v7.1.0...v7.2.0)
+
+### Features
+
+- feat(composer): add tools to snooze and unsnooze recipe results (`234d5dc`)
+
+### Bug Fixes
+
+- fix(composer): correct the retry advice on the snooze tools (`e584f72`)
+## v7.1.0 (2026-12-29)
+
+**Full diff:** [`v7.0.0...v7.1.0`](../../compare/v7.0.0...v7.1.0)
+
+### Features
+
+- feat(composer): add recipe authoring tools and guide (`8780153`)
+
+### Bug Fixes
+
+- fix(composer): say a failed dry run can be retried (`41be466`)
+- fix(paging): restart when the data version changes between parts (`2ea183b`)
+- fix(composer): keep the recipe node order in the approval (`9197250`)
+- fix(composer): report an oversized dry run as a size error (`a719980`)
+- fix(approval): stop naming the API key's home customer (`24dc75b`)
+- fix(approval): name the API key's own customer in the summary (`41e6406`)
+- fix(approval): say an earlier request is not approval (`2794375`)
+- fix(composer): return large resource classes in parts (`13b3320`)
+- fix(composer): say when marking a recipe public has no effect (`ab6e082`)
+- fix(composer): say in the approval that a recipe is saved or public (`2ed4f5e`)
+
+### Other Changes
+
+- docs(composer): name both page token fields in the guide (`db2335c`)
+- test(composer): require approval on the recipe save tool (`e799464`)
 ## v7.0.0 (2026-12-29)
 
 **Full diff:** [`v6.6.0...v7.0.0`](../../compare/v6.6.0...v7.0.0)

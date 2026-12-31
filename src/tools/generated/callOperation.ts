@@ -8,6 +8,7 @@ import {
     handleGeneralError,
     makeDoitRequest,
 } from "../../utils/util.js";
+import { pickBodyFields } from "./bodyFields.js";
 import { buildRequestPath } from "./requestPath.js";
 import type { GeneratedTool } from "./types.js";
 
@@ -80,16 +81,7 @@ export async function handleGeneratedOperationRequest(tool: GeneratedTool, args:
             }
         }
 
-        const bodyFields = Object.fromEntries(
-            Object.entries(parsed).filter(
-                ([key]) =>
-                    !metadata.pathParams.includes(key) &&
-                    !metadata.queryParams.includes(key) &&
-                    !metadata.headerParams.includes(key) &&
-                    // The server's continuation token is consumed before dispatch; never send it upstream.
-                    !(metadata.resultPaged && key === "pageToken")
-            )
-        );
+        const bodyFields = pickBodyFields(metadata, parsed);
         const hasBody = Object.keys(bodyFields).length > 0;
         const body = !hasBody
             ? undefined
