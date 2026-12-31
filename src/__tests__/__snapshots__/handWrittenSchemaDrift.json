@@ -88,9 +88,6 @@
       "maxResults",
       "minCreationTime"
     ],
-    "list_labels": [
-      "nameContains"
-    ],
     "list_optimization_recommendations": [
       "cloudFlows",
       "cloudProvider",

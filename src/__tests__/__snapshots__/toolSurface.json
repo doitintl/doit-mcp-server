@@ -49,11 +49,12 @@
     }
   },
   "assign_objects_to_label": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "add": "array<object>",
       "add[].objectId": "string (required)",
       "add[].objectType": "enum (required)",
+      "customerContext": "string",
       "id": "string (required)",
       "remove": "array<object>",
       "remove[].objectId": "string (required)",
@@ -349,9 +350,10 @@
     }
   },
   "create_annotation": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "content": "string (required)",
+      "customerContext": "string",
       "labels": "array<string>",
       "reports": "array<string>",
       "timestamp": "string (required)"
@@ -952,8 +954,9 @@
     }
   },
   "create_folder": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "description": "string",
       "name": "string (required)",
       "parentFolderId": "string"
@@ -968,9 +971,10 @@
     }
   },
   "create_label": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "color": "enum (required)",
+      "customerContext": "string",
       "name": "string (required)"
     }
   },
@@ -2060,8 +2064,9 @@
     }
   },
   "get_label_assignments": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "id": "string (required)",
       "pageToken": "string"
     }
@@ -2296,10 +2301,11 @@
     }
   },
   "list_annotations": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "filter": "string",
-      "maxResults": "string",
+      "maxResults": "number",
       "pageToken": "string",
       "sortBy": "enum",
       "sortOrder": "enum"
@@ -2813,9 +2819,10 @@
     }
   },
   "list_folders": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "maxResults": "string",
+      "customerContext": "string",
+      "maxResults": "number",
       "pageToken": "string"
     }
   },
@@ -2899,10 +2906,12 @@
     }
   },
   "list_labels": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "filter": "string",
-      "maxResults": "string",
+      "maxResults": "number",
+      "nameContains": "string",
       "pageToken": "string",
       "sortBy": "enum",
       "sortOrder": "enum"
@@ -3854,9 +3863,10 @@
     }
   },
   "update_annotation": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "content": "string (required)",
+      "customerContext": "string",
       "id": "string (required)",
       "labels": "array<string> | null",
       "reports": "array<string> | null",
@@ -4191,8 +4201,9 @@
     }
   },
   "update_folder": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "description": "null | string",
       "id": "string (required)",
       "name": "string",
@@ -4220,9 +4231,10 @@
     }
   },
   "update_label": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "color": "enum | null",
+      "customerContext": "string",
       "id": "string (required)",
       "name": "null | string"
     }

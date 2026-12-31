@@ -21,6 +21,8 @@ export type ToolOverride = {
      * (src/utils/resultPaging.ts). Only for operations whose result is mostly one list.
      */
     resultPaged?: true;
+    /** Result text when the API succeeds with an empty body, which would otherwise be an empty result. */
+    emptyResponseText?: string;
     /** Require two-step server-side approval for non-DELETE operations (or opt out). */
     approvalGated?: boolean;
     isDryRun?: (args: Record<string, unknown>) => boolean;
@@ -46,6 +48,7 @@ export const toolOverrides: Record<string, ToolOverride> = {
     },
     // Fetches selected layer components by ID; POST carries the component ID lists.
     get_statussheet_components: { readOnly: true },
+    assign_objects_to_label: { emptyResponseText: "Successfully updated label assignments." },
     // Permanently deletes DataHub events via POST instead of DELETE.
     delete_datahub_events_by_filter: { approvalGated: true },
     // Each recipe carries its manual remediation text; the API's default page of 50 is ~100 KB.
@@ -91,6 +94,7 @@ export const toolOverrides: Record<string, ToolOverride> = {
     // List operations whose endpoints return every record at once: oversized results are split
     // into continuation pages (src/utils/resultPaging.ts). Operations that page upstream through
     // `after`/`nextCursor` (Attribute) and responses without a record array stay out.
+    get_label_assignments: { resultPaged: true },
     list_billing_transfer_end_customers: { resultPaged: true },
     list_billing_transfer_end_customers_by_reseller: { resultPaged: true },
     list_billing_transfer_reseller_accounts: { resultPaged: true },
