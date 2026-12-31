@@ -46,6 +46,9 @@ export const toolOverrides: Record<string, ToolOverride> = {
     },
     // Fetches selected layer components by ID; POST carries the component ID lists.
     get_statussheet_components: { readOnly: true },
+    // Workload cost queries; POST carries the query body.
+    query_attribute_workloads: { readOnly: true },
+    get_attribute_workloads_signals: { readOnly: true },
     // Permanently deletes DataHub events via POST instead of DELETE.
     delete_datahub_events_by_filter: { approvalGated: true },
     // Each recipe carries its manual remediation text; the API's default page of 50 is ~100 KB.

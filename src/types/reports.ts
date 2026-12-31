@@ -77,7 +77,28 @@ export const DATA_SOURCE_VALUES = [
     "billing-datahub",
     "kubernetes-utilization",
     "attribution",
+    "attribute-workloads",
 ] as const;
+
+export const ATTRIBUTE_WORKLOADS_DIMENSION_VALUES = [
+    "workload",
+    "resourceType",
+    "resource",
+    "namespace",
+    "platform",
+    "workloadName",
+    "accountId",
+    "workloadType",
+    "costDescription",
+    "platformCloudProvider",
+    "resourceRegion",
+    "resourceCloudProvider",
+    "resourceAccount",
+] as const;
+
+export const ATTRIBUTE_WORKLOADS_TOP_VALUES = [5, 10, 20] as const;
+
+export const ATTRIBUTE_WORKLOADS_CHART_VALUES = ["stacked", "column", "line"] as const;
 
 export const LAYOUT_VALUES = [
     "column_chart",
