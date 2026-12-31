@@ -141,7 +141,7 @@ describe("support and account request contracts over MCP", () => {
         expect(JSON.parse(getTextContent(result)).user.roleId).toBe("preset/support-user");
     });
 
-    it.each(["Domain is not allowed", "User already exists", "User was already invited"])(
+    it.each(["Invalid email", "Domain is not allowed", "User already exists", "User was already invited"])(
         "reports API invitation rejection: %s",
         async (error) => {
             let calls = 0;
@@ -174,8 +174,7 @@ describe("support and account request contracts over MCP", () => {
                 },
             },
         },
-        { name: "invite_user", arguments: { email: "invalid" } },
-        { name: "invite_user", arguments: { email: "synthetic@example.com", roleId: "   " } },
+        { name: "create_ticket_comment", arguments: { ticketId: "123", body: "Synthetic" } },
     ])("rejects invalid $name arguments without HTTP requests", async (params) => {
         let calls = 0;
         mswServer.use(

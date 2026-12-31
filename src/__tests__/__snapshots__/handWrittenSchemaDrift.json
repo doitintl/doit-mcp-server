@@ -59,11 +59,6 @@
       "startDate",
       "timeRange"
     ],
-    "invite_user": [
-      "firstName",
-      "jobTitle",
-      "lastName"
-    ],
     "list_alerts": [
       "nameContains"
     ],
@@ -100,9 +95,6 @@
       "minCreationTime",
       "nameContains"
     ],
-    "list_users": [
-      "email"
-    ],
     "update_allocation": [
       "anomalyDetection",
       "folderId",
@@ -124,9 +116,6 @@
     ],
     "update_datahub_dataset": [
       "anomalyDetection"
-    ],
-    "update_user": [
-      "jobTitle"
     ]
   },
   "uncheckedEndpoints": {

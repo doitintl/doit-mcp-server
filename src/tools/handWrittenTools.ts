@@ -1,5 +1,4 @@
 import { needsResultPageToken, withResultPageTokenInputSchema } from "../utils/resultPaging.js";
-import { listAccountTeamTool } from "./accountTeam.js";
 import { createAlertTool, getAlertTool, listAlertsTool, updateAlertTool } from "./alerts.js";
 import { createAllocationTool, getAllocationTool, listAllocationsTool, updateAllocationTool } from "./allocations.js";
 import { getAnnotationTool } from "./annotations.js";
@@ -41,24 +40,13 @@ import {
 } from "./insights.js";
 import { getInvoiceTool, listInvoicesTool } from "./invoices.js";
 import { getLabelTool } from "./labels.js";
-import { listOrganizationsTool } from "./organizations.js";
 import { cloudOverviewTool } from "./overview.js";
 import { getResourcePermissionsTool, updateResourcePermissionsTool } from "./permissions.js";
-import { listPlatformsTool } from "./platforms.js";
-import { listProductsTool } from "./products.js";
 import { compareSpendTool, costBreakdownTool, costTrendTool } from "./queryHelpers.js";
 import { createReportTool, getReportResultsTool, reportsTool, runQueryTool, updateReportTool } from "./reports.js";
-import { listRolesTool } from "./roles.js";
 import { searchCustomersTool } from "./searchCustomers.js";
 import { getActiveThemeTool, getThemeTool, listThemesTool, setActiveThemeTool, updateThemeTool } from "./themes.js";
-import {
-    createTicketCommentTool,
-    createTicketTool,
-    getTicketTool,
-    listTicketCommentsTool,
-    listTicketsTool,
-} from "./tickets.js";
-import { inviteUserTool, listUsersTool, updateUserTool } from "./users.js";
+import { createTicketTool, getTicketTool, listTicketsTool } from "./tickets.js";
 import { validateUserTool } from "./validateUser.js";
 
 type HandWrittenTool = {
@@ -102,8 +90,6 @@ export const RAW_HAND_WRITTEN_TOOLS: HandWrittenTool[] = [
     dimensionTool,
     listTicketsTool,
     getTicketTool,
-    listTicketCommentsTool,
-    createTicketCommentTool,
     createTicketTool,
     listInvoicesTool,
     getInvoiceTool,
@@ -123,13 +109,6 @@ export const RAW_HAND_WRITTEN_TOOLS: HandWrittenTool[] = [
     updateCloudFlowConnectionTool,
     refineCloudflowTool,
     buildCloudflowTool,
-    listOrganizationsTool,
-    listPlatformsTool,
-    listUsersTool,
-    updateUserTool,
-    inviteUserTool,
-    listRolesTool,
-    listProductsTool,
     getLabelTool,
     getFolderTool,
     listThemesTool,
@@ -154,7 +133,6 @@ export const RAW_HAND_WRITTEN_TOOLS: HandWrittenTool[] = [
     createBudgetTool,
     updateBudgetTool,
     getAnnotationTool,
-    listAccountTeamTool,
     getResourcePermissionsTool,
     updateResourcePermissionsTool,
     askAvaSyncTool,

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { handleListAccountTeamRequest } from "../tools/accountTeam.js";
 import {
     handleCreateAlertRequest,
     handleGetAlertRequest,
@@ -67,11 +66,8 @@ import {
 } from "../tools/insights.js";
 import { handleGetInvoiceRequest, handleListInvoicesRequest } from "../tools/invoices.js";
 import { handleGetLabelRequest } from "../tools/labels.js";
-import { handleListOrganizationsRequest } from "../tools/organizations.js";
 import { handleCloudOverviewRequest } from "../tools/overview.js";
 import { handleGetResourcePermissionsRequest, handleUpdateResourcePermissionsRequest } from "../tools/permissions.js";
-import { handleListPlatformsRequest } from "../tools/platforms.js";
-import { handleListProductsRequest } from "../tools/products.js";
 import {
     handleCompareSpendRequest,
     handleCostBreakdownRequest,
@@ -84,7 +80,6 @@ import {
     handleRunQueryRequest,
     handleUpdateReportRequest,
 } from "../tools/reports.js";
-import { handleListRolesRequest } from "../tools/roles.js";
 import { handleSearchCustomersRequest } from "../tools/searchCustomers.js";
 import {
     handleGetActiveThemeRequest,
@@ -95,13 +90,10 @@ import {
 } from "../tools/themes.js";
 import {
     // createTicketTool, // Re-enable alongside the WRITE_GATED_SUMMARIES entry below.
-    handleCreateTicketCommentRequest,
     handleCreateTicketRequest,
     handleGetTicketRequest,
-    handleListTicketCommentsRequest,
     handleListTicketsRequest,
 } from "../tools/tickets.js";
-import { handleInviteUserRequest, handleListUsersRequest, handleUpdateUserRequest } from "../tools/users.js";
 import { handleValidateUserRequest } from "../tools/validateUser.js";
 import {
     APPROVAL_TTL_MS,
@@ -452,12 +444,6 @@ async function runOriginalDispatch(
         case "get_ticket":
             result = await handleGetTicketRequest(args, token);
             break;
-        case "list_ticket_comments":
-            result = await handleListTicketCommentsRequest(args, token);
-            break;
-        case "create_ticket_comment":
-            result = await handleCreateTicketCommentRequest(args, token);
-            break;
         case "create_ticket":
             result = await handleCreateTicketRequest(args, token);
             break;
@@ -516,27 +502,6 @@ async function runOriginalDispatch(
             result = await handleUpdateAlertRequest(args, token);
             break;
 
-        case "list_organizations":
-            result = await handleListOrganizationsRequest(args, token);
-            break;
-        case "list_platforms":
-            result = await handleListPlatformsRequest(args, token);
-            break;
-        case "list_users":
-            result = await handleListUsersRequest(args, token);
-            break;
-        case "update_user":
-            result = await handleUpdateUserRequest(args, token);
-            break;
-        case "invite_user":
-            result = await handleInviteUserRequest(args, token);
-            break;
-        case "list_roles":
-            result = await handleListRolesRequest(args, token);
-            break;
-        case "list_products":
-            result = await handleListProductsRequest(args, token);
-            break;
         case "get_label":
             result = await handleGetLabelRequest(args, token);
             break;
@@ -611,9 +576,6 @@ async function runOriginalDispatch(
             break;
         case "ask_ava_sync":
             result = await handleAskAvaSyncRequest(args, token);
-            break;
-        case "list_account_team":
-            result = await handleListAccountTeamRequest(args, token);
             break;
         case "get_resource_permissions":
             result = await handleGetResourcePermissionsRequest(args, token);

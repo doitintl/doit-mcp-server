@@ -17,7 +17,6 @@ import { CLOUDFLOW_GUIDE_URI, withSkillGuidePointers } from "./docs/skillGuidePo
 import { applyPromptMessageArguments, filterPromptArgs, prompts, resolvePromptMessages } from "./prompts/index.js";
 import { registerSkillHandlers } from "./skillRegistration.js";
 import { SKILL_EXTENSION_CAPABILITY, SKILL_REGISTRY, type SkillRegistry, supportsSkills } from "./skills/index.js";
-import { handleListAccountTeamRequest } from "./tools/accountTeam.js";
 import {
     handleCreateAlertRequest,
     handleGetAlertRequest,
@@ -71,10 +70,7 @@ import { generatedTools, generatedToolsByName } from "./tools/generated/registry
 import { HAND_WRITTEN_TOOLS } from "./tools/handWrittenTools.js";
 import { handleGetInvoiceRequest, handleListInvoicesRequest } from "./tools/invoices.js";
 import { handleGetLabelRequest } from "./tools/labels.js";
-import { handleListOrganizationsRequest } from "./tools/organizations.js";
 import { handleGetResourcePermissionsRequest, handleUpdateResourcePermissionsRequest } from "./tools/permissions.js";
-import { handleListPlatformsRequest } from "./tools/platforms.js";
-import { handleListProductsRequest } from "./tools/products.js";
 import {
     handleCreateReportRequest,
     handleGetReportResultsRequest,
@@ -82,7 +78,6 @@ import {
     handleRunQueryRequest,
     handleUpdateReportRequest,
 } from "./tools/reports.js";
-import { handleListRolesRequest } from "./tools/roles.js";
 import { handleSearchCustomersRequest } from "./tools/searchCustomers.js";
 import {
     handleGetActiveThemeRequest,
@@ -91,14 +86,7 @@ import {
     handleSetActiveThemeRequest,
     handleUpdateThemeRequest,
 } from "./tools/themes.js";
-import {
-    handleCreateTicketCommentRequest,
-    handleCreateTicketRequest,
-    handleGetTicketRequest,
-    handleListTicketCommentsRequest,
-    handleListTicketsRequest,
-} from "./tools/tickets.js";
-import { handleInviteUserRequest, handleListUsersRequest, handleUpdateUserRequest } from "./tools/users.js";
+import { handleCreateTicketRequest, handleGetTicketRequest, handleListTicketsRequest } from "./tools/tickets.js";
 import { handleValidateUserRequest } from "./tools/validateUser.js";
 import { MemoryApprovalStore } from "./utils/approval.js";
 import { SERVER_NAME, SERVER_VERSION } from "./utils/consts.js";
@@ -346,7 +334,6 @@ export {
     handleCreateBudgetRequest,
     handleCreateCloudFlowConnectionRequest,
     handleCreateReportRequest,
-    handleCreateTicketCommentRequest,
     handleCreateTicketRequest,
     handleDimensionRequest,
     handleDimensionsRequest,
@@ -370,8 +357,6 @@ export {
     handleGetResourcePermissionsRequest,
     handleGetThemeRequest,
     handleGetTicketRequest,
-    handleInviteUserRequest,
-    handleListAccountTeamRequest,
     handleListAlertsRequest,
     handleListAllocationsRequest,
     handleListAssetsRequest,
@@ -380,14 +365,8 @@ export {
     handleListCloudDiagramNodeActivitiesRequest,
     handleListDatahubDatasetsRequest,
     handleListInvoicesRequest,
-    handleListOrganizationsRequest,
-    handleListPlatformsRequest,
-    handleListProductsRequest,
-    handleListRolesRequest,
     handleListThemesRequest,
-    handleListTicketCommentsRequest,
     handleListTicketsRequest,
-    handleListUsersRequest,
     handleRefineCloudflowRequest,
     handleReportsRequest,
     handleRunQueryRequest,
@@ -404,6 +383,5 @@ export {
     handleUpdateReportRequest,
     handleUpdateResourcePermissionsRequest,
     handleUpdateThemeRequest,
-    handleUpdateUserRequest,
     handleValidateUserRequest,
 };
