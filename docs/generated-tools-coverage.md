@@ -4,7 +4,7 @@
 
 `src/tools/generated/generateTools.ts` walks `src/tools/generated/openapi.json` and builds one
 generic MCP tool per operation. Many operations already have a richer, hand-written tool
-elsewhere in `src/tools/` (e.g. `list_alerts` in `src/tools/alerts.ts` vs. the spec's `listAlerts`
+elsewhere in `src/tools/` (e.g. `create_alert` in `src/tools/alerts.ts` vs. the spec's `createAlert`
 operation). Without exclusion, both would show up in the tool list — same underlying endpoint,
 two different tool names, confusing the LLM about which one to call.
 

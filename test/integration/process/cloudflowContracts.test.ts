@@ -114,7 +114,7 @@ describe.skipIf(!existsSync(SERVER_ENTRY) && !process.env.CI)("built CloudFlow/A
 
     it("retains the create key for replay, conflicts and in-progress retries", async () => {
         const args = {
-            idempotencyKey: "fixture-create-1",
+            "Idempotency-Key": "fixture-create-1",
             name: "Disposable connection",
             gcpConfig: {},
             enabled: false,
@@ -134,11 +134,12 @@ describe.skipIf(!existsSync(SERVER_ENTRY) && !process.env.CI)("built CloudFlow/A
         expect(statuses.at(-1)).toBe(409);
         inProgress = false;
         expect(textOf(await call(args))).toBe(textOf(first));
-        expect(seen.every((r) => r.key === args.idempotencyKey && !("idempotencyKey" in r.body))).toBe(true);
+        expect(seen.every((r) => r.key === args["Idempotency-Key"] && !("Idempotency-Key" in r.body))).toBe(true);
         expect(seen.every((r) => r.tenant === "fixture-customer" && r.context === "fixture-customer")).toBe(true);
         const before = seen.length;
-        const { idempotencyKey: _key, ...missingKey } = args;
+        const { "Idempotency-Key": _key, ...missingKey } = args;
         expect((await call(missingKey)).isError).toBe(true);
+        expect((await call({ ...missingKey, idempotencyKey: "fixture-create-1" })).isError).toBe(true);
         expect(seen).toHaveLength(before);
     });
 
@@ -146,7 +147,7 @@ describe.skipIf(!existsSync(SERVER_ENTRY) && !process.env.CI)("built CloudFlow/A
         await client.callTool({
             name: "create_cloudflow_connection",
             arguments: {
-                idempotencyKey: "fixture-create-2",
+                "Idempotency-Key": "fixture-create-2",
                 name: "Disposable",
                 awsConfig: { roleName: "old-role" },
                 collaborators: [
@@ -211,7 +212,7 @@ describe.skipIf(!existsSync(SERVER_ENTRY) && !process.env.CI)("built CloudFlow/A
         await client.callTool({
             name: "create_cloudflow_connection",
             arguments: {
-                idempotencyKey: "fixture-context",
+                "Idempotency-Key": "fixture-context",
                 name: "Disposable",
                 gcpConfig: {},
                 customerContext: "other-fixture-customer",

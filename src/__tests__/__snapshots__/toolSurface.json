@@ -731,7 +731,7 @@
     }
   },
   "create_cloudflow_connection": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
       "awsConfig": "object",
       "awsConfig.context": "array<object>",
@@ -740,6 +740,9 @@
       "awsConfig.managementAccount": "string",
       "awsConfig.organizationRootId": "string",
       "awsConfig.permissions": "object",
+      "awsConfig.permissions.actions": "array<object>",
+      "awsConfig.permissions.actions[].value": "string (required)",
+      "awsConfig.permissions.awsManagedPolicies": "array<string>",
       "awsConfig.roleName": "string",
       "awsConfig.scopeExcludedAccountIds": "array<string>",
       "awsConfig.scopeExplicitAccountIds": "array<string>",
@@ -748,6 +751,7 @@
       "collaborators": "array<object>",
       "collaborators[].email": "string",
       "collaborators[].role": "enum",
+      "customerContext": "string",
       "description": "string",
       "enabled": "boolean",
       "gcpConfig": "object",
@@ -763,7 +767,8 @@
       "gcpConfig.predefinedRoles": "array<string>",
       "gcpConfig.projectId": "string",
       "gcpConfig.serviceAccountName": "string",
-      "idempotencyKey": "string (required)",
+      "Idempotency-Key": "string (required)",
+      "idempotencyKey": "any",
       "name": "string (required)"
     }
   },
@@ -1629,14 +1634,17 @@
     }
   },
   "find_cloud_diagrams": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "resources": "array<string> (required)"
     }
   },
   "get_active_theme": {
-    "source": "hand-written",
-    "arguments": {}
+    "source": "generated",
+    "arguments": {
+      "customerContext": "string"
+    }
   },
   "get_alert": {
     "source": "hand-written",
@@ -1666,8 +1674,9 @@
     }
   },
   "get_anomaly": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "id": "string (required)"
     }
   },
@@ -1861,8 +1870,9 @@
     }
   },
   "get_cloud_diagrams_stats": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "end": "string (required)",
       "pageToken": "string",
       "start": "string (required)"
@@ -1997,8 +2007,9 @@
     }
   },
   "get_datahub_dataset": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "name": "string (required)"
     }
   },
@@ -2635,10 +2646,11 @@
     }
   },
   "list_cloud_diagram_activity_groups": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "limit": "integer",
-      "offset": "integer",
+      "customerContext": "string",
+      "limit": "number",
+      "offset": "number",
       "pageToken": "string",
       "ss_id": "string (required)",
       "tags": "array<string>"
@@ -2656,11 +2668,12 @@
     }
   },
   "list_cloud_diagram_node_activities": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
-      "limit": "integer",
+      "customerContext": "string",
+      "limit": "number",
       "nodeId": "string (required)",
-      "offset": "integer",
+      "offset": "number",
       "pageToken": "string",
       "ss_id": "string (required)"
     }
@@ -2834,8 +2847,9 @@
     }
   },
   "list_datahub_datasets": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "pageToken": "string"
     }
   },
@@ -3796,8 +3810,9 @@
     }
   },
   "set_active_theme": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "customerContext": "string",
       "themeId": "string (required)"
     }
   },
@@ -4292,11 +4307,14 @@
     }
   },
   "update_datahub_dataset": {
-    "source": "hand-written",
+    "source": "generated",
     "arguments": {
+      "anomalyDetection": "boolean",
+      "bodyName": "string",
+      "customerContext": "string",
       "description": "string",
       "displayName": "string",
-      "logoName": "string",
+      "logoName": "enum",
       "name": "string (required)"
     }
   },

@@ -1355,15 +1355,6 @@ describe("MCP Tools Integration", () => {
             expect(parsed[0].changes[0].type).toBe("NODE_CREATE");
             expect(parsed[0].import.status).toBe("success");
         });
-
-        it("returns a validation error for an invalid date-time", async () => {
-            const result = await client.callTool({
-                name: "get_cloud_diagrams_stats",
-                arguments: { start: "2026-04-01", end: "also-bad" },
-            });
-            expect(result.isError).toBe(true);
-            expect(getTextContent(result)).toContain("RFC3339");
-        });
     });
 
     describe("search_cloud_diagrams", () => {
@@ -1686,7 +1677,7 @@ describe("MCP Tools Integration", () => {
                 name: "create_cloudflow_connection",
                 arguments: {
                     name: "New GCP Connection",
-                    idempotencyKey: "integration-create-1",
+                    "Idempotency-Key": "integration-create-1",
                     gcpConfig: { projectId: "my-project", level: "project" },
                 },
             });
@@ -1704,20 +1695,6 @@ describe("MCP Tools Integration", () => {
             });
             const text = getTextContent(result);
             expect(text).toContain("Invalid arguments");
-        });
-
-        it("rejects when both gcpConfig and awsConfig are supplied", async () => {
-            const result = await client.callTool({
-                name: "create_cloudflow_connection",
-                arguments: {
-                    name: "Both configs",
-                    idempotencyKey: "integration-create-2",
-                    gcpConfig: { projectId: "my-project" },
-                    awsConfig: { roleName: "role" },
-                },
-            });
-            const text = getTextContent(result);
-            expect(text).toContain("Exactly one of gcpConfig or awsConfig must be supplied.");
         });
     });
 

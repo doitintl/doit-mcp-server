@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CLOUDFLOW_BUILDER_HINT, CLOUDFLOW_RETRY_HINT } from "../docs/cloudflowGuidance.js";
+import { CLOUDFLOW_BUILDER_HINT } from "../docs/cloudflowGuidance.js";
 import type { CloudFlowConnection } from "../types/cloudflow.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
 import {
@@ -412,77 +412,6 @@ const CloudFlowCollaboratorSchema = z.object({
     email: z.string().email().optional().describe("The collaborator's email address."),
     role: z.enum(["owner", "editor", "user"]).optional().describe("The collaborator's role on the connection."),
 });
-
-// Schema and metadata for create a CloudFlow connection
-export const CreateCloudFlowConnectionArgumentsSchema = z.object({
-    idempotencyKey: z
-        .string()
-        .min(1)
-        .regex(/^[\x21-\x7e]+$/, "Idempotency key must contain only visible ASCII characters.")
-        .describe(
-            "Idempotency-Key for this create attempt. Reuse the same key and body for retries within 24 hours; a different body with the same key fails with 422, an in-progress request with 409. A new key starts a separate create. " +
-                CLOUDFLOW_RETRY_HINT
-        ),
-    name: z.string().min(1).describe("Human-readable connection name (required, non-empty)."),
-    description: z.string().optional().describe("Optional description of the connection."),
-    gcpConfig: CloudFlowGcpConfigSchema.optional().describe(
-        "GCP configuration. Exactly one of gcpConfig or awsConfig must be supplied."
-    ),
-    awsConfig: CloudFlowAwsConfigSchema.optional().describe(
-        "AWS configuration. Exactly one of gcpConfig or awsConfig must be supplied."
-    ),
-    collaborators: z
-        .array(CloudFlowCollaboratorSchema)
-        .optional()
-        .describe("List of collaborators and their roles on the connection."),
-    enabled: z.boolean().optional().describe("Whether the connection is enabled. Defaults to true."),
-});
-
-export const createCloudFlowConnectionTool = {
-    name: "create_cloudflow_connection",
-    title: "Create CloudFlow connection",
-    description:
-        "Use this when the user wants to create a new CloudFlow cloud provider connection (a GCP or AWS account connected for automation). Exactly one of gcpConfig or awsConfig must be supplied. Changes apply immediately. Do NOT use this to update an existing connection (use update_cloudflow_connection) or to trigger a flow (use trigger_cloud_flow).",
-    coversEndpoint: "post:/cloudflow/v1/connections",
-    inputSchema: zodToMcpInputSchema(CreateCloudFlowConnectionArgumentsSchema),
-    annotations: {
-        readOnlyHint: false,
-        destructiveHint: true,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Creating CloudFlow connection...",
-        "openai/toolInvocation/invoked": "CloudFlow connection created",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data", "write_data"] }],
-};
-
-export async function handleCreateCloudFlowConnectionRequest(args: any, token: string) {
-    try {
-        const { idempotencyKey, ...parsed } = CreateCloudFlowConnectionArgumentsSchema.parse(args);
-        const { customerContext } = args;
-
-        if (Boolean(parsed.gcpConfig) === Boolean(parsed.awsConfig)) {
-            return createErrorResponse("Exactly one of gcpConfig or awsConfig must be supplied.");
-        }
-
-        const data = await makeDoitRequest<CloudFlowConnection>(CLOUDFLOW_CONNECTIONS_BASE_URL, token, {
-            method: "POST",
-            headers: { "Idempotency-Key": idempotencyKey },
-            body: parsed,
-            customerContext,
-        });
-
-        if (!data) {
-            return createErrorResponse("Failed to create CloudFlow connection");
-        }
-
-        return createSuccessResponse(JSON.stringify(data, null, 2));
-    } catch (error) {
-        if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
-        return handleGeneralError(error, "handling create CloudFlow connection request");
-    }
-}
 
 // Schema and metadata for update a CloudFlow connection
 export const UpdateCloudFlowConnectionArgumentsSchema = z.object({

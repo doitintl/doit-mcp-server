@@ -20,33 +20,23 @@ import { SKILL_EXTENSION_CAPABILITY, SKILL_REGISTRY, type SkillRegistry, support
 import { handleCreateAlertRequest, handleGetAlertRequest, handleUpdateAlertRequest } from "./tools/alerts.js";
 import { handleGetAllocationRequest } from "./tools/allocations.js";
 import { handleGetAnnotationRequest } from "./tools/annotations.js";
-import { handleAnomaliesRequest, handleAnomalyRequest } from "./tools/anomalies.js";
+import { handleAnomaliesRequest } from "./tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "./tools/assets.js";
 import { handleAskAvaSyncRequest } from "./tools/ava.js";
 import { handleCreateBudgetRequest, handleGetBudgetRequest, handleUpdateBudgetRequest } from "./tools/budgets.js";
 import {
-    handleFindCloudDiagramsRequest,
     handleGetCloudDiagramComponentsRequest,
     handleGetCloudDiagramCostSnapshotRequest,
     handleGetCloudDiagramResourceRelationshipsRequest,
-    handleGetCloudDiagramsStatsRequest,
-    handleListCloudDiagramActivityGroupsRequest,
-    handleListCloudDiagramNodeActivitiesRequest,
     handleSearchCloudDiagramsRequest,
 } from "./tools/cloudDiagrams.js";
 import {
     handleBuildCloudflowRequest,
-    handleCreateCloudFlowConnectionRequest,
     handleRefineCloudflowRequest,
     handleTriggerCloudFlowRequest,
     handleUpdateCloudFlowConnectionRequest,
 } from "./tools/cloudflow.js";
 import { handleCloudIncidentRequest, handleCloudIncidentsRequest } from "./tools/cloudIncidents.js";
-import {
-    handleGetDatahubDatasetRequest,
-    handleListDatahubDatasetsRequest,
-    handleUpdateDatahubDatasetRequest,
-} from "./tools/datahubDatasets.js";
 import { handleSendDatahubEventsRequest } from "./tools/datahubEvents.js";
 import { handleDimensionRequest } from "./tools/dimension.js";
 import { handleGetFolderRequest } from "./tools/folders.js";
@@ -62,13 +52,7 @@ import {
     handleUpdateReportRequest,
 } from "./tools/reports.js";
 import { handleSearchCustomersRequest } from "./tools/searchCustomers.js";
-import {
-    handleGetActiveThemeRequest,
-    handleGetThemeRequest,
-    handleListThemesRequest,
-    handleSetActiveThemeRequest,
-    handleUpdateThemeRequest,
-} from "./tools/themes.js";
+import { handleGetThemeRequest, handleListThemesRequest, handleUpdateThemeRequest } from "./tools/themes.js";
 import { handleCreateTicketRequest, handleGetTicketRequest, handleListTicketsRequest } from "./tools/tickets.js";
 import { handleValidateUserRequest } from "./tools/validateUser.js";
 import { MemoryApprovalStore } from "./utils/approval.js";
@@ -307,20 +291,16 @@ export {
     createErrorResponse,
     formatZodError,
     handleAnomaliesRequest,
-    handleAnomalyRequest,
     handleAskAvaSyncRequest,
     handleBuildCloudflowRequest,
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
     handleCreateAlertRequest,
     handleCreateBudgetRequest,
-    handleCreateCloudFlowConnectionRequest,
     handleCreateReportRequest,
     handleCreateTicketRequest,
     handleDimensionRequest,
-    handleFindCloudDiagramsRequest,
     handleGeneralError,
-    handleGetActiveThemeRequest,
     handleGetAlertRequest,
     handleGetAllocationRequest,
     handleGetAnnotationRequest,
@@ -329,8 +309,6 @@ export {
     handleGetCloudDiagramComponentsRequest,
     handleGetCloudDiagramCostSnapshotRequest,
     handleGetCloudDiagramResourceRelationshipsRequest,
-    handleGetCloudDiagramsStatsRequest,
-    handleGetDatahubDatasetRequest,
     handleGetFolderRequest,
     handleGetInvoiceRequest,
     handleGetLabelRequest,
@@ -339,9 +317,6 @@ export {
     handleGetThemeRequest,
     handleGetTicketRequest,
     handleListAssetsRequest,
-    handleListCloudDiagramActivityGroupsRequest,
-    handleListCloudDiagramNodeActivitiesRequest,
-    handleListDatahubDatasetsRequest,
     handleListThemesRequest,
     handleListTicketsRequest,
     handleRefineCloudflowRequest,
@@ -349,12 +324,10 @@ export {
     handleSearchCloudDiagramsRequest,
     handleSearchCustomersRequest,
     handleSendDatahubEventsRequest,
-    handleSetActiveThemeRequest,
     handleTriggerCloudFlowRequest,
     handleUpdateAlertRequest,
     handleUpdateBudgetRequest,
     handleUpdateCloudFlowConnectionRequest,
-    handleUpdateDatahubDatasetRequest,
     handleUpdateReportRequest,
     handleUpdateResourcePermissionsRequest,
     handleUpdateThemeRequest,

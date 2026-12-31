@@ -53,3 +53,21 @@ export function buildRequestPath(
     }
     return requestPath;
 }
+
+/**
+ * Query parameters as sent, in the operation's declared order. A list is one entry per value
+ * (`tags=a&tags=b`), OpenAPI's default for query arrays; an API may read a joined `a,b` as one value.
+ *
+ * Shared by the request executor and the approval summary, like buildRequestPath.
+ */
+export function buildQueryEntries(
+    metadata: Pick<OperationMetadata, "queryParams" | "queryDefaults">,
+    values: Record<string, unknown>
+): [string, string][] {
+    return metadata.queryParams.flatMap((name): [string, string][] => {
+        // An explicit argument wins; otherwise an override default replaces the API's own.
+        const value = values[name] ?? metadata.queryDefaults?.[name];
+        if (value === undefined) return [];
+        return (Array.isArray(value) ? value : [value]).map((entry) => [name, String(entry)]);
+    });
+}
