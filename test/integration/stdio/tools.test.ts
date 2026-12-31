@@ -1504,7 +1504,7 @@ describe("MCP Tools Integration", () => {
         it("accepts filter and pagination parameters", async () => {
             const result = await client.callTool({
                 name: "list_budgets",
-                arguments: { filter: "owner:alice@example.com", maxResults: "10" },
+                arguments: { filter: "owner:alice@example.com", maxResults: 10 },
             });
             const text = getTextContent(result);
             const parsed = JSON.parse(text);

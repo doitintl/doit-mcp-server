@@ -39,24 +39,6 @@ import {
 
 export const REPORTS_BASE_URL = `${DOIT_API_BASE}/analytics/v1/reports`;
 
-// Schema definitions
-export const ReportsArgumentsSchema = z.object({
-    filter: z
-        .string()
-        .optional()
-        .describe(
-            "Filter string in format 'key:value|key:value'. Different keys are combined with AND; each key can be used once. Supported keys: reportName (exact, case-sensitive full name), owner (owner's email, exact), type (custom, preset, or managed), updateTime (milliseconds since epoch; matches reports updated at or after it), folderId (exact; 'root' for reports outside any folder). Any other key is rejected with an error. Example: 'type:custom|owner:jane@example.com'"
-        ),
-    pageToken: z
-        .string()
-        .optional()
-        .describe("Token for pagination, from a previous response; returns the next page of results."),
-    name: z
-        .string()
-        .optional()
-        .describe("Partial name filter (case-insensitive). Returns only reports whose name contains this string."),
-});
-
 // Get Report Results Schema Definition
 export const GetReportResultsArgumentsSchema = z
     .object({
@@ -124,26 +106,6 @@ export interface GetReportResultsResponse {
     urlUI: string;
     result: ReportResult;
 }
-
-// Tool metadata
-export const reportsTool = {
-    name: "list_reports",
-    title: "List reports",
-    coversEndpoint: "get:/analytics/v1/reports",
-    description:
-        "Use this when the user wants to see their saved Cloud Analytics reports or browse available reports. Returns pages of up to 40 reports with IDs and metadata, newest creation first. rowCount counts this page; pageToken retrieves the next page and is null at the end. Empty results return an error. Supports server-side, case-insensitive partial name filtering through name. Do NOT use this for running queries (use run_query) or getting report results (use get_report_results).",
-    inputSchema: zodToMcpInputSchema(ReportsArgumentsSchema),
-    annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Loading reports...",
-        "openai/toolInvocation/invoked": "Reports loaded",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data"] }],
-};
 
 export const getReportResultsTool = {
     name: "get_report_results",
@@ -821,72 +783,6 @@ export function formatQueryResult(queryResult: QueryResult): string {
     ].join("\n");
 
     return results;
-}
-
-// Handle the reports request
-export async function handleReportsRequest(args: any, token: string) {
-    try {
-        // Validate arguments
-        const { filter, pageToken, name } = ReportsArgumentsSchema.parse(args);
-        const { customerContext } = args;
-
-        // Create API URL with query parameters
-        const params = new URLSearchParams();
-        if (filter) {
-            params.append("filter", filter);
-        }
-        if (pageToken) {
-            params.append("pageToken", pageToken);
-        }
-        // Server-side, case-insensitive substring match on the report name.
-        if (name) {
-            params.append("nameContains", name);
-        }
-
-        let reportsUrl = REPORTS_BASE_URL;
-        if (params.toString()) {
-            reportsUrl += `?${params.toString()}`;
-        }
-
-        try {
-            const reportsData = await makeDoitRequest<ReportsResponse>(reportsUrl, token, {
-                method: "GET",
-                customerContext,
-            });
-
-            if (!reportsData) {
-                return createErrorResponse(
-                    "Failed to retrieve reports data, please check the filter parameter, try without filter if you don't know the exact value of the key"
-                );
-            }
-
-            const reports = reportsData.reports || [];
-            const rowCount = reportsData.rowCount || 0;
-
-            if (reports.length === 0) {
-                return createErrorResponse("No reports found");
-            }
-
-            return createSuccessResponse(
-                JSON.stringify({
-                    rowCount,
-                    reports,
-                    pageToken: reportsData.pageToken ?? null,
-                })
-            );
-        } catch (error) {
-            return handleGeneralError(
-                error,
-                "making DoiT API request",
-                "Check the filter parameter; try without a filter if you do not know the exact value of the key."
-            );
-        }
-    } catch (error) {
-        if (error instanceof z.ZodError) {
-            return createErrorResponse(formatZodError(error));
-        }
-        return handleGeneralError(error, "handling reports request");
-    }
 }
 
 /**

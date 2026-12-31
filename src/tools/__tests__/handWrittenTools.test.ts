@@ -13,7 +13,7 @@ describe("COVERED_ENDPOINTS", () => {
     });
 
     it("lowercases the method and includes a known entry", () => {
-        expect(COVERED_ENDPOINTS.has("get:/analytics/v1/alerts")).toBe(true);
+        expect(COVERED_ENDPOINTS.has("post:/analytics/v1/alerts")).toBe(true);
     });
 
     it("has no duplicate method+path pairs across hand-written tools", () => {

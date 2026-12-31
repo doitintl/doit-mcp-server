@@ -312,13 +312,16 @@ describe("executeToolHandler approval gate", () => {
     it("non-gated tools pass through even with the gate enabled", async () => {
         const { makeDoitRequest } = await import("../util.js");
         (makeDoitRequest as unknown as ReturnType<typeof vi.fn>).mockClear();
-        (makeDoitRequest as any).mockResolvedValue({ budgets: [], rowCount: 0 });
+        (makeDoitRequest as any).mockResolvedValue({ id: "budget-1" });
 
         const approvalStore = new MemoryApprovalStore();
-        const response = await executeToolHandler("list_budgets", {}, apiToken, { userKey, approvalStore });
+        const response = await executeToolHandler("get_budget", { id: "budget-1" }, apiToken, {
+            userKey,
+            approvalStore,
+        });
 
         expect(makeDoitRequest).toHaveBeenCalledTimes(1);
-        expect(response.content[0].text).toContain("budgets");
+        expect(response.content[0].text).toContain("budget-1");
     });
 
     it("gates remove_cloud_connection behind approval_required and rejects traversal connectionIds before stashing", async () => {

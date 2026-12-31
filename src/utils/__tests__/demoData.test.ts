@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { handleReportsRequest } from "../../tools/reports.js";
+import { handleGeneratedOperationRequest } from "../../tools/generated/callOperation.js";
+import { generatedToolsByName } from "../../tools/generated/registry.js";
 import { DEMO_TOKEN, getDemoResponse } from "../demoData.js";
+
+function listReports(args: Record<string, unknown>) {
+    const tool = generatedToolsByName.get("list_reports");
+    if (!tool) throw new Error("list_reports is not a generated tool");
+    return handleGeneratedOperationRequest(tool, args, DEMO_TOKEN);
+}
 
 describe("demo list filters", () => {
     afterEach(() => vi.restoreAllMocks());
@@ -22,17 +29,17 @@ describe("demo list filters", () => {
 
     it("filters reports through the real demo-token handler without HTTP or changing the fixtures", async () => {
         const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected HTTP request"));
-        const filtered = await handleReportsRequest({ name: "cLoUd CoSt" }, DEMO_TOKEN);
+        const filtered = await listReports({ nameContains: "cLoUd CoSt" });
         expect(filtered).not.toHaveProperty("isError", true);
         expect(JSON.parse(filtered.content[0].text)).toMatchObject({
             rowCount: 1,
             reports: [{ id: "report-001", reportName: "Monthly Cloud Cost by Service" }],
         });
 
-        const unmatched = await handleReportsRequest({ name: "no matching demo report" }, DEMO_TOKEN);
-        expect(unmatched).toMatchObject({ isError: true, content: [{ text: "No reports found" }] });
+        const unmatched = await listReports({ nameContains: "no matching demo report" });
+        expect(JSON.parse(unmatched.content[0].text)).toMatchObject({ rowCount: 0, reports: [] });
 
-        const unfiltered = await handleReportsRequest({}, DEMO_TOKEN);
+        const unfiltered = await listReports({});
         expect(JSON.parse(unfiltered.content[0].text).rowCount).toBe(3);
         expect(fetchSpy).not.toHaveBeenCalled();
     });

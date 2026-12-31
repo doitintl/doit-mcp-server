@@ -1,26 +1,11 @@
 import { z } from "zod";
-import {
-    handleCreateAlertRequest,
-    handleGetAlertRequest,
-    handleListAlertsRequest,
-    handleUpdateAlertRequest,
-} from "../tools/alerts.js";
-import {
-    handleCreateAllocationRequest,
-    handleGetAllocationRequest,
-    handleListAllocationsRequest,
-    handleUpdateAllocationRequest,
-} from "../tools/allocations.js";
+import { handleCreateAlertRequest, handleGetAlertRequest, handleUpdateAlertRequest } from "../tools/alerts.js";
+import { handleGetAllocationRequest } from "../tools/allocations.js";
 import { handleGetAnnotationRequest } from "../tools/annotations.js";
 import { handleAnomaliesRequest, handleAnomalyRequest } from "../tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "../tools/assets.js";
 import { handleAskAvaSyncRequest } from "../tools/ava.js";
-import {
-    handleCreateBudgetRequest,
-    handleGetBudgetRequest,
-    handleListBudgetsRequest,
-    handleUpdateBudgetRequest,
-} from "../tools/budgets.js";
+import { handleCreateBudgetRequest, handleGetBudgetRequest, handleUpdateBudgetRequest } from "../tools/budgets.js";
 import {
     CLOUD_CONNECT_HANDLERS,
     removeCloudConnectionTool,
@@ -52,7 +37,6 @@ import {
 } from "../tools/datahubDatasets.js";
 import { handleSendDatahubEventsRequest } from "../tools/datahubEvents.js";
 import { handleDimensionRequest } from "../tools/dimension.js";
-import { handleDimensionsRequest } from "../tools/dimensions.js";
 import { handleGetFolderRequest } from "../tools/folders.js";
 import { handleGeneratedOperationRequest } from "../tools/generated/callOperation.js";
 import type { GeneratedTool } from "../tools/generated/types.js";
@@ -64,7 +48,7 @@ import {
     handlePostInsightResultRequest,
     handleUpdateInsightStatusRequest,
 } from "../tools/insights.js";
-import { handleGetInvoiceRequest, handleListInvoicesRequest } from "../tools/invoices.js";
+import { handleGetInvoiceRequest } from "../tools/invoices.js";
 import { handleGetLabelRequest } from "../tools/labels.js";
 import { handleCloudOverviewRequest } from "../tools/overview.js";
 import { handleGetResourcePermissionsRequest, handleUpdateResourcePermissionsRequest } from "../tools/permissions.js";
@@ -76,7 +60,6 @@ import {
 import {
     handleCreateReportRequest,
     handleGetReportResultsRequest,
-    handleReportsRequest,
     handleRunQueryRequest,
     handleUpdateReportRequest,
 } from "../tools/reports.js";
@@ -387,9 +370,6 @@ async function runOriginalDispatch(
         case "get_anomaly":
             result = await handleAnomalyRequest(args, token);
             break;
-        case "list_reports":
-            result = await handleReportsRequest(args, token);
-            break;
         case "run_query":
             result = await handleRunQueryRequest(args, token);
             break;
@@ -432,9 +412,6 @@ async function runOriginalDispatch(
         case "get_cloud_overview":
             result = await handleCloudOverviewRequest(args, token);
             break;
-        case "list_dimensions":
-            result = await handleDimensionsRequest(args, token);
-            break;
         case "get_dimension":
             result = await handleDimensionRequest(args, token);
             break;
@@ -447,23 +424,11 @@ async function runOriginalDispatch(
         case "create_ticket":
             result = await handleCreateTicketRequest(args, token);
             break;
-        case "list_invoices":
-            result = await handleListInvoicesRequest(args, token);
-            break;
         case "get_invoice":
             result = await handleGetInvoiceRequest(args, token);
             break;
-        case "list_allocations":
-            result = await handleListAllocationsRequest(args, token);
-            break;
         case "get_allocation":
             result = await handleGetAllocationRequest(args, token);
-            break;
-        case "create_allocation":
-            result = await handleCreateAllocationRequest(args, token);
-            break;
-        case "update_allocation":
-            result = await handleUpdateAllocationRequest(args, token);
             break;
         case "list_assets":
             result = await handleListAssetsRequest(args, token);
@@ -488,9 +453,6 @@ async function runOriginalDispatch(
             break;
         case "refine_cloudflow":
             result = await handleRefineCloudflowRequest(args, token, options?.onProgress);
-            break;
-        case "list_alerts":
-            result = await handleListAlertsRequest(args, token);
             break;
         case "get_alert":
             result = await handleGetAlertRequest(args, token);
@@ -558,9 +520,6 @@ async function runOriginalDispatch(
             break;
         case "get_cloud_diagram_components":
             result = await handleGetCloudDiagramComponentsRequest(args, token);
-            break;
-        case "list_budgets":
-            result = await handleListBudgetsRequest(args, token);
             break;
         case "get_budget":
             result = await handleGetBudgetRequest(args, token);

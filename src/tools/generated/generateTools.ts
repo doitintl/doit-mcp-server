@@ -8,7 +8,7 @@ import { exposedBodyFieldName, pickBodyFields } from "./bodyFields.js";
 import { isExcludedOperation } from "./excludedOperations.js";
 import { type ToolOverride, toolOverrides } from "./overrides.js";
 import { buildRequestPath } from "./requestPath.js";
-import { type JsonSchema, schemaToZod } from "./schemaToZod.js";
+import { type JsonSchema, renamedFieldSchema, schemaToZod, withRenamedFields } from "./schemaToZod.js";
 import { type GeneratedTool, HTTP_METHODS, type OperationMetadata } from "./types.js";
 
 function toolNameFor(method: string, pathTemplate: string, operationId?: string): string {
@@ -192,6 +192,10 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                     parameter.in === "header" && parameter.name.toLowerCase() !== TENANT_ID_HEADER.toLowerCase()
             );
 
+            const name = toolNameFor(method, pathTemplate, operation.operationId);
+            const override = toolOverrides[name];
+            const renamedFields = override?.renamedFields ?? {};
+
             // Built mutably, then frozen into a schema by z.object() below. zod 4's own
             // ZodRawShape is Readonly, so it can't type a shape that's still being filled in.
             const shape: Record<string, z.ZodType> = {};
@@ -204,6 +208,10 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                 shape[parameter.name] = parameter.required ? zodType : zodType.optional();
             }
 
+            for (const [oldName, newName] of Object.entries(renamedFields)) {
+                if (newName in shape && !(oldName in shape)) shape[oldName] = renamedFieldSchema(newName).optional();
+            }
+
             const requestBodyContent = (operation.requestBody as OpenAPIV3.RequestBodyObject | undefined)?.content;
             const [jsonContentType, jsonMediaType] = findJsonContent(requestBodyContent) ?? [];
             const jsonBodySchema = jsonMediaType?.schema as unknown as JsonSchema | undefined;
@@ -212,7 +220,8 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                 | undefined;
 
             const bodyEncoding: OperationMetadata["bodyEncoding"] = jsonBodySchema ? "json" : "multipart";
-            const requestBodySchema = jsonBodySchema ?? multipartBodySchema;
+            const rawBodySchema = jsonBodySchema ?? multipartBodySchema;
+            const requestBodySchema = rawBodySchema && withRenamedFields(rawBodySchema, renamedFields);
             const multipartFileFields: string[] = [];
             const renamedBodyFields: Record<string, string> = {};
 
@@ -266,8 +275,6 @@ export function generateTools(document: OpenAPIV3.Document, coveredEndpoints: Se
                     "Scope the request to a specific customer by ID. Required for DoiT employees (whose token isn't tied to a single customer); omit for direct customer users."
                 );
 
-            const name = toolNameFor(method, pathTemplate, operation.operationId);
-            const override = toolOverrides[name];
             if (override?.responsePageTokenHeader) {
                 metadata.responsePageTokenHeader = override.responsePageTokenHeader;
             }

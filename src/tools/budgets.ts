@@ -25,64 +25,6 @@ import {
 
 export const BUDGETS_BASE_URL = `${DOIT_API_BASE}/analytics/v1/budgets`;
 
-export const DEFAULT_MAX_RESULTS_BUDGETS = "50";
-
-export const ListBudgetsArgumentsSchema = z.object({
-    maxResults: z
-        .string()
-        .optional()
-        .describe(
-            `The maximum number of results to return in a single page. Defaults to ${DEFAULT_MAX_RESULTS_BUDGETS}; maximum 250 (larger values are rejected).`
-        ),
-    pageToken: z
-        .string()
-        .optional()
-        .describe("Page token, returned by a previous call, to request the next page of results."),
-    filter: z
-        .string()
-        .optional()
-        .describe(
-            'An expression for filtering the results. Syntax: "key:value". Available keys: owner, budgetName, lastModified in ms (at or after; also orders by update time), riskStatus (one of atRisk, onTrack, unknown). Multiple filters can be connected using a pipe |. Note that using different keys in the same filter results in "AND". The owner key can be repeated, and repeated owner values are combined with "OR"; for budgetName (exact, case-sensitive), lastModified and riskStatus only the first occurrence is honored.'
-        ),
-    name: z
-        .string()
-        .optional()
-        .describe(
-            "Server-side case-insensitive substring filter on budget names, applied before pagination (nameContains)."
-        ),
-    minCreationTime: z
-        .string()
-        .optional()
-        .describe(
-            "Min value for budget creation time, in milliseconds since the POSIX epoch. Only budgets created after or at this timestamp are returned."
-        ),
-    maxCreationTime: z
-        .string()
-        .optional()
-        .describe(
-            "Max value for budget creation time, in milliseconds since the POSIX epoch. Only budgets created before or at this timestamp are returned."
-        ),
-});
-
-export const listBudgetsTool = {
-    name: "list_budgets",
-    title: "List budgets",
-    coversEndpoint: "get:/analytics/v1/budgets",
-    description:
-        "Use this when the user wants to see their cloud spending budgets or check budget status. Returns a paginated list of budgets with names, amounts, and utilization. Do NOT use this for cost analysis (use run_query) or spending alerts (use list_alerts).",
-    inputSchema: zodToMcpInputSchema(ListBudgetsArgumentsSchema),
-    annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Loading budgets...",
-        "openai/toolInvocation/invoked": "Budgets loaded",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data"] }],
-};
-
 export const GetBudgetArgumentsSchema = z
     .object({
         id: z.string().min(1).optional().describe("The ID of the budget to retrieve."),
@@ -357,38 +299,6 @@ export async function handleGetBudgetRequest(args: any, token: string) {
     } catch (error) {
         if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
         return handleGeneralError(error, "handling get budget request");
-    }
-}
-
-export async function handleListBudgetsRequest(args: any, token: string) {
-    try {
-        const { maxResults, pageToken, filter, name, minCreationTime, maxCreationTime } =
-            ListBudgetsArgumentsSchema.parse(args);
-        const { customerContext } = args;
-
-        const params = new URLSearchParams();
-        params.append("maxResults", maxResults || DEFAULT_MAX_RESULTS_BUDGETS);
-        if (pageToken) params.append("pageToken", pageToken);
-        if (filter) params.append("filter", filter);
-        if (name) params.append("nameContains", name);
-        if (minCreationTime) params.append("minCreationTime", minCreationTime);
-        if (maxCreationTime) params.append("maxCreationTime", maxCreationTime);
-
-        const url = `${BUDGETS_BASE_URL}?${params}`;
-
-        const data = await makeDoitRequest<BudgetsResponse>(url, token, {
-            method: "GET",
-            customerContext,
-        });
-
-        if (!data) {
-            return createErrorResponse("Failed to retrieve budgets");
-        }
-
-        return createSuccessResponse(JSON.stringify({ ...data, budgets: data.budgets ?? [] }, null, 2));
-    } catch (error) {
-        if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
-        return handleGeneralError(error, "handling list budgets request");
     }
 }
 

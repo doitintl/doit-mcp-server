@@ -61,7 +61,6 @@ vi.mock(import("../tools/ava.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/reports.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleReportsRequest: vi.fn(),
     handleRunQueryRequest: vi.fn(),
     handleGetReportResultsRequest: vi.fn(),
     handleCreateReportRequest: vi.fn(),
@@ -70,10 +69,6 @@ vi.mock(import("../tools/reports.js"), async (importOriginal) => ({
 vi.mock(import("../tools/validateUser.js"), async (importOriginal) => ({
     ...(await importOriginal()),
     handleValidateUserRequest: vi.fn(),
-}));
-vi.mock(import("../tools/dimensions.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-    handleDimensionsRequest: vi.fn(),
 }));
 vi.mock(import("../tools/dimension.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -87,15 +82,11 @@ vi.mock(import("../tools/tickets.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/invoices.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListInvoicesRequest: vi.fn(),
     handleGetInvoiceRequest: vi.fn(),
 }));
 vi.mock(import("../tools/allocations.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListAllocationsRequest: vi.fn(),
     handleGetAllocationRequest: vi.fn(),
-    handleCreateAllocationRequest: vi.fn(),
-    handleUpdateAllocationRequest: vi.fn(),
 }));
 vi.mock(import("../tools/assets.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -104,7 +95,6 @@ vi.mock(import("../tools/assets.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/alerts.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListAlertsRequest: vi.fn(),
     handleGetAlertRequest: vi.fn(),
     handleCreateAlertRequest: vi.fn(),
     handleUpdateAlertRequest: vi.fn(),
@@ -143,7 +133,6 @@ vi.mock(import("../tools/cloudDiagrams.js"), async (importOriginal) => ({
 }));
 vi.mock(import("../tools/budgets.js"), async (importOriginal) => ({
     ...(await importOriginal()),
-    handleListBudgetsRequest: vi.fn(),
     handleGetBudgetRequest: vi.fn(),
     handleCreateBudgetRequest: vi.fn(),
     handleUpdateBudgetRequest: vi.fn(),
@@ -184,10 +173,8 @@ import {
     handleAskAvaSyncRequest,
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
-    handleCreateAllocationRequest,
     handleCreateTicketRequest,
     handleDimensionRequest,
-    handleDimensionsRequest,
     handleGeneralError,
     handleGetAlertRequest,
     handleGetAllocationRequest,
@@ -196,33 +183,23 @@ import {
     handleGetInvoiceRequest,
     handleGetReportResultsRequest,
     handleGetTicketRequest,
-    handleListAlertsRequest,
-    handleListAllocationsRequest,
     handleListAssetsRequest,
     handleListDatahubDatasetsRequest,
-    handleListInvoicesRequest,
     handleListTicketsRequest,
-    handleReportsRequest,
     handleRunQueryRequest,
     handleSendDatahubEventsRequest,
     handleTriggerCloudFlowRequest,
-    handleUpdateAllocationRequest,
     handleUpdateDatahubDatasetRequest,
     handleUpdateReportRequest,
     handleValidateUserRequest,
 } from "../server.js";
-import { createAlertTool, getAlertTool, listAlertsTool, updateAlertTool } from "../tools/alerts.js";
-import {
-    createAllocationTool,
-    getAllocationTool,
-    listAllocationsTool,
-    updateAllocationTool,
-} from "../tools/allocations.js";
+import { createAlertTool, getAlertTool, updateAlertTool } from "../tools/alerts.js";
+import { getAllocationTool } from "../tools/allocations.js";
 import { getAnnotationTool } from "../tools/annotations.js";
 import { anomaliesTool, anomalyTool } from "../tools/anomalies.js";
 import { getAssetTool, listAssetsTool } from "../tools/assets.js";
 import { askAvaSyncTool } from "../tools/ava.js";
-import { createBudgetTool, getBudgetTool, listBudgetsTool, updateBudgetTool } from "../tools/budgets.js";
+import { createBudgetTool, getBudgetTool, updateBudgetTool } from "../tools/budgets.js";
 import { changeCustomerTool } from "../tools/changeCustomer.js";
 import {
     findCloudDiagramsTool,
@@ -247,7 +224,6 @@ import { confirmActionTool } from "../tools/confirmAction.js";
 import { getDatahubDatasetTool, listDatahubDatasetsTool, updateDatahubDatasetTool } from "../tools/datahubDatasets.js";
 import { sendDatahubEventsTool } from "../tools/datahubEvents.js";
 import { dimensionTool } from "../tools/dimension.js";
-import { dimensionsTool } from "../tools/dimensions.js";
 import { getFolderTool } from "../tools/folders.js";
 import { generatedTools } from "../tools/generated/registry.js";
 import {
@@ -257,18 +233,12 @@ import {
     postInsightResultTool,
     updateInsightStatusTool,
 } from "../tools/insights.js";
-import { getInvoiceTool, listInvoicesTool } from "../tools/invoices.js";
+import { getInvoiceTool } from "../tools/invoices.js";
 import { getLabelTool } from "../tools/labels.js";
 import { cloudOverviewTool } from "../tools/overview.js";
 import { getResourcePermissionsTool, updateResourcePermissionsTool } from "../tools/permissions.js";
 import { compareSpendTool, costBreakdownTool, costTrendTool } from "../tools/queryHelpers.js";
-import {
-    createReportTool,
-    getReportResultsTool,
-    reportsTool,
-    runQueryTool,
-    updateReportTool,
-} from "../tools/reports.js";
+import { createReportTool, getReportResultsTool, runQueryTool, updateReportTool } from "../tools/reports.js";
 import { searchCustomersTool } from "../tools/searchCustomers.js";
 import {
     getActiveThemeTool,
@@ -427,7 +397,6 @@ describe("tools/list handler", () => {
                 cloudIncidentTool,
                 anomaliesTool,
                 anomalyTool,
-                reportsTool,
                 runQueryTool,
                 costBreakdownTool,
                 costTrendTool,
@@ -441,21 +410,15 @@ describe("tools/list handler", () => {
                 createReportTool,
                 updateReportTool,
                 validateUserTool,
-                dimensionsTool,
                 dimensionTool,
                 listTicketsTool,
                 getTicketTool,
                 createTicketTool,
-                listInvoicesTool,
                 getInvoiceTool,
-                listAllocationsTool,
                 getAllocationTool,
-                createAllocationTool,
-                updateAllocationTool,
                 listAssetsTool,
                 getAssetTool,
                 searchCustomersTool,
-                listAlertsTool,
                 getAlertTool,
                 createAlertTool,
                 updateAlertTool,
@@ -484,7 +447,6 @@ describe("tools/list handler", () => {
                 listCloudDiagramActivityGroupsTool,
                 listCloudDiagramNodeActivitiesTool,
                 getCloudDiagramComponentsTool,
-                listBudgetsTool,
                 getBudgetTool,
                 createBudgetTool,
                 updateBudgetTool,
@@ -1060,12 +1022,10 @@ describe("tools/call handler", () => {
         ["get_cloud_incident", "get_cloud_incident", { id: "incident-123" }, handleCloudIncidentRequest],
         ["get_anomalies", "get_anomalies", { filter: "severity:high" }, handleAnomaliesRequest],
         ["get_anomaly", "get_anomaly", { id: "anomaly-456" }, handleAnomalyRequest],
-        ["list_reports", "list_reports", { type: "cost" }, handleReportsRequest],
         ["run_query", "run_query", { config: {} }, handleRunQueryRequest],
         ["get_report_results", "get_report_results", { reportId: "report-789" }, handleGetReportResultsRequest],
         ["update_report", "update_report", { id: "report-1", name: "Updated" }, handleUpdateReportRequest],
         ["validate_user", "validate_user", { email: "test@example.com" }, handleValidateUserRequest],
-        ["list_dimensions", "list_dimensions", { filter: "type:fixed" }, handleDimensionsRequest],
         ["get_dimension", "get_dimension", { id: "dimension-abc" }, handleDimensionRequest],
         ["list_tickets", "list_tickets", { pageSize: 5 }, handleListTicketsRequest],
         ["get_ticket", "get_ticket", { id: "12345" }, handleGetTicketRequest],
@@ -1084,29 +1044,10 @@ describe("tools/call handler", () => {
             },
             handleCreateTicketRequest,
         ],
-        ["list_invoices", "list_invoices", { pageToken: "next-page-token" }, handleListInvoicesRequest],
         ["get_invoice", "get_invoice", { id: "invoice-123" }, handleGetInvoiceRequest],
-        ["list_allocations", "list_allocations", { pageToken: "next-page-token" }, handleListAllocationsRequest],
         ["get_allocation", "get_allocation", { id: "allocation-123" }, handleGetAllocationRequest],
-        [
-            "create_allocation",
-            "create_allocation",
-            { name: "Test", rule: { components: [{ key: "env", type: "label", values: ["prod"] }] } },
-            handleCreateAllocationRequest,
-        ],
-        [
-            "update_allocation",
-            "update_allocation",
-            {
-                id: "allocation-123",
-                name: "Updated",
-                rule: { components: [{ key: "env", type: "label", values: ["staging"] }] },
-            },
-            handleUpdateAllocationRequest,
-        ],
         ["list_assets", "list_assets", { pageToken: "next-page" }, handleListAssetsRequest],
         ["get_asset", "get_asset", { id: "asset-123" }, handleGetAssetRequest],
-        ["list_alerts", "list_alerts", { sortBy: "name", sortOrder: "asc" }, handleListAlertsRequest],
         ["get_alert", "get_alert", { id: "alert-123" }, handleGetAlertRequest],
         ["list_datahub_datasets", "list_datahub_datasets", {}, handleListDatahubDatasetsRequest],
         ["get_datahub_dataset", "get_datahub_dataset", { name: "My Custom Dataset" }, handleGetDatahubDatasetRequest],
