@@ -219,7 +219,9 @@ it.each([
     ["find_cloud_diagrams", { resources: ["test-resource"] }],
 ])("keeps mutation warnings for %s after an uncertain failure", async (name, args) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    const result = await executeToolHandler(name as string, args, "secret");
+    const result = await executeToolHandler(name as string, args, "secret", {
+        generatedTools: new Map(generatedTools.map((tool) => [tool.name, tool])),
+    });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain("Check its state before retrying");
     expect(fetch).toHaveBeenCalledOnce();

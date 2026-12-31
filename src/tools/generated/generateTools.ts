@@ -7,7 +7,7 @@ import { resolveCustomerContext, TENANT_ID_HEADER } from "../../utils/util.js";
 import { exposedBodyFieldName, pickBodyFields } from "./bodyFields.js";
 import { isExcludedOperation } from "./excludedOperations.js";
 import { type ToolOverride, toolOverrides } from "./overrides.js";
-import { buildRequestPath } from "./requestPath.js";
+import { buildQueryEntries, buildRequestPath } from "./requestPath.js";
 import { type JsonSchema, renamedFieldSchema, schemaToZod, withRenamedFields } from "./schemaToZod.js";
 import { type GeneratedTool, HTTP_METHODS, type OperationMetadata } from "./types.js";
 
@@ -117,18 +117,8 @@ function buildApprovalSummary(
         const parsed = zodSchema.parse(args ?? {}) as Record<string, unknown>;
         const requestPath = buildRequestPath(metadata, parsed);
 
-        const queryEntries: [string, string][] = [];
-        const queryParams = new URLSearchParams();
-        for (const paramName of metadata.queryParams) {
-            if (paramName === "customerContext") continue;
-            const value = parsed[paramName] ?? metadata.queryDefaults?.[paramName];
-            if (value !== undefined) {
-                const str = String(value);
-                queryParams.set(paramName, str);
-                queryEntries.push([paramName, str]);
-            }
-        }
-        const queryString = queryParams.toString();
+        const queryEntries = buildQueryEntries(metadata, parsed).filter(([name]) => name !== "customerContext");
+        const queryString = new URLSearchParams(queryEntries).toString();
         const requestTarget = `${requestPath}${queryString ? `?${queryString}` : ""}`;
 
         const bodyFields = pickBodyFields(metadata, parsed);

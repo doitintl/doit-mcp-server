@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ActiveTheme, CustomTheme, ThemesResponse } from "../types/themes.js";
+import type { CustomTheme, ThemesResponse } from "../types/themes.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
 import {
     createErrorResponse,
@@ -12,7 +12,6 @@ import {
 } from "../utils/util.js";
 
 export const THEMES_BASE_URL = `${DOIT_API_BASE}/analytics/v1/settings/themes`;
-export const ACTIVE_THEME_URL = `${DOIT_API_BASE}/analytics/v1/settings/active-theme`;
 
 // Schema and metadata for list themes
 export const ListThemesArgumentsSchema = z.object({});
@@ -121,100 +120,6 @@ export async function handleGetThemeRequest(args: any, token: string) {
     } catch (error) {
         if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
         return handleGeneralError(error, "handling get theme request");
-    }
-}
-
-// Schema and metadata for get active theme
-export const GetActiveThemeArgumentsSchema = z.object({});
-
-export const getActiveThemeTool = {
-    name: "get_active_theme",
-    title: "Get active theme",
-    coversEndpoint: "get:/analytics/v1/settings/active-theme",
-    description:
-        'Use this when the user wants to know which color theme is currently active for the authenticated user (the theme applied to Cloud Analytics reports). Returns the active theme id; the reserved sentinel "default" means no custom or preset theme is selected and the built-in default is in use. Do NOT use this to list all themes (use list_themes) or to fetch a specific theme by id (use get_theme).',
-    inputSchema: zodToMcpInputSchema(GetActiveThemeArgumentsSchema),
-    annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Loading active theme...",
-        "openai/toolInvocation/invoked": "Active theme loaded",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data"] }],
-};
-
-export async function handleGetActiveThemeRequest(args: any, token: string) {
-    try {
-        GetActiveThemeArgumentsSchema.parse(args);
-        const { customerContext } = args;
-
-        const data = await makeDoitRequest<ActiveTheme>(ACTIVE_THEME_URL, token, {
-            method: "GET",
-            customerContext,
-        });
-
-        if (!data) {
-            return createErrorResponse("Failed to retrieve active theme");
-        }
-
-        return createSuccessResponse(JSON.stringify(data, null, 2));
-    } catch (error) {
-        if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
-        return handleGeneralError(error, "handling get active theme request");
-    }
-}
-
-// Schema and metadata for set active theme
-export const SetActiveThemeArgumentsSchema = z.object({
-    themeId: z
-        .string()
-        .min(1)
-        .describe(
-            'The ID of a custom theme or a supported preset theme to set as active for the authenticated user, or the reserved sentinel "default" to revert to the built-in default (no custom theme).'
-        ),
-});
-
-export const setActiveThemeTool = {
-    name: "set_active_theme",
-    title: "Set active theme",
-    coversEndpoint: "put:/analytics/v1/settings/active-theme",
-    description:
-        'Use this when the user wants to change the authenticated user’s active Cloud Analytics color theme. Accepts a custom theme ID or supported preset ID or the sentinel "default" to revert to the built-in default. Changes apply immediately. Requires Cloud Analytics edit permission. Create new themes with create_custom_theme. Do NOT use this to retrieve the current active theme (use get_active_theme) or to update theme colors (use update_theme).',
-    inputSchema: zodToMcpInputSchema(SetActiveThemeArgumentsSchema),
-    annotations: {
-        readOnlyHint: false,
-        destructiveHint: true,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Setting active theme...",
-        "openai/toolInvocation/invoked": "Active theme set",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data", "write_data"] }],
-};
-
-export async function handleSetActiveThemeRequest(args: any, token: string) {
-    try {
-        const parsed = SetActiveThemeArgumentsSchema.parse(args);
-        const { customerContext } = args;
-
-        const data = await makeDoitRequest<ActiveTheme>(ACTIVE_THEME_URL, token, {
-            method: "PUT",
-            body: { themeId: parsed.themeId },
-            customerContext,
-        });
-
-        if (!data) {
-            return createErrorResponse("Failed to set active theme");
-        }
-
-        return createSuccessResponse(JSON.stringify(data, null, 2));
-    } catch (error) {
-        if (error instanceof z.ZodError) return createErrorResponse(formatZodError(error));
-        return handleGeneralError(error, "handling set active theme request");
     }
 }
 

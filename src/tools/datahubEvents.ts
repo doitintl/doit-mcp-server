@@ -8,8 +8,8 @@ import {
     handleGeneralError,
     makeDoitRequest,
 } from "../utils/util.js";
-import { DATASET_NAME_PATTERN } from "./datahubDatasets.js";
 
+const DATASET_NAME_PATTERN = /^[a-zA-Z0-9_-]+( [a-zA-Z0-9_-]+)*$/;
 export const DATAHUB_EVENTS_BASE_URL = `${DOIT_API_BASE}/datahub/v1/events`;
 
 const DatahubDimensionSchema = z.object({

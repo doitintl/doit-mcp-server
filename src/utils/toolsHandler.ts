@@ -2,7 +2,7 @@ import { z } from "zod";
 import { handleCreateAlertRequest, handleGetAlertRequest, handleUpdateAlertRequest } from "../tools/alerts.js";
 import { handleGetAllocationRequest } from "../tools/allocations.js";
 import { handleGetAnnotationRequest } from "../tools/annotations.js";
-import { handleAnomaliesRequest, handleAnomalyRequest } from "../tools/anomalies.js";
+import { handleAnomaliesRequest } from "../tools/anomalies.js";
 import { handleGetAssetRequest, handleListAssetsRequest } from "../tools/assets.js";
 import { handleAskAvaSyncRequest } from "../tools/ava.js";
 import { handleCreateBudgetRequest, handleGetBudgetRequest, handleUpdateBudgetRequest } from "../tools/budgets.js";
@@ -12,29 +12,19 @@ import {
     summarizeRemoveCloudConnection,
 } from "../tools/cloudConnect.js";
 import {
-    handleFindCloudDiagramsRequest,
     handleGetCloudDiagramComponentsRequest,
     handleGetCloudDiagramCostSnapshotRequest,
     handleGetCloudDiagramResourceRelationshipsRequest,
-    handleGetCloudDiagramsStatsRequest,
-    handleListCloudDiagramActivityGroupsRequest,
-    handleListCloudDiagramNodeActivitiesRequest,
     handleSearchCloudDiagramsRequest,
 } from "../tools/cloudDiagrams.js";
 import {
     handleBuildCloudflowRequest,
-    handleCreateCloudFlowConnectionRequest,
     handleRefineCloudflowRequest,
     handleTriggerCloudFlowRequest,
     handleUpdateCloudFlowConnectionRequest,
 } from "../tools/cloudflow.js";
 import { handleCloudIncidentRequest, handleCloudIncidentsRequest } from "../tools/cloudIncidents.js";
 import { handleConfirmActionRequest } from "../tools/confirmAction.js";
-import {
-    handleGetDatahubDatasetRequest,
-    handleListDatahubDatasetsRequest,
-    handleUpdateDatahubDatasetRequest,
-} from "../tools/datahubDatasets.js";
 import { handleSendDatahubEventsRequest } from "../tools/datahubEvents.js";
 import { handleDimensionRequest } from "../tools/dimension.js";
 import { handleGetFolderRequest } from "../tools/folders.js";
@@ -64,13 +54,7 @@ import {
     handleUpdateReportRequest,
 } from "../tools/reports.js";
 import { handleSearchCustomersRequest } from "../tools/searchCustomers.js";
-import {
-    handleGetActiveThemeRequest,
-    handleGetThemeRequest,
-    handleListThemesRequest,
-    handleSetActiveThemeRequest,
-    handleUpdateThemeRequest,
-} from "../tools/themes.js";
+import { handleGetThemeRequest, handleListThemesRequest, handleUpdateThemeRequest } from "../tools/themes.js";
 import {
     // createTicketTool, // Re-enable alongside the WRITE_GATED_SUMMARIES entry below.
     handleCreateTicketRequest,
@@ -367,9 +351,6 @@ async function runOriginalDispatch(
         case "get_anomalies":
             result = await handleAnomaliesRequest(args, token);
             break;
-        case "get_anomaly":
-            result = await handleAnomalyRequest(args, token);
-            break;
         case "run_query":
             result = await handleRunQueryRequest(args, token);
             break;
@@ -442,9 +423,6 @@ async function runOriginalDispatch(
         case "trigger_cloud_flow":
             result = await handleTriggerCloudFlowRequest(args, token);
             break;
-        case "create_cloudflow_connection":
-            result = await handleCreateCloudFlowConnectionRequest(args, token);
-            break;
         case "update_cloudflow_connection":
             result = await handleUpdateCloudFlowConnectionRequest(args, token);
             break;
@@ -476,32 +454,11 @@ async function runOriginalDispatch(
         case "get_theme":
             result = await handleGetThemeRequest(args, token);
             break;
-        case "get_active_theme":
-            result = await handleGetActiveThemeRequest(args, token);
-            break;
-        case "set_active_theme":
-            result = await handleSetActiveThemeRequest(args, token);
-            break;
         case "update_theme":
             result = await handleUpdateThemeRequest(args, token);
             break;
-        case "list_datahub_datasets":
-            result = await handleListDatahubDatasetsRequest(args, token);
-            break;
-        case "get_datahub_dataset":
-            result = await handleGetDatahubDatasetRequest(args, token);
-            break;
-        case "update_datahub_dataset":
-            result = await handleUpdateDatahubDatasetRequest(args, token);
-            break;
         case "send_datahub_events":
             result = await handleSendDatahubEventsRequest(args, token);
-            break;
-        case "find_cloud_diagrams":
-            result = await handleFindCloudDiagramsRequest(args, token);
-            break;
-        case "get_cloud_diagrams_stats":
-            result = await handleGetCloudDiagramsStatsRequest(args, token);
             break;
         case "search_cloud_diagrams":
             result = await handleSearchCloudDiagramsRequest(args, token);
@@ -511,12 +468,6 @@ async function runOriginalDispatch(
             break;
         case "get_cloud_diagram_resource_relationships":
             result = await handleGetCloudDiagramResourceRelationshipsRequest(args, token);
-            break;
-        case "list_cloud_diagram_activity_groups":
-            result = await handleListCloudDiagramActivityGroupsRequest(args, token);
-            break;
-        case "list_cloud_diagram_node_activities":
-            result = await handleListCloudDiagramNodeActivitiesRequest(args, token);
             break;
         case "get_cloud_diagram_components":
             result = await handleGetCloudDiagramComponentsRequest(args, token);

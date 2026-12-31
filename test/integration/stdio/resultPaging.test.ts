@@ -20,7 +20,7 @@ const ticket = (id: number, descriptionChars: number) => ({
 });
 
 const CUSTOMERS = 300;
-const DIAGRAMS = 120;
+const DIAGRAMS = 250;
 const diagram = (n: number) => ({
     _id: `diagram-${n}`,
     name: `Diagram ${n}`,

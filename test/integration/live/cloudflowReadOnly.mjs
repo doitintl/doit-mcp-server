@@ -23,10 +23,10 @@ try {
     const { tools } = await client.listTools();
     const create = tools.find((t) => t.name === "create_cloudflow_connection");
     const update = tools.find((t) => t.name === "update_cloudflow_connection");
-    assert(create?.inputSchema.required.includes("idempotencyKey"));
+    assert(create?.inputSchema.required.includes("Idempotency-Key"));
     assert(update?.inputSchema.required.includes("ifMatch"));
     assert(tools.find((t) => t.name === "test_run_cloudflow_flow")?.description.includes("executes real actions"));
-    calls.push({ operation: "tools/list", assertions: ["create requires idempotencyKey", "update requires ifMatch", "draft execution warning delivered"] });
+    calls.push({ operation: "tools/list", assertions: ["create requires Idempotency-Key", "update requires ifMatch", "draft execution warning delivered"] });
 
     async function call(name, args, redactedInputs = args) {
         const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 45_000 });

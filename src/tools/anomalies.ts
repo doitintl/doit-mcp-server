@@ -19,10 +19,6 @@ export const AnomaliesArgumentsSchema = z.object({
         .describe("Token for pagination, from a previous response; returns the next page of results."),
 });
 
-export const AnomalyArgumentsSchema = z.object({
-    id: z.string().describe("anomaly ID"),
-});
-
 // Interfaces
 export interface SKU {
     name: string;
@@ -73,25 +69,6 @@ export const anomaliesTool = {
     _meta: {
         "openai/toolInvocation/invoking": "Checking for anomalies...",
         "openai/toolInvocation/invoked": "Anomaly check complete",
-    },
-    securitySchemes: [{ type: "oauth2", scopes: ["read_data"] }],
-};
-
-export const anomalyTool = {
-    name: "get_anomaly",
-    title: "Get cost anomaly",
-    coversEndpoint: "get:/anomalies/v1/{id}",
-    description:
-        "Use this when the user wants to view details of a specific cost anomaly by its ID. Returns full anomaly data including affected resources and cost impact. Do NOT use this for listing all anomalies (use get_anomalies).",
-    inputSchema: zodToMcpInputSchema(AnomalyArgumentsSchema),
-    annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        openWorldHint: true,
-    },
-    _meta: {
-        "openai/toolInvocation/invoking": "Loading anomaly details...",
-        "openai/toolInvocation/invoked": "Anomaly details loaded",
     },
     securitySchemes: [{ type: "oauth2", scopes: ["read_data"] }],
 };
@@ -193,46 +170,5 @@ export async function handleAnomaliesRequest(args: any, token: string) {
             return createErrorResponse(formatZodError(error));
         }
         return handleGeneralError(error, "handling anomalies request");
-    }
-}
-
-// Handle specific anomaly request
-export async function handleAnomalyRequest(args: any, token: string) {
-    try {
-        const { id } = AnomalyArgumentsSchema.parse(args);
-        const { customerContext } = args;
-        const anomalyUrl = `${ANOMALIES_BASE_URL}/${encodeURIComponent(id)}`;
-
-        try {
-            // Explicitly set appendParams to true to ensure URL parameters are added
-            const anomalyData = await makeDoitRequest<Anomaly>(anomalyUrl, token, {
-                method: "GET",
-                appendParams: true,
-                customerContext,
-            });
-
-            if (!anomalyData) {
-                return createErrorResponse(`Failed to retrieve anomaly with ID: ${id}`);
-            }
-
-            // The API response for a single anomaly doesn't include the id in the response
-            // Let's add it for consistency in the formatted output
-            const anomaly = { ...anomalyData, id };
-
-            return createSuccessResponse(
-                JSON.stringify({
-                    ...anomaly,
-                    startTime: anomaly.startTime ? new Date(anomaly.startTime).toISOString() : null,
-                    endTime: anomaly.endTime ? new Date(anomaly.endTime).toISOString() : null,
-                })
-            );
-        } catch (error) {
-            return handleGeneralError(error, "making DoiT API request");
-        }
-    } catch (error) {
-        if (error instanceof z.ZodError) {
-            return createErrorResponse(formatZodError(error));
-        }
-        return handleGeneralError(error, "handling anomaly request");
     }
 }

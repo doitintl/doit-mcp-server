@@ -39,9 +39,7 @@ export {
 } from "./tools/annotations.js";
 export {
     AnomaliesArgumentsSchema,
-    AnomalyArgumentsSchema,
     anomaliesTool,
-    anomalyTool,
 } from "./tools/anomalies.js";
 export {
     GetAssetArgumentsSchema,
@@ -65,28 +63,18 @@ export {
 } from "./tools/changeCustomer.js";
 export * from "./tools/cloudConnect.js";
 export {
-    FindCloudDiagramsArgumentsSchema,
-    findCloudDiagramsTool,
     GetCloudDiagramComponentsArgumentsSchema,
     GetCloudDiagramCostSnapshotArgumentsSchema,
     GetCloudDiagramResourceRelationshipsArgumentsSchema,
-    GetCloudDiagramsStatsArgumentsSchema,
     getCloudDiagramComponentsTool,
     getCloudDiagramCostSnapshotTool,
     getCloudDiagramResourceRelationshipsTool,
-    getCloudDiagramsStatsTool,
-    ListCloudDiagramActivityGroupsArgumentsSchema,
-    ListCloudDiagramNodeActivitiesArgumentsSchema,
-    listCloudDiagramActivityGroupsTool,
-    listCloudDiagramNodeActivitiesTool,
     SearchCloudDiagramsArgumentsSchema,
     searchCloudDiagramsTool,
 } from "./tools/cloudDiagrams.js";
 export {
     BuildCloudflowArgumentsSchema,
     buildCloudflowTool,
-    CreateCloudFlowConnectionArgumentsSchema,
-    createCloudFlowConnectionTool,
     RefineCloudflowArgumentsSchema,
     refineCloudflowTool,
     TriggerCloudFlowArgumentsSchema,
@@ -101,14 +89,6 @@ export {
     cloudIncidentTool,
 } from "./tools/cloudIncidents.js";
 export { ConfirmActionArgumentsSchema, confirmActionTool } from "./tools/confirmAction.js";
-export {
-    GetDatahubDatasetArgumentsSchema,
-    getDatahubDatasetTool,
-    ListDatahubDatasetsArgumentsSchema,
-    listDatahubDatasetsTool,
-    UpdateDatahubDatasetArgumentsSchema,
-    updateDatahubDatasetTool,
-} from "./tools/datahubDatasets.js";
 export { SendDatahubEventsArgumentsSchema, sendDatahubEventsTool } from "./tools/datahubEvents.js";
 export { DimensionArgumentsSchema, dimensionTool } from "./tools/dimension.js";
 export {
@@ -165,14 +145,10 @@ export {
 } from "./tools/reports.js";
 export { SearchCustomersArgumentsSchema, searchCustomersTool } from "./tools/searchCustomers.js";
 export {
-    GetActiveThemeArgumentsSchema,
     GetThemeArgumentsSchema,
-    getActiveThemeTool,
     getThemeTool,
     ListThemesArgumentsSchema,
     listThemesTool,
-    SetActiveThemeArgumentsSchema,
-    setActiveThemeTool,
     UpdateThemeArgumentsSchema,
     updateThemeTool,
 } from "./tools/themes.js";

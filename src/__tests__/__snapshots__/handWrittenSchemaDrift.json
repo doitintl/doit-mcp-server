@@ -1,9 +1,5 @@
 {
   "missingFields": {
-    "create_cloudflow_connection": [
-      "awsConfig.permissions.actions",
-      "awsConfig.permissions.awsManagedPolicies"
-    ],
     "create_ticket": [
       "ticket.requester"
     ],
@@ -53,9 +49,6 @@
     "update_cloudflow_connection": [
       "awsConfig.permissions.actions",
       "awsConfig.permissions.awsManagedPolicies"
-    ],
-    "update_datahub_dataset": [
-      "anomalyDetection"
     ]
   },
   "uncheckedEndpoints": {

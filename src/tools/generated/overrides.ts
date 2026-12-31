@@ -59,6 +59,10 @@ export const toolOverrides: Record<string, ToolOverride> = {
     },
     create_allocation: { renamedFields: RENAMED_ALLOCATION_FIELDS },
     update_allocation: { renamedFields: RENAMED_ALLOCATION_FIELDS },
+    create_cloudflow_connection: {
+        renamedFields: { idempotencyKey: "Idempotency-Key" },
+        descriptionSuffix: CLOUDFLOW_RETRY_HINT,
+    },
     export_datahub_dataset_records: {
         responsePageTokenHeader: "X-Next-Page-Token",
         descriptionSuffix:
@@ -112,8 +116,12 @@ export const toolOverrides: Record<string, ToolOverride> = {
     // List operations whose endpoints return every record at once: oversized results are split
     // into continuation pages (src/utils/resultPaging.ts). Operations that page upstream through
     // `after`/`nextCursor` (Attribute) and responses without a record array stay out.
+    get_cloud_diagrams_stats: { resultPaged: true },
     get_label_assignments: { resultPaged: true },
     list_account_team: { resultPaged: true },
+    list_cloud_diagram_activity_groups: { resultPaged: true },
+    list_cloud_diagram_node_activities: { resultPaged: true },
+    list_datahub_datasets: { resultPaged: true },
     list_organizations: { resultPaged: true },
     list_platforms: { resultPaged: true },
     list_products: { resultPaged: true },

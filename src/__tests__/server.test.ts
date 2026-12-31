@@ -53,7 +53,6 @@ vi.mock(import("../tools/cloudIncidents.js"), async (importOriginal) => ({
 vi.mock(import("../tools/anomalies.js"), async (importOriginal) => ({
     ...(await importOriginal()),
     handleAnomaliesRequest: vi.fn(),
-    handleAnomalyRequest: vi.fn(),
 }));
 vi.mock(import("../tools/ava.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -104,32 +103,13 @@ vi.mock(import("../tools/cloudflow.js"), async (importOriginal) => ({
     handleTriggerCloudFlowRequest: vi.fn(),
     handleRefineCloudflowRequest: vi.fn(),
 }));
-vi.mock(import("../tools/organizations.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-}));
-vi.mock(import("../tools/users.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-}));
-vi.mock(import("../tools/roles.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-}));
 vi.mock(import("../tools/labels.js"), async (importOriginal) => ({
     ...(await importOriginal()),
     handleGetLabelRequest: vi.fn(),
 }));
-vi.mock(import("../tools/datahubDatasets.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-    handleListDatahubDatasetsRequest: vi.fn(),
-    handleGetDatahubDatasetRequest: vi.fn(),
-    handleUpdateDatahubDatasetRequest: vi.fn(),
-}));
 vi.mock(import("../tools/datahubEvents.js"), async (importOriginal) => ({
     ...(await importOriginal()),
     handleSendDatahubEventsRequest: vi.fn(),
-}));
-vi.mock(import("../tools/cloudDiagrams.js"), async (importOriginal) => ({
-    ...(await importOriginal()),
-    handleFindCloudDiagramsRequest: vi.fn(),
 }));
 vi.mock(import("../tools/budgets.js"), async (importOriginal) => ({
     ...(await importOriginal()),
@@ -169,7 +149,6 @@ const setRequestHandlerMock = vi.fn();
 import {
     createServer,
     handleAnomaliesRequest,
-    handleAnomalyRequest,
     handleAskAvaSyncRequest,
     handleCloudIncidentRequest,
     handleCloudIncidentsRequest,
@@ -179,41 +158,33 @@ import {
     handleGetAlertRequest,
     handleGetAllocationRequest,
     handleGetAssetRequest,
-    handleGetDatahubDatasetRequest,
     handleGetInvoiceRequest,
     handleGetReportResultsRequest,
     handleGetTicketRequest,
     handleListAssetsRequest,
-    handleListDatahubDatasetsRequest,
     handleListTicketsRequest,
     handleRunQueryRequest,
     handleSendDatahubEventsRequest,
     handleTriggerCloudFlowRequest,
-    handleUpdateDatahubDatasetRequest,
     handleUpdateReportRequest,
     handleValidateUserRequest,
 } from "../server.js";
 import { createAlertTool, getAlertTool, updateAlertTool } from "../tools/alerts.js";
 import { getAllocationTool } from "../tools/allocations.js";
 import { getAnnotationTool } from "../tools/annotations.js";
-import { anomaliesTool, anomalyTool } from "../tools/anomalies.js";
+import { anomaliesTool } from "../tools/anomalies.js";
 import { getAssetTool, listAssetsTool } from "../tools/assets.js";
 import { askAvaSyncTool } from "../tools/ava.js";
 import { createBudgetTool, getBudgetTool, updateBudgetTool } from "../tools/budgets.js";
 import { changeCustomerTool } from "../tools/changeCustomer.js";
 import {
-    findCloudDiagramsTool,
     getCloudDiagramComponentsTool,
     getCloudDiagramCostSnapshotTool,
     getCloudDiagramResourceRelationshipsTool,
-    getCloudDiagramsStatsTool,
-    listCloudDiagramActivityGroupsTool,
-    listCloudDiagramNodeActivitiesTool,
     searchCloudDiagramsTool,
 } from "../tools/cloudDiagrams.js";
 import {
     buildCloudflowTool,
-    createCloudFlowConnectionTool,
     handleRefineCloudflowRequest,
     refineCloudflowTool,
     triggerCloudFlowTool,
@@ -221,7 +192,6 @@ import {
 } from "../tools/cloudflow.js";
 import { cloudIncidentsTool, cloudIncidentTool } from "../tools/cloudIncidents.js";
 import { confirmActionTool } from "../tools/confirmAction.js";
-import { getDatahubDatasetTool, listDatahubDatasetsTool, updateDatahubDatasetTool } from "../tools/datahubDatasets.js";
 import { sendDatahubEventsTool } from "../tools/datahubEvents.js";
 import { dimensionTool } from "../tools/dimension.js";
 import { getFolderTool } from "../tools/folders.js";
@@ -240,13 +210,7 @@ import { getResourcePermissionsTool, updateResourcePermissionsTool } from "../to
 import { compareSpendTool, costBreakdownTool, costTrendTool } from "../tools/queryHelpers.js";
 import { createReportTool, getReportResultsTool, runQueryTool, updateReportTool } from "../tools/reports.js";
 import { searchCustomersTool } from "../tools/searchCustomers.js";
-import {
-    getActiveThemeTool,
-    getThemeTool,
-    listThemesTool,
-    setActiveThemeTool,
-    updateThemeTool,
-} from "../tools/themes.js";
+import { getThemeTool, listThemesTool, updateThemeTool } from "../tools/themes.js";
 import { createTicketTool, getTicketTool, listTicketsTool } from "../tools/tickets.js";
 import { validateUserTool } from "../tools/validateUser.js";
 import { zodToMcpInputSchema } from "../utils/schemaHelpers.js";
@@ -396,7 +360,6 @@ describe("tools/list handler", () => {
                 cloudIncidentsTool,
                 cloudIncidentTool,
                 anomaliesTool,
-                anomalyTool,
                 runQueryTool,
                 costBreakdownTool,
                 costTrendTool,
@@ -424,7 +387,6 @@ describe("tools/list handler", () => {
                 updateAlertTool,
 
                 triggerCloudFlowTool,
-                createCloudFlowConnectionTool,
                 updateCloudFlowConnectionTool,
                 refineCloudflowTool,
                 buildCloudflowTool,
@@ -432,20 +394,11 @@ describe("tools/list handler", () => {
                 getFolderTool,
                 listThemesTool,
                 getThemeTool,
-                getActiveThemeTool,
-                setActiveThemeTool,
                 updateThemeTool,
-                listDatahubDatasetsTool,
-                getDatahubDatasetTool,
-                updateDatahubDatasetTool,
                 sendDatahubEventsTool,
-                findCloudDiagramsTool,
-                getCloudDiagramsStatsTool,
                 searchCloudDiagramsTool,
                 getCloudDiagramCostSnapshotTool,
                 getCloudDiagramResourceRelationshipsTool,
-                listCloudDiagramActivityGroupsTool,
-                listCloudDiagramNodeActivitiesTool,
                 getCloudDiagramComponentsTool,
                 getBudgetTool,
                 createBudgetTool,
@@ -1021,7 +974,6 @@ describe("tools/call handler", () => {
         ["get_cloud_incidents", "get_cloud_incidents", { filter: "status:open" }, handleCloudIncidentsRequest],
         ["get_cloud_incident", "get_cloud_incident", { id: "incident-123" }, handleCloudIncidentRequest],
         ["get_anomalies", "get_anomalies", { filter: "severity:high" }, handleAnomaliesRequest],
-        ["get_anomaly", "get_anomaly", { id: "anomaly-456" }, handleAnomalyRequest],
         ["run_query", "run_query", { config: {} }, handleRunQueryRequest],
         ["get_report_results", "get_report_results", { reportId: "report-789" }, handleGetReportResultsRequest],
         ["update_report", "update_report", { id: "report-1", name: "Updated" }, handleUpdateReportRequest],
@@ -1049,14 +1001,6 @@ describe("tools/call handler", () => {
         ["list_assets", "list_assets", { pageToken: "next-page" }, handleListAssetsRequest],
         ["get_asset", "get_asset", { id: "asset-123" }, handleGetAssetRequest],
         ["get_alert", "get_alert", { id: "alert-123" }, handleGetAlertRequest],
-        ["list_datahub_datasets", "list_datahub_datasets", {}, handleListDatahubDatasetsRequest],
-        ["get_datahub_dataset", "get_datahub_dataset", { name: "My Custom Dataset" }, handleGetDatahubDatasetRequest],
-        [
-            "update_datahub_dataset",
-            "update_datahub_dataset",
-            { name: "My Dataset", description: "Updated" },
-            handleUpdateDatahubDatasetRequest,
-        ],
         [
             "send_datahub_events",
             "send_datahub_events",

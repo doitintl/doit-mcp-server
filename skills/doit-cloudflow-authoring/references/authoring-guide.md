@@ -50,7 +50,7 @@ and path. Within the 24-hour retention window:
 - Dry-runs validate fingerprints against existing keys but do not reserve a key or store
   a replay response. dryRun itself is excluded from the fingerprint, so an identical
   dry-run and real request can share a key.
-- `create_cloudflow_connection` takes a caller-supplied `idempotencyKey`; it never
+- `create_cloudflow_connection` takes a caller-supplied `Idempotency-Key`; it never
   regenerates the key. A new key represents a separate create attempt. A lost response
   or 5xx may follow real side effects; retries must retain the key and full request context.
   Test-run history (mode test) can also show whether a run started. A replayed failure may require

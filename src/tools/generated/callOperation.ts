@@ -9,7 +9,7 @@ import {
     makeDoitRequest,
 } from "../../utils/util.js";
 import { pickBodyFields } from "./bodyFields.js";
-import { buildRequestPath } from "./requestPath.js";
+import { buildQueryEntries, buildRequestPath } from "./requestPath.js";
 import type { GeneratedTool } from "./types.js";
 
 const GENERATED_REQUEST_TIMEOUT_MS = 30000;
@@ -60,14 +60,7 @@ export async function handleGeneratedOperationRequest(tool: GeneratedTool, args:
 
         const requestPath = buildRequestPath(metadata, parsed);
 
-        const queryParams = new URLSearchParams();
-        for (const paramName of metadata.queryParams) {
-            // An explicit argument wins; otherwise an override default replaces the API's own.
-            const value = parsed[paramName] ?? metadata.queryDefaults?.[paramName];
-            if (value !== undefined) {
-                queryParams.set(paramName, String(value));
-            }
-        }
+        const queryParams = new URLSearchParams(buildQueryEntries(metadata, parsed));
         if (customerContext) {
             queryParams.set("customerContext", customerContext);
         }
